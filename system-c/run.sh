@@ -6,19 +6,31 @@
 #   run.sh           boot on the installed packs from the packs themselves
 #   run.sh dectape   the same with the swappable monitor from the boot DECtape
 #   run.sh eddt      fresh packs, load the monitor, stop in EDDT (SYSLOD$G is next)
+#   run.sh rebuild   boot from the packs and rebuild the monitor (rebuild.sh)
 # "net" as a further argument connects the IMP interface (IMP 49, host 3).
-# MON=dir takes the monitor from there instead of ../seed/system-c.
+# MON=dir takes the monitor from there instead of ../seed/system-c (install,
+# eddt); the other modes take the one the packs were installed from
+# (media/installed-mon) unless MON is given.
 # PORTOFFSET=n moves the TCP and UDP ports.  Terminal lines: telnet localhost 12347+n.
+if [ -n "$MON" ]; then MON=$(cd "$MON" 2>/dev/null && pwd) || { echo "no such directory: MON"; exit 1; }; fi
 cd "$(dirname "$0")" || exit 1
 NET=; MODE=
 for a in "$@"; do case "$a" in net) NET=1;; *) MODE=$a;; esac; done
 SIM=../ext/ka10-simh/BIN/pdp10-ka
 [ -x $SIM ] || { echo "run ../setup.sh first"; exit 1; }
 O=${PORTOFFSET:-0}
-BOOTDIR=${MON:-../seed/system-c} SYSTAPE=media/boot.dta USERTAPE=media/userland.tap
+case "$MODE" in
+    install|eddt) ;;
+    *) [ -z "$MON" ] && [ -s media/installed-mon ] && MON=$(cat media/installed-mon) ;;
+esac
+MON=$(cd "${MON:-../seed/system-c}" 2>/dev/null && pwd)
+[ -e "$MON/tenex.sav" ] || { echo "no monitor in ${MON:-../seed/system-c}"; exit 1; }
+BOOTDIR=$MON SYSTAPE=media/boot.dta USERTAPE=media/userland.tap
 DCPORT=$((12347+O)) DBUGSW=${DBUGSW:-1}
-export BOOTDIR SYSTAPE USERTAPE DCPORT DBUGSW
-[ -e $SYSTAPE ] && [ -e $USERTAPE ] || ./mkmedia.sh || exit 1
+export MON BOOTDIR SYSTAPE USERTAPE DCPORT DBUGSW
+# the boot DECtape carries the swappable monitor: remake it for this one
+[ -e $SYSTAPE ] && [ -e $USERTAPE ] && [ "$(cat media/boot-mon 2>/dev/null)" = "$MON" ] ||
+    ./mkmedia.sh || exit 1
 if [ -n "$NET" ]; then
     printf 'set imp ncp\nset imp nodhcp\nattach -u imp %s\n' $((23052+O)):localhost:$((23051+O)) > media/net.do
 else
@@ -27,7 +39,8 @@ fi
 : > media/debug.do
 [ -n "$SADEBUG" ] && printf 'set sa debug=CMD;STATUS;BMX;EXP;CONO\nset sad debug=CMD;DETAIL;EXP\nset debug -n sa10-debug.log\n' > media/debug.do
 case "$MODE" in
-    install|eddt) for i in 0 1 2 3 4; do : > media/pack$i.3330; done; : > printer.txt ;;
+    install|eddt) for i in 0 1 2 3 4; do : > media/pack$i.3330; done; : > printer.txt
+                  echo "$MON" > media/installed-mon ;;
     *) [ -s media/pack4.3330 ] || { echo "not installed: run.sh install"; exit 1; } ;;
 esac
 # Something must hold terminal line 0 of the DC10; what the system prints
@@ -40,6 +53,7 @@ case "$MODE" in
     install) $SIM install.do ;;
     eddt)    $SIM boot.do ;;
     dectape) $SIM restart.do ;;
+    rebuild) $SIM rebuild.do ;;
     "")      $SIM diskboot.do ;;
-    *)       echo "run.sh [install|dectape|eddt] [net]"; exit 1 ;;
+    *)       echo "run.sh [install|dectape|eddt|rebuild] [net]"; exit 1 ;;
 esac

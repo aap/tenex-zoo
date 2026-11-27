@@ -1,9 +1,11 @@
 #!/bin/sh
 # Make media/boot.dta, the boot DECtape (swappable monitor, DLUSER with the
 # user list, DUMPER, an EXEC for the mini-exec, ERROR.MNEMONICS, BUGTABLE),
-# and media/userland.tap.  The monitor is taken from $MON (default: the seed).
+# and media/userland.tap (if missing).  The monitor is taken from $MON (default:
+# the seed); media/boot-mon says which one is on the DECtape.
+if [ -n "$MON" ]; then MON=$(cd "$MON" 2>/dev/null && pwd) || { echo "no such directory: MON"; exit 1; }; fi
 cd "$(dirname "$0")" || exit 1
-MON=${MON:-../seed/system-c}
+MON=${MON:-$PWD/../seed/system-c}
 T=$PWD/../ext/tools; B=../ext/build-tenex/install
 [ -x $T/tendmp ] || { echo "run ../setup.sh first"; exit 1; }
 mkdir -p media; W=media/dta.tmp; rm -rf $W; mkdir -p $W
@@ -23,5 +25,7 @@ u() { printf '!%s\r\n %s\r\n#2=%s,#3=%s,#6=%s,#7=500000777752,#10=500000777760,#
 ( cd $W && $T/tendmp -T -L "TENEX" -b ../../$B/boot/dtboot.bin -c ../boot.dta \
     tenex.swp dluser.sav users.txt dumper.sav exec.sav error.mne bugtab.c ) >/dev/null || exit 1
 rm -rf $W
-../userland/mktape.sh media/userland.tap || exit 1
-echo "media/boot.dta"
+echo "$MON" > media/boot-mon
+echo "media/boot.dta: $MON"
+# the userland tape does not depend on the monitor
+[ -e media/userland.tap ] || ../userland/mktape.sh media/userland.tap || exit 1
