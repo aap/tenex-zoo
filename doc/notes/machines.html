@@ -1,0 +1,1092 @@
+<!doctype html><html lang="en"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>TENEX machine configurations</title>
+<style>
+:root{--bg:#fbfaf7;--fg:#1d1c1a;--mut:#6b675f;--line:#d9d5cb;--card:#fff;--acc:#7a3b12;
+ --run:#1f6f3d;--full:#205a8a;--src:#5b4a9c;--part:#96690b;--par:#8a4a2a;--bin:#6b675f}
+@media (prefers-color-scheme:dark){:root{--bg:#171613;--fg:#e9e6df;--mut:#a39e93;--line:#3a372f;--card:#201e1a;--acc:#e0a26d;
+ --run:#6fcf97;--full:#7fb8e6;--src:#b3a4ee;--part:#e3bd5c;--par:#e0946b;--bin:#a39e93}}
+*{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--fg);font:15px/1.45 system-ui,sans-serif}
+main{max-width:1500px;margin:0 auto;padding:16px}
+h1{font-size:1.5rem;margin:.2em 0}h2{font-size:1.15rem;margin:2em 0 .5em;border-bottom:1px solid var(--line);padding-bottom:.2em}
+p.lead{color:var(--mut);max-width:70em;margin:.3em 0 1em}
+code,.mono{font-family:ui-monospace,Menlo,Consolas,monospace;font-size:.9em}
+.tools{display:flex;flex-wrap:wrap;gap:6px;align-items:center;margin:.6em 0}
+.tools input{padding:5px 8px;border:1px solid var(--line);border-radius:4px;background:var(--card);color:var(--fg);min-width:14em}
+button.f{padding:3px 9px;border:1px solid var(--line);border-radius:999px;background:var(--card);color:var(--fg);cursor:pointer;font-size:.85rem}
+button.f[aria-pressed=true]{background:var(--fg);color:var(--bg)}
+.wrap{overflow-x:auto;border:1px solid var(--line);border-radius:6px;background:var(--card)}
+table{border-collapse:collapse;width:100%}th,td{padding:6px 9px;text-align:left;vertical-align:top;border-bottom:1px solid var(--line)}
+th{font-size:.78rem;text-transform:uppercase;letter-spacing:.04em;color:var(--mut);white-space:nowrap;position:sticky;top:0;background:var(--card)}
+tr.cfg{cursor:pointer}tr.cfg:hover{background:color-mix(in srgb,var(--acc) 8%,transparent)}
+tr.cfg td:first-child{font-weight:600}
+.badge{display:inline-block;padding:1px 8px;border-radius:999px;font-size:.78rem;white-space:nowrap;border:1px solid currentColor}
+.run{color:var(--run)}.full{color:var(--full)}.src{color:var(--src)}.part{color:var(--part)}.par{color:var(--par)}.bin{color:var(--bin)}
+.na{color:var(--mut);font-style:italic}
+tr.det>td{background:color-mix(in srgb,var(--fg) 3%,transparent);padding:10px 14px 16px}
+.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(300px,1fr));gap:4px 26px}
+.grid div{padding:3px 0;border-bottom:1px dotted var(--line)}.k{color:var(--mut);font-size:.8rem;display:block}
+.cols{display:grid;grid-template-columns:repeat(auto-fit,minmax(340px,1fr));gap:8px 26px;margin-top:10px}
+ul{margin:.2em 0;padding-left:1.2em}li{margin:.15em 0}
+.ev li{font-family:ui-monospace,Menlo,Consolas,monospace;font-size:.82em}
+.sum{display:flex;flex-wrap:wrap;gap:10px;margin:.5em 0}.sum div{background:var(--card);border:1px solid var(--line);border-radius:6px;padding:6px 12px}
+.sum b{font-size:1.3rem;display:block}
+td.y{font-size:.85em}.small{font-size:.86em}details{margin:.3em 0}summary{cursor:pointer;font-weight:600}
+</style></head><body><main>
+<h1>TENEX machine configurations in the archive</h1>
+<p class="lead">Every installation of TENEX was configured for its own machine. This page lists each configuration for which parameter files, driver selections or a linked monitor survive anywhere in the collection, how complete it is, and what is missing. Click a row for the details and the evidence. Data: <code>findings/machines.json</code> (2026-11-26 by a read-only survey of tenex (see findings/12-machine-configurations.md)); method and limits: <code>findings/12-machine-configurations.md</code>. Fields say “not stated” where the files give no answer.</p>
+<div class="sum">
+<div><b class="run">3</b>runs under emulation now</div>
+<div><b class="full">4</b>complete source + original binary</div>
+<div><b class="src">4</b>complete source, no binary</div>
+<div><b class="part">7</b>partial source</div>
+<div><b class="par">2</b>parameters only</div>
+<div><b class="bin">1</b>binary only</div>
+</div>
+<h2>Configurations</h2><div class="tools"><input id="q" type="search" placeholder="filter: site, disk, host number…" aria-label="Filter configurations">
+<span>CPU:</span><button class="f" data-g="cpu" data-v="KA10" aria-pressed="false">KA10</button><button class="f" data-g="cpu" data-v="KI10" aria-pressed="false">KI10</button><button class="f" data-g="cpu" data-v="Foonly" aria-pressed="false">Foonly</button>
+<span>Status:</span><button class="f" data-g="st" data-v="run" aria-pressed="false">runs under emulation now</button><button class="f" data-g="st" data-v="full" aria-pressed="false">complete source + original binary</button><button class="f" data-g="st" data-v="src" aria-pressed="false">complete source, no binary</button><button class="f" data-g="st" data-v="part" aria-pressed="false">partial source</button><button class="f" data-g="st" data-v="par" aria-pressed="false">parameters only</button><button class="f" data-g="st" data-v="bin" aria-pressed="false">binary only</button>
+</div><div class="wrap"><table id="t"><thead><tr><th>System</th><th>Version</th><th>Defined</th><th>CPU / pager</th><th>Disk</th><th>Swapping</th><th>Jobs / lines</th><th>Network</th><th>Status</th></tr></thead><tbody>
+<tr class="cfg" data-cpu="KA10" data-st="part" data-t="bbn-128-a tenex-its/ (= tenex/128-tenex/, byte-identical) bbn-tenex 1.28, system-a bbn, system a (arpanet host 69) 1.28 8 nov 71 1633 (parama.mac header line 2); module headers to 2 dec 71 ka10 (single) bbn pager hardware maxcor 1000 pages = 256k words (upper limit, not installed size) bbn 1 ms clock as &#x27;other processor&#x27; device oap=20 (sched.mac:16) 40 73 incl. cty (nlines); 65 scanner lines + cty (nttys) bbn-modified scanner (bbndls) rp10 at 250 with rp02 (rp2drv.mac), npacks 1 in the driver bryant drum at 30 (brydrv.mac), ndst 18*170 = 3060 pages 4 units (fssysa.mac dtan) 4 units (fssysa.mac mtan); controller not named in params (mtdchn/mtachn) ncp (netac.mac, netac1.mac) + bbn imp interface at 550 (impdrv.mac:31); lhostn 105 octal = 69; nskt 46, nnetbf 20 (fssysa.mac) dumper.mac (1971) only; exec 1.28 exists only as the 1.29 b binary texec.sav.2 partial source simh ka10 (ka10-simh-bbn, set cpu bbn) has ka10+bbn pager, bbn clock, rp10/rp02 (kx10_dp.c), dta, mta, lpt, ptr/ptp; lacks the bryant drum and a working bbn-mode imp parama.mac fssysa.mac parmac.mac rp2drv.mac brydrv.mac impdrv.mac ttysrv.mac sys.collec / disk.collec / i{o.collec (concatenations) line printer (lptchn, fssysa lptn) plotter (pltchn) paper tape punch paper tape reader fparam (file-system parameter file named by parama.mac:11 and fssysa comments) assfil / zlast (per 07 §3) any assembly/load command file any binary tenex-its/parama.mac:6 — foo &lt;bbn-tenex 1.28, system-a&gt; tenex-its/parama.mac:16 — ndst 18*170 for bryant drum tenex-its/parama.mac:27-31 — drmchn, bbndls, impchn tenex-its/rp2drv.mac:12,603 — dsk=250, npacks==1 rp02 tenex-its/brydrv.mac:14 — drm==30 tenex-its/fssysa.mac:3,16 — file system assembled for bbn system a; lhostn 105 tenex-its/impdrv.mac:31 — imp=550 tenex-its/sched.mac:16 — oap=20 1 ms clock file system is fail; monitor group macro. fssysa.mac is the only file-system parameter file; there is no fssysb." tabindex="0" aria-expanded="false">
+<td>BBN-TENEX 1.28, SYSTEM-A<div class="small na mono" style="font-style:normal">tenex-its/ (= tenex/128-tenex/, byte-identical)</div></td>
+<td>1.28</td><td class="y">8 Nov 71 1633 (parama.mac header line 2…</td>
+<td class="y">KA10 (single)<div class="small na" style="font-style:normal">BBN pager hardware</div></td>
+<td class="y">RP10 at 250 with RP02 (rp2drv.mac), NPACKS 1 in the driver</td><td class="y">Bryant drum at 30 (brydrv.mac), NDST 18*170 = 3060 pages</td>
+<td class="y">40 / 73 incl. CTY (NLINES); 65 sca…</td>
+<td class="y">NCP (netac.mac, netac1.mac) + BBN IMP interface at 550 (impdrv.mac:31); LHOSTN…</td><td><span class="badge part">partial source</span></td></tr>
+<tr class="det" hidden><td colspan="9"><div class="grid">
+<div><span class="k">Site</span>BBN, System A (ARPANET host 69)</div>
+<div><span class="k">Tree</span>tenex-its/ (= tenex/128-tenex/, byte-identical)</div>
+<div><span class="k">Date</span>8 Nov 71 1633 (parama.mac header line 2); module headers to 2 Dec 71</div>
+<div><span class="k">CPU</span>KA10 (single)</div>
+<div><span class="k">Pager</span>BBN pager hardware</div>
+<div><span class="k">Core</span>MAXCOR 1000 pages = 256K words (upper limit, not installed size)</div>
+<div><span class="k">Clock</span>BBN 1 ms clock as &#x27;other processor&#x27; device OAP=20 (sched.mac:16)</div>
+<div><span class="k">Jobs</span>40</div>
+<div><span class="k">Terminal lines</span>73 incl. CTY (NLINES); 65 scanner lines + CTY (NTTYS)</div>
+<div><span class="k">Scanner</span>BBN-modified scanner (BBNDLS)</div>
+<div><span class="k">Disk</span>RP10 at 250 with RP02 (rp2drv.mac), NPACKS 1 in the driver</div>
+<div><span class="k">Swapping</span>Bryant drum at 30 (brydrv.mac), NDST 18*170 = 3060 pages</div>
+<div><span class="k">DECtape</span>4 units (fssysa.mac DTAN)</div>
+<div><span class="k">Magtape</span>4 units (fssysa.mac MTAN); controller not named in params (MTDCHN/MTACHN)</div>
+<div><span class="k">Network</span>NCP (netac.mac, netac1.mac) + BBN IMP interface at 550 (impdrv.mac:31); LHOSTN 105 octal = 69; NSKT 46, NNETBF 20 (fssysa.mac)</div>
+<div><span class="k">Build recipe</span><span class="na">not stated</span></div>
+<div><span class="k">Original binary</span><span class="na">not stated</span></div>
+<div><span class="k">Userland</span>dumper.mac (1971) only; EXEC 1.28 exists only as the 1.29 B binary texec.sav.2</div>
+<div><span class="k">Emulation</span>simh KA10 (ka10-simh-bbn, set cpu bbn) has KA10+BBN pager, BBN clock, RP10/RP02 (kx10_dp.c), DTA, MTA, LPT, PTR/PTP; lacks the Bryant drum and a working BBN-mode IMP</div>
+</div><div class="cols">
+<div class=""><span class="k">Missing</span><ul><li>FPARAM (file-system parameter file named by parama.mac:11 and fssysa comments)</li><li>ASSFIL / ZLAST (per 07 §3)</li><li>any assembly/load command file</li><li>any binary</li></ul></div>
+<div class=""><span class="k">Other devices</span><ul><li>line printer (LPTCHN, fssysa LPTN)</li><li>plotter (PLTCHN)</li><li>paper tape punch</li><li>paper tape reader</li></ul></div>
+<div class=""><span class="k">Special features</span><span class="na">none listed</span></div>
+<div class="ev"><span class="k">Defining files</span><ul><li>parama.mac</li><li>fssysa.mac</li><li>parmac.mac</li><li>rp2drv.mac</li><li>brydrv.mac</li><li>impdrv.mac</li><li>ttysrv.mac</li><li>sys.collec / disk.collec / i{o.collec (concatenations)</li></ul></div>
+<div class=""><span class="k">Notes</span><ul><li>File system is FAIL; monitor group MACRO.</li><li>fssysa.mac is the only file-system parameter file; there is no fssysb.</li></ul></div>
+<div class="ev"><span class="k">Evidence</span><ul><li>tenex-its/parama.mac:6 — FOO &lt;BBN-TENEX 1.28, SYSTEM-A&gt;</li><li>tenex-its/parama.mac:16 — NDST 18*170 FOR BRYANT DRUM</li><li>tenex-its/parama.mac:27-31 — DRMCHN, BBNDLS, IMPCHN</li><li>tenex-its/rp2drv.mac:12,603 — DSK=250, NPACKS==1 RP02</li><li>tenex-its/brydrv.mac:14 — DRM==30</li><li>tenex-its/fssysa.mac:3,16 — FILE SYSTEM ASSEMBLED FOR BBN SYSTEM A; LHOSTN 105</li><li>tenex-its/impdrv.mac:31 — IMP=550</li><li>tenex-its/sched.mac:16 — OAP=20 1 ms clock</li></ul></div>
+</div></td></tr>
+<tr class="cfg" data-cpu="KA10" data-st="par" data-t="bbn-128-b tenex-its/ (= tenex/128-tenex/) bbn-tenex 1.28, system-b bbn, system b 1.28 24 nov 71 1740 (paramb.mac header line 2) ka10 (single) bbn pager hardware maxcor 1000 pages (upper limit) bbn 1 ms clock (oap) 10 22 incl. cty and ptys; 17 tty lines excl. ptys bbn-modified scanner (bbndls) rp10/rp02 (rp2drv.mac; the only 1.28 disk driver) no drum: dumdrv.mac (dummy drum on disk), ndst 2500 = 50 tracks of 50 pages yes (dtdchn/dtachn), count not in paramb none (mtdchn commented out) impchn 5 (paramb) so imp code assembled; host number not stated (no file-system parameter file for b) as bbn-128-a parameters only simh ka10 (ka10-simh-bbn, set cpu bbn) has everything except the e&amp;s display and a working imp paramb.mac dumdrv.mac rp2drv.mac disp.mac impdrv.mac display (dspchn 6; disp.mac, e&amp;s, fail) paper tape reader paper tape punch no lpt, no plotter (commented out) file-system parameter file for b (an fssysb counterpart of fssysa.mac) fparam command files binary tenex-its/paramb.mac:6 — foo &lt;bbn-tenex 1.28, system-b&gt; tenex-its/paramb.mac:16 — ndst==^d2500 50 tracks of 50 pages tenex-its/paramb.mac:22-23,27 — mta and drmchn commented out tenex-its/paramb.mac:35 — dspchn==6 display channel tenex-its/dumdrv.mac:3 — drum driver - dummy drum, uses dsk inferred: b uses the same shared modules as a with dumdrv in place of brydrv; nothing in the tree says which drivers b linked." tabindex="0" aria-expanded="false">
+<td>BBN-TENEX 1.28, SYSTEM-B<div class="small na mono" style="font-style:normal">tenex-its/ (= tenex/128-tenex/)</div></td>
+<td>1.28</td><td class="y">24 Nov 71 1740 (paramb.mac header line…</td>
+<td class="y">KA10 (single)<div class="small na" style="font-style:normal">BBN pager hardware</div></td>
+<td class="y">RP10/RP02 (rp2drv.mac; the only 1.28 disk driver)</td><td class="y">no drum: dumdrv.mac (dummy drum on disk), NDST 2500 = 50 tracks of 50…</td>
+<td class="y">10 / 22 incl. CTY and PTYs; 17 TTY…</td>
+<td class="y">IMPCHN 5 (paramb) so IMP code assembled; host number not stated (no file-system…</td><td><span class="badge par">parameters only</span></td></tr>
+<tr class="det" hidden><td colspan="9"><div class="grid">
+<div><span class="k">Site</span>BBN, System B</div>
+<div><span class="k">Tree</span>tenex-its/ (= tenex/128-tenex/)</div>
+<div><span class="k">Date</span>24 Nov 71 1740 (paramb.mac header line 2)</div>
+<div><span class="k">CPU</span>KA10 (single)</div>
+<div><span class="k">Pager</span>BBN pager hardware</div>
+<div><span class="k">Core</span>MAXCOR 1000 pages (upper limit)</div>
+<div><span class="k">Clock</span>BBN 1 ms clock (OAP)</div>
+<div><span class="k">Jobs</span>10</div>
+<div><span class="k">Terminal lines</span>22 incl. CTY and PTYs; 17 TTY lines excl. PTYs</div>
+<div><span class="k">Scanner</span>BBN-modified scanner (BBNDLS)</div>
+<div><span class="k">Disk</span>RP10/RP02 (rp2drv.mac; the only 1.28 disk driver)</div>
+<div><span class="k">Swapping</span>no drum: dumdrv.mac (dummy drum on disk), NDST 2500 = 50 tracks of 50 pages</div>
+<div><span class="k">DECtape</span>yes (DTDCHN/DTACHN), count not in paramb</div>
+<div><span class="k">Magtape</span>none (MTDCHN commented out)</div>
+<div><span class="k">Network</span>IMPCHN 5 (paramb) so IMP code assembled; host number not stated (no file-system parameter file for B)</div>
+<div><span class="k">Build recipe</span><span class="na">not stated</span></div>
+<div><span class="k">Original binary</span><span class="na">not stated</span></div>
+<div><span class="k">Userland</span>as bbn-128-a</div>
+<div><span class="k">Emulation</span>simh KA10 (ka10-simh-bbn, set cpu bbn) has everything except the E&amp;S display and a working IMP</div>
+</div><div class="cols">
+<div class=""><span class="k">Missing</span><ul><li>file-system parameter file for B (an FSSYSB counterpart of fssysa.mac)</li><li>FPARAM</li><li>command files</li><li>binary</li></ul></div>
+<div class=""><span class="k">Other devices</span><ul><li>display (DSPCHN 6; disp.mac, E&amp;S, FAIL)</li><li>paper tape reader</li><li>paper tape punch</li><li>no LPT, no plotter (commented out)</li></ul></div>
+<div class=""><span class="k">Special features</span><span class="na">none listed</span></div>
+<div class="ev"><span class="k">Defining files</span><ul><li>paramb.mac</li><li>dumdrv.mac</li><li>rp2drv.mac</li><li>disp.mac</li><li>impdrv.mac</li></ul></div>
+<div class=""><span class="k">Notes</span><ul><li>inferred: B uses the same shared modules as A with dumdrv in place of brydrv; nothing in the tree says which drivers B linked.</li></ul></div>
+<div class="ev"><span class="k">Evidence</span><ul><li>tenex-its/paramb.mac:6 — FOO &lt;BBN-TENEX 1.28, SYSTEM-B&gt;</li><li>tenex-its/paramb.mac:16 — NDST==^D2500 50 TRACKS OF 50 PAGES</li><li>tenex-its/paramb.mac:22-23,27 — MTA and DRMCHN commented out</li><li>tenex-its/paramb.mac:35 — DSPCHN==6 DISPLAY CHANNEL</li><li>tenex-its/dumdrv.mac:3 — DRUM DRIVER - DUMMY DRUM, USES DSK</li></ul></div>
+</div></td></tr>
+<tr class="cfg" data-cpu="KA10" data-st="part" data-t="bbn-129-a-apr72 bbn-tenex/files/tenexdlm/ bbn-tenex 1.29, system-a bbn, system a (host 69), with bryant disk 1.29 12 apr 72 2300 (params.a.6/.a.7 header line 2); dskbry.mac.30 dated 12 may 72 ka10 (single) bbn pager hardware maxcor 1000 pages (upper limit) bbn 1 ms clock 40 73 incl. cty; 65 scanner lines + cty bbn-modified scanner (bbndls) bryant disk at 170, up to 2 positioners (dskbry.mac.30:11-12, &#x27;disk package - bryant disk&#x27;); module dskbry in macmon.a.4 bryant drum at 30 (drmbry), ndst 3060 pages 4 4 (controller not named) ncp + impdv (bbn interface 550); lhostn 105 = 69; nskt 46, nnetbf 20 macmon.a.4 (macro) + lod10x.a.22 (loader; loads file.arl, ssave amon.sav); macutl.a.1 for mflin/mflout/mr/datime/eddt/tendmp exec 1.28 binary (texec.sav.2) and 39 bbn subsystems (files/subsys) partial source simh ka10 (ka10-simh-bbn, set cpu bbn) has cpu/pager/clock/dta/mta/lpt/ptr/ptp; lacks bryant disk, bryant drum, e&amp;s display, working bbn-mode imp params.a.6 params.a.7 macmon.a.4 lod10x.a.22 dskbry.mac.30 drmbry.mac.12 dsk.mac.7/.8 impdv.mac.92 prolog.mac.59 sched.mac.109 pagem.mac.123 swpmon.mac.121 pisrv.mac.61 ldinit.mac.4 postld.mac.38 macutl.a.1 line printer (physical + spooler) plotter ptp ptr e&amp;s display: 4 display processes, 2 consoles (ndp/ndc) file.arl (file system as loaded by lod10x.a.22; only b&#x27;s file.brl.1 and dlmtemp&#x27;s later filsys.arl.1 survive) ttysrv.mac of this date (only dlmtemp&#x27;s ttysrv.mac.85) a binary bbn-tenex/files/tenexdlm/params.a.6:2,31 — 12 apr 72; foo &lt;bbn-tenex 1.29, system-a&gt; bbn-tenex/files/tenexdlm/params.a.6:40,67 — ndst for bryant drum; drmchn 4 bbn-tenex/files/tenexdlm/params.a.6:53 — lhostn 105 bbn-tenex/files/tenexdlm/macmon.a.4:5 — swpmon.arl_...impdv,dskbry,dsk,drmbry bbn-tenex/files/tenexdlm/dskbry.mac.30:5,12 — bryant disk, dsk==170 params.a.7 differs from .a.6 only by ds(swpma0,240000) (line 113). amon.sav.3/.5 contain dc10pk bug strings (dskwat ...), so none of the surviving a binaries is this bryant-disk configuration (e for .3/.5; .4/.6 hold no bug strings in core). no bryant-disk mention in the 1.29 params files themselves: the disk type is selected only by the driver named in macmon." tabindex="0" aria-expanded="false">
+<td>BBN-TENEX 1.29, SYSTEM-A<div class="small na mono" style="font-style:normal">bbn-tenex/files/tenexdlm/</div></td>
+<td>1.29</td><td class="y">12 Apr 72 2300 (params.a.6/.a.7 header…</td>
+<td class="y">KA10 (single)<div class="small na" style="font-style:normal">BBN pager hardware</div></td>
+<td class="y">Bryant disk at 170, up to 2 positioners (dskbry.mac.30:11-12, &#x27;DISK PACKAGE - B…</td><td class="y">Bryant drum at 30 (DRMBRY), NDST 3060 pages</td>
+<td class="y">40 / 73 incl. CTY; 65 scanner line…</td>
+<td class="y">NCP + IMPDV (BBN interface 550); LHOSTN 105 = 69; NSKT 46, NNETBF 20</td><td><span class="badge part">partial source</span></td></tr>
+<tr class="det" hidden><td colspan="9"><div class="grid">
+<div><span class="k">Site</span>BBN, System A (host 69), with Bryant DISK</div>
+<div><span class="k">Tree</span>bbn-tenex/files/tenexdlm/</div>
+<div><span class="k">Date</span>12 Apr 72 2300 (params.a.6/.a.7 header line 2); dskbry.mac.30 dated 12 May 72</div>
+<div><span class="k">CPU</span>KA10 (single)</div>
+<div><span class="k">Pager</span>BBN pager hardware</div>
+<div><span class="k">Core</span>MAXCOR 1000 pages (upper limit)</div>
+<div><span class="k">Clock</span>BBN 1 ms clock</div>
+<div><span class="k">Jobs</span>40</div>
+<div><span class="k">Terminal lines</span>73 incl. CTY; 65 scanner lines + CTY</div>
+<div><span class="k">Scanner</span>BBN-modified scanner (BBNDLS)</div>
+<div><span class="k">Disk</span>Bryant disk at 170, up to 2 positioners (dskbry.mac.30:11-12, &#x27;DISK PACKAGE - BRYANT DISK&#x27;); module DSKBRY in macmon.a.4</div>
+<div><span class="k">Swapping</span>Bryant drum at 30 (DRMBRY), NDST 3060 pages</div>
+<div><span class="k">DECtape</span>4</div>
+<div><span class="k">Magtape</span>4 (controller not named)</div>
+<div><span class="k">Network</span>NCP + IMPDV (BBN interface 550); LHOSTN 105 = 69; NSKT 46, NNETBF 20</div>
+<div><span class="k">Build recipe</span>macmon.a.4 (MACRO) + lod10x.a.22 (LOADER; loads FILE.ARL, SSAVE AMON.SAV); macutl.a.1 for MFLIN/MFLOUT/MR/DATIME/EDDT/TENDMP</div>
+<div><span class="k">Original binary</span><span class="na">not stated</span></div>
+<div><span class="k">Userland</span>EXEC 1.28 binary (texec.sav.2) and 39 BBN subsystems (files/subsys)</div>
+<div><span class="k">Emulation</span>simh KA10 (ka10-simh-bbn, set cpu bbn) has CPU/pager/clock/DTA/MTA/LPT/PTR/PTP; lacks Bryant disk, Bryant drum, E&amp;S display, working BBN-mode IMP</div>
+</div><div class="cols">
+<div class=""><span class="k">Missing</span><ul><li>FILE.ARL (file system as loaded by lod10x.a.22; only B&#x27;s file.brl.1 and dlmtemp&#x27;s later filsys.arl.1 survive)</li><li>ttysrv.mac of this date (only dlmtemp&#x27;s ttysrv.mac.85)</li><li>a binary</li></ul></div>
+<div class=""><span class="k">Other devices</span><ul><li>line printer (physical + spooler)</li><li>plotter</li><li>PTP</li><li>PTR</li><li>E&amp;S display: 4 display processes, 2 consoles (NDP/NDC)</li></ul></div>
+<div class=""><span class="k">Special features</span><span class="na">none listed</span></div>
+<div class="ev"><span class="k">Defining files</span><ul><li>params.a.6</li><li>params.a.7</li><li>macmon.a.4</li><li>lod10x.a.22</li><li>dskbry.mac.30</li><li>drmbry.mac.12</li><li>dsk.mac.7/.8</li><li>impdv.mac.92</li><li>prolog.mac.59</li><li>sched.mac.109</li><li>pagem.mac.123</li><li>swpmon.mac.121</li><li>pisrv.mac.61</li><li>ldinit.mac.4</li><li>postld.mac.38</li><li>macutl.a.1</li></ul></div>
+<div class=""><span class="k">Notes</span><ul><li>params.a.7 differs from .a.6 only by DS(SWPMA0,240000) (line 113).</li><li>amon.sav.3/.5 contain DC10PK bug strings (DSKWAT ...), so none of the surviving A binaries is this Bryant-disk configuration (E for .3/.5; .4/.6 hold no bug strings in core).</li><li>No Bryant-disk mention in the 1.29 params files themselves: the disk type is selected only by the driver named in macmon.</li></ul></div>
+<div class="ev"><span class="k">Evidence</span><ul><li>bbn-tenex/files/tenexdlm/params.a.6:2,31 — 12 APR 72; FOO &lt;BBN-TENEX 1.29, SYSTEM-A&gt;</li><li>bbn-tenex/files/tenexdlm/params.a.6:40,67 — NDST FOR BRYANT DRUM; DRMCHN 4</li><li>bbn-tenex/files/tenexdlm/params.a.6:53 — LHOSTN 105</li><li>bbn-tenex/files/tenexdlm/macmon.a.4:5 — SWPMON.ARL_...IMPDV,DSKBRY,DSK,DRMBRY</li><li>bbn-tenex/files/tenexdlm/dskbry.mac.30:5,12 — BRYANT DISK, DSK==170</li></ul></div>
+</div></td></tr>
+<tr class="cfg" data-cpu="KA10" data-st="full" data-t="bbn-129-a bbn-tenex/files/dlm%temp/ (= dlmtemp) bbn-tenex 1.29, system-a bbn-tenexa, arpanet host 69 1.29 9 jun 72 1536 (params.a.2 header line 2); newest module 12 jun 72 (prolog.mac.62) ka10 (single) bbn pager hardware maxcor 1000 pages (upper limit) bbn 1 ms clock 40 73 incl. cty; 65 scanner lines + cty bbn-modified scanner (bbndls) telefile dc10 at 700, 8 drives (dc10pk.mac.4:17-23 npacks==10 octal, rp02-format 203 tracks) bryant drum at 30 (drmbry), ndst 3060 pages 4 4 (tm10-style mta code in magtap) ncp (netwrk in filsys.arl.1) + impdv 1.29 (bbn interface 550); lhostn 105 = 69; nskt 46, nnetbf 20 macmon.a.1 + lod10x.a.2 (two-segment build, filsys.arl loaded /1h, ssave amon.sav); rerun in 2026 (fable-run/mkbuild.sh a) and reproduces amon.sav.6 amon.sav.3, .4, .5, .6 (ssave, all &#x27;bbn-tenex 1.29, system-a&#x27;); swpmon.8.1 (assembled swpmon image); rlrmon.sav.129, monsyms.tbl.129, bugtable.img.129, bugstrings.txt.129; disk images bbn-tenex/install/amon3.dis, amon6.dis exec 1.28 binary + 39 bbn subsystems complete source + original binary simh ka10 (ka10-simh-bbn, set cpu bbn) has ka10+bbn pager, dc10 telefile (ka10_tf.c), dta, mta, lpt, ptr/ptp; lacks the bryant drum, the e&amp;s display and a working bbn-mode imp params.a.2 macmon.a.1 lod10x.a.2 dc10pk.mac.4 (= dc10pk.2.1 text) drmbry.mac.12 dsk.mac.7 impdv.mac.93 ttysrv.mac.85 prolog.mac.62 sched.mac.111 pagem.mac.124 swpmon.mac.123 pisrv.mac.61 ldinit.mac.4 postld.mac.39 filsys.arl.1 (binary library) fable-run/fs/*.mac (2026 reconstruction of filsys.arl.1) line printer (physical + spooler) plotter ptp ptr e&amp;s display: ndp 4, ndc 2 (displa module in filsys.arl.1) none for the monitor itself once fable-run/fs is counted (file system originally binary-only, reconstructed 2026, 21/21 modules identical) displa has no macro source anywhere (reconstructed from the binary and the 1971 fail disp.mac) bbn-tenex/files/dlm%temp/params.a.2:2,31 — 9 jun 72; foo &lt;bbn-tenex 1.29, system-a&gt; bbn-tenex/files/dlm%temp/params.a.2:34-36 — njobs 40, nlines 73, nttys 65 bbn-tenex/files/dlm%temp/params.a.2:40,67 — bryant drum ndst, drmchn bbn-tenex/files/dlm%temp/params.a.2:53 — lhostn 105 bbn-tenex/files/dlm%temp/macmon.a.1:5 — ...impdv,dc10pk,dsk,drmbry bbn-tenex/files/dlm%temp/dc10pk.mac.4:18,23 — dsk=700, npacks==10 bbn-tenex/files/dlm%temp/amon.sav.3 — string bbn-tenex 1.29, system-a and dc10pk bug strings amon.sav.3/.5 (366076 bytes) vs .4/.6 (363516): not compared (07 §7)." tabindex="0" aria-expanded="false">
+<td>BBN-TENEX 1.29, SYSTEM-A<div class="small na mono" style="font-style:normal">bbn-tenex/files/dlm%temp/ (= dlmtemp)</div></td>
+<td>1.29</td><td class="y">9 Jun 72 1536 (params.a.2 header line 2…</td>
+<td class="y">KA10 (single)<div class="small na" style="font-style:normal">BBN pager hardware</div></td>
+<td class="y">Telefile DC10 at 700, 8 drives (dc10pk.mac.4:17-23 NPACKS==10 octal, RP02-forma…</td><td class="y">Bryant drum at 30 (DRMBRY), NDST 3060 pages</td>
+<td class="y">40 / 73 incl. CTY; 65 scanner line…</td>
+<td class="y">NCP (NETWRK in filsys.arl.1) + IMPDV 1.29 (BBN interface 550); LHOSTN 105 = 69;…</td><td><span class="badge full">complete source + original binary</span></td></tr>
+<tr class="det" hidden><td colspan="9"><div class="grid">
+<div><span class="k">Site</span>BBN-TENEXA, ARPANET host 69</div>
+<div><span class="k">Tree</span>bbn-tenex/files/dlm%temp/ (= dlmtemp)</div>
+<div><span class="k">Date</span>9 Jun 72 1536 (params.a.2 header line 2); newest module 12 Jun 72 (prolog.mac.62)</div>
+<div><span class="k">CPU</span>KA10 (single)</div>
+<div><span class="k">Pager</span>BBN pager hardware</div>
+<div><span class="k">Core</span>MAXCOR 1000 pages (upper limit)</div>
+<div><span class="k">Clock</span>BBN 1 ms clock</div>
+<div><span class="k">Jobs</span>40</div>
+<div><span class="k">Terminal lines</span>73 incl. CTY; 65 scanner lines + CTY</div>
+<div><span class="k">Scanner</span>BBN-modified scanner (BBNDLS)</div>
+<div><span class="k">Disk</span>Telefile DC10 at 700, 8 drives (dc10pk.mac.4:17-23 NPACKS==10 octal, RP02-format 203 tracks)</div>
+<div><span class="k">Swapping</span>Bryant drum at 30 (DRMBRY), NDST 3060 pages</div>
+<div><span class="k">DECtape</span>4</div>
+<div><span class="k">Magtape</span>4 (TM10-style MTA code in MAGTAP)</div>
+<div><span class="k">Network</span>NCP (NETWRK in filsys.arl.1) + IMPDV 1.29 (BBN interface 550); LHOSTN 105 = 69; NSKT 46, NNETBF 20</div>
+<div><span class="k">Build recipe</span>macmon.a.1 + lod10x.a.2 (two-segment build, FILSYS.ARL loaded /1H, SSAVE AMON.SAV); rerun in 2026 (fable-run/mkbuild.sh a) and reproduces amon.sav.6</div>
+<div><span class="k">Original binary</span>amon.sav.3, .4, .5, .6 (SSAVE, all &#x27;BBN-TENEX 1.29, SYSTEM-A&#x27;); swpmon.8.1 (assembled SWPMON image); rlrmon.sav.129, monsyms.tbl.129, bugtable.img.129, bugstrings.txt.129; disk images bbn-tenex/install/amon3.dis, amon6.dis</div>
+<div><span class="k">Userland</span>EXEC 1.28 binary + 39 BBN subsystems</div>
+<div><span class="k">Emulation</span>simh KA10 (ka10-simh-bbn, set cpu bbn) has KA10+BBN pager, DC10 Telefile (ka10_tf.c), DTA, MTA, LPT, PTR/PTP; lacks the Bryant drum, the E&amp;S display and a working BBN-mode IMP</div>
+</div><div class="cols">
+<div class=""><span class="k">Missing</span><ul><li>none for the monitor itself once fable-run/fs is counted (file system originally binary-only, reconstructed 2026, 21/21 modules identical)</li><li>DISPLA has no MACRO source anywhere (reconstructed from the binary and the 1971 FAIL disp.mac)</li></ul></div>
+<div class=""><span class="k">Other devices</span><ul><li>line printer (physical + spooler)</li><li>plotter</li><li>PTP</li><li>PTR</li><li>E&amp;S display: NDP 4, NDC 2 (DISPLA module in filsys.arl.1)</li></ul></div>
+<div class=""><span class="k">Special features</span><span class="na">none listed</span></div>
+<div class="ev"><span class="k">Defining files</span><ul><li>params.a.2</li><li>macmon.a.1</li><li>lod10x.a.2</li><li>dc10pk.mac.4 (= dc10pk.2.1 text)</li><li>drmbry.mac.12</li><li>dsk.mac.7</li><li>impdv.mac.93</li><li>ttysrv.mac.85</li><li>prolog.mac.62</li><li>sched.mac.111</li><li>pagem.mac.124</li><li>swpmon.mac.123</li><li>pisrv.mac.61</li><li>ldinit.mac.4</li><li>postld.mac.39</li><li>filsys.arl.1 (binary library)</li><li>fable-run/fs/*.mac (2026 reconstruction of filsys.arl.1)</li></ul></div>
+<div class=""><span class="k">Notes</span><ul><li>amon.sav.3/.5 (366076 bytes) vs .4/.6 (363516): not compared (07 §7).</li></ul></div>
+<div class="ev"><span class="k">Evidence</span><ul><li>bbn-tenex/files/dlm%temp/params.a.2:2,31 — 9 JUN 72; FOO &lt;BBN-TENEX 1.29, SYSTEM-A&gt;</li><li>bbn-tenex/files/dlm%temp/params.a.2:34-36 — NJOBS 40, NLINES 73, NTTYS 65</li><li>bbn-tenex/files/dlm%temp/params.a.2:40,67 — Bryant drum NDST, DRMCHN</li><li>bbn-tenex/files/dlm%temp/params.a.2:53 — LHOSTN 105</li><li>bbn-tenex/files/dlm%temp/macmon.a.1:5 — ...IMPDV,DC10PK,DSK,DRMBRY</li><li>bbn-tenex/files/dlm%temp/dc10pk.mac.4:18,23 — DSK=700, NPACKS==10</li><li>bbn-tenex/files/dlm%temp/amon.sav.3 — string BBN-TENEX 1.29, SYSTEM-A and DC10PK bug strings</li></ul></div>
+</div></td></tr>
+<tr class="cfg" data-cpu="KA10" data-st="run" data-t="bbn-129-b bbn-tenex/files/tenexdlm/ bbn-tenex 1.29, system-b bbn-tenexb, arpanet host 133 1.29 9 jun 72 1207 (params.b.4 header line 2) ka10 (single) bbn pager hardware maxcor 1000 pages (upper limit) bbn 1 ms clock 10 22 incl. cty; 17 scanner lines + cty bbn-modified scanner (bbndls) telefile dc10 at 700, 8 drives (dc10pk; rp02f set in params.b.4:63 for rp02 geometry) no drum: drmdmy, ndst 47*50 &#x27;for rp02&#x27; (swap area after pack 8; moved onto pack 8 by a binary patch for emulation) 3 none (mtan commented out) ncp (in file.brl.1) + impdv (bbn interface 550); lhostn 205 = 133; nskt 16, nnetbf 12 macmon.b.5 + lod10x.b.19 (+ macutl.a.1); rerun in 2026 (fable-run/mkbuild.sh) and reproduces bmon.sav.2 bmon.sav.2 (ssave, &#x27;bbn-tenex 1.29, system-b&#x27;, boots after 10 patched words); rlrmon.sav.129, monsyms.tbl.129, bugtable.img.129, bugstrings.txt.129; disk image bbn-tenex/install/bmon.dis exec 1.28 binary (subsys/texec.sav.2) + 39 bbn subsystems runs under emulation now simh ka10 (ka10-simh-bbn, set cpu bbn) has all of it except the imp in bbn mode params.b.4 macmon.b.5 lod10x.b.19 macutl.a.1 dc10pk.mac.3 drmdmy.mac.8 dsk.mac.8 impdv.mac.92 prolog.mac.59 sched.mac.109 pagem.mac.123 swpmon.mac.121 pisrv.mac.61 ldinit.mac.4 postld.mac.38 file.brl.1 (binary file system) ttysrv: only dlmtemp ttysrv.mac.85 lpt spooler only (no physical lpt: lptdvf commented) ptp ptr file-system source (file.brl.1 binary only; the a reconstruction is close but not identical, 08 §5) a ttysrv.mac of b&#x27;s own date (b&#x27;s rebuild uses dlmtemp&#x27;s ttysrv.mac.85) bbn-tenex/files/tenexdlm/params.b.4:31 — foo &lt;bbn-tenex 1.29, system-b&gt; bbn-tenex/files/tenexdlm/params.b.4:34-36 — njobs 10, nlines 22, nttys 17 bbn-tenex/files/tenexdlm/params.b.4:40,69 — ndst for rp02; drmchn commented bbn-tenex/files/tenexdlm/params.b.4:53 — lhostn 205 for bbn-tenexb bbn-tenex/files/tenexdlm/params.b.4:63,71 — rp02f, bbndls bbn-tenex/files/tenexdlm/macmon.b.5:5 — ...impdv,dc10pk,dsk,drmdmy bbn-tenex/files/tenexdlm/bmon.sav.2 — string bbn-tenex 1.29, system-b lars&#x27;s bbn-tenex/install/boot/tenex.sav/.swp are a split of the same b monitor (string bbn-tenex 1.29, system-b)." tabindex="0" aria-expanded="false">
+<td>BBN-TENEX 1.29, SYSTEM-B<div class="small na mono" style="font-style:normal">bbn-tenex/files/tenexdlm/</div></td>
+<td>1.29</td><td class="y">9 Jun 72 1207 (params.b.4 header line 2)</td>
+<td class="y">KA10 (single)<div class="small na" style="font-style:normal">BBN pager hardware</div></td>
+<td class="y">Telefile DC10 at 700, 8 drives (DC10PK; RP02F set in params.b.4:63 for RP02 geo…</td><td class="y">no drum: DRMDMY, NDST 47*50 &#x27;FOR RP02&#x27; (swap area after pack 8; moved…</td>
+<td class="y">10 / 22 incl. CTY; 17 scanner line…</td>
+<td class="y">NCP (in file.brl.1) + IMPDV (BBN interface 550); LHOSTN 205 = 133; NSKT 16, NNE…</td><td><span class="badge run">runs under emulation now</span></td></tr>
+<tr class="det" hidden><td colspan="9"><div class="grid">
+<div><span class="k">Site</span>BBN-TENEXB, ARPANET host 133</div>
+<div><span class="k">Tree</span>bbn-tenex/files/tenexdlm/</div>
+<div><span class="k">Date</span>9 Jun 72 1207 (params.b.4 header line 2)</div>
+<div><span class="k">CPU</span>KA10 (single)</div>
+<div><span class="k">Pager</span>BBN pager hardware</div>
+<div><span class="k">Core</span>MAXCOR 1000 pages (upper limit)</div>
+<div><span class="k">Clock</span>BBN 1 ms clock</div>
+<div><span class="k">Jobs</span>10</div>
+<div><span class="k">Terminal lines</span>22 incl. CTY; 17 scanner lines + CTY</div>
+<div><span class="k">Scanner</span>BBN-modified scanner (BBNDLS)</div>
+<div><span class="k">Disk</span>Telefile DC10 at 700, 8 drives (DC10PK; RP02F set in params.b.4:63 for RP02 geometry)</div>
+<div><span class="k">Swapping</span>no drum: DRMDMY, NDST 47*50 &#x27;FOR RP02&#x27; (swap area after pack 8; moved onto pack 8 by a binary patch for emulation)</div>
+<div><span class="k">DECtape</span>3</div>
+<div><span class="k">Magtape</span>none (MTAN commented out)</div>
+<div><span class="k">Network</span>NCP (in file.brl.1) + IMPDV (BBN interface 550); LHOSTN 205 = 133; NSKT 16, NNETBF 12</div>
+<div><span class="k">Build recipe</span>macmon.b.5 + lod10x.b.19 (+ macutl.a.1); rerun in 2026 (fable-run/mkbuild.sh) and reproduces bmon.sav.2</div>
+<div><span class="k">Original binary</span>bmon.sav.2 (SSAVE, &#x27;BBN-TENEX 1.29, SYSTEM-B&#x27;, boots after 10 patched words); rlrmon.sav.129, monsyms.tbl.129, bugtable.img.129, bugstrings.txt.129; disk image bbn-tenex/install/bmon.dis</div>
+<div><span class="k">Userland</span>EXEC 1.28 binary (subsys/texec.sav.2) + 39 BBN subsystems</div>
+<div><span class="k">Emulation</span>simh KA10 (ka10-simh-bbn, set cpu bbn) has all of it except the IMP in BBN mode</div>
+</div><div class="cols">
+<div class=""><span class="k">Missing</span><ul><li>file-system source (file.brl.1 binary only; the A reconstruction is close but not identical, 08 §5)</li><li>a ttysrv.mac of B&#x27;s own date (B&#x27;s rebuild uses dlmtemp&#x27;s ttysrv.mac.85)</li></ul></div>
+<div class=""><span class="k">Other devices</span><ul><li>LPT spooler only (no physical LPT: LPTDVF commented)</li><li>PTP</li><li>PTR</li></ul></div>
+<div class=""><span class="k">Special features</span><span class="na">none listed</span></div>
+<div class="ev"><span class="k">Defining files</span><ul><li>params.b.4</li><li>macmon.b.5</li><li>lod10x.b.19</li><li>macutl.a.1</li><li>dc10pk.mac.3</li><li>drmdmy.mac.8</li><li>dsk.mac.8</li><li>impdv.mac.92</li><li>prolog.mac.59</li><li>sched.mac.109</li><li>pagem.mac.123</li><li>swpmon.mac.121</li><li>pisrv.mac.61</li><li>ldinit.mac.4</li><li>postld.mac.38</li><li>file.brl.1 (binary file system)</li><li>ttysrv: only dlmtemp ttysrv.mac.85</li></ul></div>
+<div class=""><span class="k">Notes</span><ul><li>Lars&#x27;s bbn-tenex/install/boot/tenex.sav/.swp are a split of the same B monitor (string BBN-TENEX 1.29, SYSTEM-B).</li></ul></div>
+<div class="ev"><span class="k">Evidence</span><ul><li>bbn-tenex/files/tenexdlm/params.b.4:31 — FOO &lt;BBN-TENEX 1.29, SYSTEM-B&gt;</li><li>bbn-tenex/files/tenexdlm/params.b.4:34-36 — NJOBS 10, NLINES 22, NTTYS 17</li><li>bbn-tenex/files/tenexdlm/params.b.4:40,69 — NDST FOR RP02; DRMCHN commented</li><li>bbn-tenex/files/tenexdlm/params.b.4:53 — LHOSTN 205 for bbn-TENEXB</li><li>bbn-tenex/files/tenexdlm/params.b.4:63,71 — RP02F, BBNDLS</li><li>bbn-tenex/files/tenexdlm/macmon.b.5:5 — ...IMPDV,DC10PK,DSK,DRMDMY</li><li>bbn-tenex/files/tenexdlm/bmon.sav.2 — string BBN-TENEX 1.29, SYSTEM-B</li></ul></div>
+</div></td></tr>
+<tr class="cfg" data-cpu="KA10" data-st="run" data-t="bbn-129-a-lite fable-run/ (2026, derived) bbn-tenex 1.29, system-a lite 2026, derived (no historical site) 1.29 2026 (derived); base params.a.2 of 9 jun 72 ka10 (single) bbn pager hardware maxcor 1000 pages (upper limit) bbn 1 ms clock 10 22 incl. cty; 17 scanner lines + cty (b&#x27;s sizes) bbn-modified scanner (bbndls) telefile dc10, 8 drives (dc10pl: dc10pk with the swap area moved onto the top 54 tracks of pack 8) drmdmy, ndst 47*50 = 1560 pages on pack 8 (rp02f set) 4 4 (7-track, works: fable-run/mktape.sh) ncp + impdv assembled, lhostn 105, impchn 5 (unchanged from a); never sees an imp fable-run/mkbuild.sh a (macmon.l, lod10x.a, filfix) fable-run/rebuilt-lite/tenex.sav/.swp, fable-run/boot-lite/ (2026 builds); rebuilt-src/ = lite with the file system from source as bbn-129-a (exec 1.28 binary, bbn subsystems) runs under emulation now simh ka10 (ka10-simh-bbn, set cpu bbn) has all hardware it uses; imp not functional in bbn mode fable-run/mkparams-l.py (params.a -&gt; params.l) fable-run/mkdc10pl.py (dc10pk -&gt; dc10pl) fable-run/bbn/params.l, bbn/builda/params.l fable-run/bbn/builda/macmon.l fable-run/bbn/builda/filfix.mac (bbn/filfix.mac) fable-run/fixfilsys.py otherwise the dlmtemp sources of bbn-129-a line printer plotter ptp ptr e&amp;s display code still assembled (ndp 4) but no hardware fable-run/mkparams-l.py:7 — foo &lt;bbn-tenex 1.29, system-a lite&gt; fable-run/mkparams-l.py:9-15 — njobs 10, nlines 22, nttys 17, nttbf 50, ndst 47*50, drmchn out, rp02f in fable-run/mkdc10pl.py:2-7,10-13 — swap area moved to pack 8 fable-run/bbn/builda/macmon.l:5 — ...impdv,dc10pl,dsk,drmdmy fable-run/rebuilt-lite/tenex.sav — string bbn-tenex 1.29, system-a lite 2026, derived: not a historical configuration." tabindex="0" aria-expanded="false">
+<td>BBN-TENEX 1.29, SYSTEM-A LITE<div class="small na mono" style="font-style:normal">fable-run/ (2026, derived)</div></td>
+<td>1.29</td><td class="y">2026 (derived); base params.a.2 of 9 Ju…</td>
+<td class="y">KA10 (single)<div class="small na" style="font-style:normal">BBN pager hardware</div></td>
+<td class="y">Telefile DC10, 8 drives (DC10PL: DC10PK with the swap area moved onto the top 5…</td><td class="y">DRMDMY, NDST 47*50 = 1560 pages on pack 8 (RP02F set)</td>
+<td class="y">10 / 22 incl. CTY; 17 scanner line…</td>
+<td class="y">NCP + IMPDV assembled, LHOSTN 105, IMPCHN 5 (unchanged from A); never sees an I…</td><td><span class="badge run">runs under emulation now</span></td></tr>
+<tr class="det" hidden><td colspan="9"><div class="grid">
+<div><span class="k">Site</span>2026, derived (no historical site)</div>
+<div><span class="k">Tree</span>fable-run/ (2026, derived)</div>
+<div><span class="k">Date</span>2026 (derived); base params.a.2 of 9 Jun 72</div>
+<div><span class="k">CPU</span>KA10 (single)</div>
+<div><span class="k">Pager</span>BBN pager hardware</div>
+<div><span class="k">Core</span>MAXCOR 1000 pages (upper limit)</div>
+<div><span class="k">Clock</span>BBN 1 ms clock</div>
+<div><span class="k">Jobs</span>10</div>
+<div><span class="k">Terminal lines</span>22 incl. CTY; 17 scanner lines + CTY (B&#x27;s sizes)</div>
+<div><span class="k">Scanner</span>BBN-modified scanner (BBNDLS)</div>
+<div><span class="k">Disk</span>Telefile DC10, 8 drives (DC10PL: DC10PK with the swap area moved onto the top 54 tracks of pack 8)</div>
+<div><span class="k">Swapping</span>DRMDMY, NDST 47*50 = 1560 pages on pack 8 (RP02F set)</div>
+<div><span class="k">DECtape</span>4</div>
+<div><span class="k">Magtape</span>4 (7-track, works: fable-run/mktape.sh)</div>
+<div><span class="k">Network</span>NCP + IMPDV assembled, LHOSTN 105, IMPCHN 5 (unchanged from A); never sees an IMP</div>
+<div><span class="k">Build recipe</span>fable-run/mkbuild.sh a (MACMON.L, LOD10X.A, FILFIX)</div>
+<div><span class="k">Original binary</span>fable-run/rebuilt-lite/tenex.sav/.swp, fable-run/boot-lite/ (2026 builds); rebuilt-src/ = lite with the file system from source</div>
+<div><span class="k">Userland</span>as bbn-129-a (EXEC 1.28 binary, BBN subsystems)</div>
+<div><span class="k">Emulation</span>simh KA10 (ka10-simh-bbn, set cpu bbn) has all hardware it uses; IMP not functional in BBN mode</div>
+</div><div class="cols">
+<div class=""><span class="k">Missing</span><span class="na">none listed</span></div>
+<div class=""><span class="k">Other devices</span><ul><li>line printer</li><li>plotter</li><li>PTP</li><li>PTR</li><li>E&amp;S display code still assembled (NDP 4) but no hardware</li></ul></div>
+<div class=""><span class="k">Special features</span><span class="na">none listed</span></div>
+<div class="ev"><span class="k">Defining files</span><ul><li>fable-run/mkparams-l.py (PARAMS.A -&gt; PARAMS.L)</li><li>fable-run/mkdc10pl.py (DC10PK -&gt; DC10PL)</li><li>fable-run/bbn/params.l, bbn/builda/PARAMS.L</li><li>fable-run/bbn/builda/MACMON.L</li><li>fable-run/bbn/builda/FILFIX.MAC (bbn/filfix.mac)</li><li>fable-run/fixfilsys.py</li><li>otherwise the dlmtemp sources of bbn-129-a</li></ul></div>
+<div class=""><span class="k">Notes</span><ul><li>2026, derived: not a historical configuration.</li></ul></div>
+<div class="ev"><span class="k">Evidence</span><ul><li>fable-run/mkparams-l.py:7 — FOO &lt;BBN-TENEX 1.29, SYSTEM-A LITE&gt;</li><li>fable-run/mkparams-l.py:9-15 — NJOBS 10, NLINES 22, NTTYS 17, NTTBF 50, NDST 47*50, DRMCHN out, RP02F in</li><li>fable-run/mkdc10pl.py:2-7,10-13 — swap area moved to pack 8</li><li>fable-run/bbn/builda/MACMON.L:5 — ...IMPDV,DC10PL,DSK,DRMDMY</li><li>fable-run/rebuilt-lite/tenex.sav — string BBN-TENEX 1.29, SYSTEM-A LITE</li></ul></div>
+</div></td></tr>
+<tr class="cfg" data-cpu="KI10" data-st="part" data-t="sumex-vdh-1975 tenex/ctls/ sumex-aim (stanford), very distant host imp connection (jim lieb) 22 may 75 (tenex-vdh.code line 1 and listing page header params.smx;21 22-may-75); params.vdh;3 19-mar-75 (listing line 1); vdh.new 26-mar-75 ki10 (kiflg 1); no dual switch in this params ki10 paging simulating the bbn pager (kisrv in mon.srl) maxcor 1000 pages (upper limit) dk10 (dk10f==kiflg) 50 40 lines (nhsln) + cty, 8 ptys, 16 tymnet ports, 24 nvts dec standard scanner (decdls) = dc10 (inferred); tymnet interface (tymsw, tymsrv) rp10 with rp02/rp03 (rp02f &#x27;dec rp02 drives (rp03)&#x27;), 6 packs drum, drm.srl=drmddc (ddc drum), ndst 4500 logical drum pages 2 2 (magtap.smx) ncp; impdv with vdh.vdh (very distant host: imp line driven as a packet line, hello/i-heard-you protocol, vdh.vdh:57-80), imp=550 (impdv.vdh:140); lhostn 70 = 56; nskt 100 assa.vdh (= first part of tenex-vdh.code): ccl /macro command list producing .srl; no lodx for vdh (inferred: sumex lodx.smx as in build-tenex) nothing of this date in the tree (inferred: sumex exec 1.51 and tenex/cusps 1975 programs) partial source simh ki10 (ka10-simh-sumex) has ki10, dk10, rp10/rp03, ddc drum, dc10, tymnet, dta, mta; lacks a vdh line and any working imp path tenex-vdh.code (cref listing bundle: assembly control file, params.smx;21 + prolog cross-reference, netwrk, impdv, vdh) assa.vdh impdv.vdh netwrk.vdh vdh.vdh line printer (physical + spooler) ptp ptr illiac iv link code (i4, i4sw) sumex==1 imsss==0 i4sw==1 tymsw==1 all modules except params/prolog (listing), impdv, netwrk, vdh: versio, sysnam.smx, sched, pagem, pisrv, kisrv, swpmon, ttysrv.smx, tymsrv, dsk.smx, dskpak.smx, drmddc, file, i4, isys, ssys, linepr, crshsv, file-system modules, magtap.smx, syssav.smx, sysbt, eddt.smx, postld the definition of symbol vdh (ifdef vdh guards the driver; not in the surviving params listing) load command file tenex/ctls/tenex-vdh.code:1-2 — &lt;mon&gt;tenex-vdh.code;1 22-may-75 lieb, assemby control file tenex/ctls/tenex-vdh.code:93 — listing line 34 define sysnam ... &#x27;sumex-aim-tenex&#x27; tenex/ctls/tenex-vdh.code:95-96 — kaflg==0, kiflg==1 tenex/ctls/tenex-vdh.code:151,183 — npacks==6, rp02f==1 (rp03) tenex/ctls/tenex-vdh.code:146,186 — ndst 4500, drmchn 4 tenex/ctls/assa.vdh:9,11 — impdv.srl=impdv+vdh.vdh, drm.srl=drmddc tenex/ctls/tenex-vdh.code:161 — lhostn==70 tenex/ctls/vdh.vdh:57-58 — ifdef vdh ... vdh--jim lieb, sumex jan 75 params suffix is &#x27;sumex-aim-tenex&#x27;; the prefix text is in sysnam.smx, which is missing, so the printed string is unknown. the params listing&#x27;s own edit history runs params.ki4 (durham, 18-jul-73) -&gt; params.smx (lieb, jan 75) -&gt; params.vdh (mar 75): same lineage as the rutgers file." tabindex="0" aria-expanded="false">
+<td>sumex-vdh-1975<div class="small na mono" style="font-style:normal">tenex/ctls/</div></td>
+<td><span class="na">not stated</span></td><td class="y">22 May 75 (tenex-vdh.code line 1 and li…</td>
+<td class="y">KI10 (KIFLG 1); no DUAL switch in this params<div class="small na" style="font-style:normal">KI10 paging simulating the BBN pager (KISRV i…</div></td>
+<td class="y">RP10 with RP02/RP03 (RP02F &#x27;DEC RP02 DRIVES (RP03)&#x27;), 6 packs</td><td class="y">drum, DRM.SRL=DRMDDC (DDC drum), NDST 4500 logical drum pages</td>
+<td class="y">50 / 40 lines (NHSLN) + CTY, 8 PTY…</td>
+<td class="y">NCP; IMPDV with VDH.VDH (Very Distant Host: IMP line driven as a packet line, h…</td><td><span class="badge part">partial source</span></td></tr>
+<tr class="det" hidden><td colspan="9"><div class="grid">
+<div><span class="k">Site</span>SUMEX-AIM (Stanford), Very Distant Host IMP connection (Jim Lieb)</div>
+<div><span class="k">Tree</span>tenex/ctls/</div>
+<div><span class="k">Date</span>22 May 75 (tenex-vdh.code line 1 and listing page header PARAMS.SMX;21 22-MAY-75); PARAMS.VDH;3 19-Mar-75 (listing line 1); VDH.NEW 26-Mar-75</div>
+<div><span class="k">CPU</span>KI10 (KIFLG 1); no DUAL switch in this params</div>
+<div><span class="k">Pager</span>KI10 paging simulating the BBN pager (KISRV in MON.SRL)</div>
+<div><span class="k">Core</span>MAXCOR 1000 pages (upper limit)</div>
+<div><span class="k">Clock</span>DK10 (DK10F==KIFLG)</div>
+<div><span class="k">Jobs</span>50</div>
+<div><span class="k">Terminal lines</span>40 lines (NHSLN) + CTY, 8 PTYs, 16 TYMNET ports, 24 NVTs</div>
+<div><span class="k">Scanner</span>DEC standard scanner (DECDLS) = DC10 (inferred); TYMNET interface (TYMSW, TYMSRV)</div>
+<div><span class="k">Disk</span>RP10 with RP02/RP03 (RP02F &#x27;DEC RP02 DRIVES (RP03)&#x27;), 6 packs</div>
+<div><span class="k">Swapping</span>drum, DRM.SRL=DRMDDC (DDC drum), NDST 4500 logical drum pages</div>
+<div><span class="k">DECtape</span>2</div>
+<div><span class="k">Magtape</span>2 (MAGTAP.SMX)</div>
+<div><span class="k">Network</span>NCP; IMPDV with VDH.VDH (Very Distant Host: IMP line driven as a packet line, hello/I-heard-you protocol, vdh.vdh:57-80), IMP=550 (impdv.vdh:140); LHOSTN 70 = 56; NSKT 100</div>
+<div><span class="k">Build recipe</span>assa.vdh (= first part of tenex-vdh.code): CCL /MACRO command list producing .SRL; no LODX for VDH (inferred: SUMEX lodx.smx as in build-tenex)</div>
+<div><span class="k">Original binary</span><span class="na">not stated</span></div>
+<div><span class="k">Userland</span>nothing of this date in the tree (inferred: SUMEX EXEC 1.51 and tenex/cusps 1975 programs)</div>
+<div><span class="k">Emulation</span>simh KI10 (ka10-simh-sumex) has KI10, DK10, RP10/RP03, DDC drum, DC10, TYMNET, DTA, MTA; lacks a VDH line and any working IMP path</div>
+</div><div class="cols">
+<div class=""><span class="k">Missing</span><ul><li>all modules except PARAMS/PROLOG (listing), IMPDV, NETWRK, VDH: VERSIO, SYSNAM.SMX, SCHED, PAGEM, PISRV, KISRV, SWPMON, TTYSRV.SMX, TYMSRV, DSK.SMX, DSKPAK.SMX, DRMDDC, FILE, I4, ISYS, SSYS, LINEPR, CRSHSV, file-system modules, MAGTAP.SMX, SYSSAV.SMX, SYSBT, EDDT.SMX, POSTLD</li><li>the definition of symbol VDH (IFDEF VDH guards the driver; not in the surviving PARAMS listing)</li><li>load command file</li></ul></div>
+<div class=""><span class="k">Other devices</span><ul><li>line printer (physical + spooler)</li><li>PTP</li><li>PTR</li><li>ILLIAC IV link code (I4, I4SW)</li></ul></div>
+<div class=""><span class="k">Special features</span><ul><li>SUMEX==1</li><li>IMSSS==0</li><li>I4SW==1</li><li>TYMSW==1</li></ul></div>
+<div class="ev"><span class="k">Defining files</span><ul><li>tenex-vdh.code (CREF listing bundle: assembly control file, PARAMS.SMX;21 + PROLOG cross-reference, NETWRK, IMPDV, VDH)</li><li>assa.vdh</li><li>impdv.vdh</li><li>netwrk.vdh</li><li>vdh.vdh</li></ul></div>
+<div class=""><span class="k">Notes</span><ul><li>params suffix is &#x27;SUMEX-AIM-TENEX&#x27;; the prefix text is in SYSNAM.SMX, which is missing, so the printed string is unknown.</li><li>The PARAMS listing&#x27;s own edit history runs PARAMS.KI4 (Durham, 18-Jul-73) -&gt; PARAMS.SMX (Lieb, Jan 75) -&gt; PARAMS.VDH (Mar 75): same lineage as the Rutgers file.</li></ul></div>
+<div class="ev"><span class="k">Evidence</span><ul><li>tenex/ctls/tenex-vdh.code:1-2 — &lt;MON&gt;TENEX-VDH.CODE;1 22-MAY-75 LIEB, ASSEMBY CONTROL FILE</li><li>tenex/ctls/tenex-vdh.code:93 — listing line 34 DEFINE SYSNAM ... &#x27;SUMEX-AIM-TENEX&#x27;</li><li>tenex/ctls/tenex-vdh.code:95-96 — KAFLG==0, KIFLG==1</li><li>tenex/ctls/tenex-vdh.code:151,183 — NPACKS==6, RP02F==1 (RP03)</li><li>tenex/ctls/tenex-vdh.code:146,186 — NDST 4500, DRMCHN 4</li><li>tenex/ctls/assa.vdh:9,11 — IMPDV.SRL=IMPDV+VDH.VDH, DRM.SRL=DRMDDC</li><li>tenex/ctls/tenex-vdh.code:161 — LHOSTN==70</li><li>tenex/ctls/vdh.vdh:57-58 — IFDEF VDH ... VDH--JIM LIEB, SUMEX JAN 75</li></ul></div>
+</div></td></tr>
+<tr class="cfg" data-cpu="KI10" data-st="part" data-t="rutgers-ki tenex/ctls/ rutgers-tenex &lt;version&gt;, rutgers-tenex rutgers university params.rud line 1: &lt;ki-assembly&gt;params.ki4;1 18-jul-73 (durham); newest dated module magtap.rud &lt;mon&gt;magtap.smx;3 9-oct-74 ki10 (single) ki10 paging simulating the bbn pager (kisrv) maxcor 1000 pages (upper limit) dk10 (dk10f==kiflg) 25 1 line (nhsln) + cty + 4 ptys; no tymnet, no nvts dec standard scanner (decdls) rp10/rp02-rp03 (rp02f), 2 packs (npacks); driver dskpak.rud = isi&#x27;s dskpak.isi (xtenex, melvin, feb-nov 73), dsk=250 or 700 under switch dummy drum (drm.rrl=drmdmy), ndst 3500 2 2 (magtap.rud = sumex magtap.smx;3) none: netn commented out (params.rud:83); lhostn 17 &#x27;for tnilli-tenex&#x27; left over; no impdv/netwrk in assa.rud ass10x.rud (runfil: ccl @assa.rud) + assa.rud (macro list -&gt; .rrl) + lodx.rud (loader, ssave 0 677 amon.rud, postld start, ssave again) none of this site partial source simh ki10 (ka10-simh-sumex) has everything named (ki10, dk10, rp10, dc10, dta, mta, lpt, ptr/ptp) params.rud sysnam.rud assa.rud ass10x.rud lodx.rud ttysrv.rud dsk.rud dskpak.rud magtap.rud syssav.rud line printer (physical + spooler) ptp ptr illiac iv code (i4, i4sw) sumex==1 imsss==0 i4sw==1 tymsw commented out versio (version number unknown) prolog, sched, pagem, pisrv, kisrv, swpmon, tymsrv, drmdmy, file, i4, isys, ssys, linepr, crshsv, all file-system modules, mflin/mr/mflout/datime, eddt, postld, tendmp (inferred stand-ins: sumex 1.31 sources of build-tenex/mon) tenex/ctls/params.rud:22 — define sysnam ... &#x27;rutgers-tenex&#x27; tenex/ctls/sysnam.rud:17 — asciz \rutgers-tenex %s.%r.%e,  tenex/ctls/params.rud:24-25 — kaflg==0, kiflg==1 tenex/ctls/params.rud:43,48 — njobs 25, nhsln 1 tenex/ctls/params.rud:70,76,106 — ndst 3500 dummy drum, npacks 2, rp02f tenex/ctls/params.rud:83,86 — ;netn==1, lhostn==17 for tnilli-tenex tenex/ctls/assa.rud:10 — drm.rrl=drmdmy tenex/ctls/dskpak.rud:1 — &lt;xtenex&gt;dskpak.isi;7 25-nov-73 melvin inferred: derived from the illiac iv (tnilli, nasa ames) ki10 parameter file via sumex; tnilli itself has no surviving configuration." tabindex="0" aria-expanded="false">
+<td>RUTGERS-TENEX &lt;version&gt;, RUTGERS-TENEX<div class="small na mono" style="font-style:normal">tenex/ctls/</div></td>
+<td><span class="na">not stated</span></td><td class="y">params.rud line 1: &lt;KI-ASSEMBLY&gt;PARAMS.…</td>
+<td class="y">KI10 (single)<div class="small na" style="font-style:normal">KI10 paging simulating the BBN pager (KISRV)</div></td>
+<td class="y">RP10/RP02-RP03 (RP02F), 2 packs (NPACKS); driver dskpak.rud = ISI&#x27;s DSKPAK.ISI…</td><td class="y">dummy drum (DRM.RRL=DRMDMY), NDST 3500</td>
+<td class="y">25 / 1 line (NHSLN) + CTY + 4 PTYs…</td>
+<td class="y">none: NETN commented out (params.rud:83); LHOSTN 17 &#x27;FOR TNILLI-TENEX&#x27; left ove…</td><td><span class="badge part">partial source</span></td></tr>
+<tr class="det" hidden><td colspan="9"><div class="grid">
+<div><span class="k">Site</span>Rutgers University</div>
+<div><span class="k">Tree</span>tenex/ctls/</div>
+<div><span class="k">Date</span>params.rud line 1: &lt;KI-ASSEMBLY&gt;PARAMS.KI4;1 18-Jul-73 (Durham); newest dated module magtap.rud &lt;MON&gt;MAGTAP.SMX;3 9-Oct-74</div>
+<div><span class="k">CPU</span>KI10 (single)</div>
+<div><span class="k">Pager</span>KI10 paging simulating the BBN pager (KISRV)</div>
+<div><span class="k">Core</span>MAXCOR 1000 pages (upper limit)</div>
+<div><span class="k">Clock</span>DK10 (DK10F==KIFLG)</div>
+<div><span class="k">Jobs</span>25</div>
+<div><span class="k">Terminal lines</span>1 line (NHSLN) + CTY + 4 PTYs; no TYMNET, no NVTs</div>
+<div><span class="k">Scanner</span>DEC standard scanner (DECDLS)</div>
+<div><span class="k">Disk</span>RP10/RP02-RP03 (RP02F), 2 packs (NPACKS); driver dskpak.rud = ISI&#x27;s DSKPAK.ISI (XTENEX, Melvin, Feb-Nov 73), DSK=250 or 700 under switch</div>
+<div><span class="k">Swapping</span>dummy drum (DRM.RRL=DRMDMY), NDST 3500</div>
+<div><span class="k">DECtape</span>2</div>
+<div><span class="k">Magtape</span>2 (magtap.rud = SUMEX MAGTAP.SMX;3)</div>
+<div><span class="k">Network</span>none: NETN commented out (params.rud:83); LHOSTN 17 &#x27;FOR TNILLI-TENEX&#x27; left over; no IMPDV/NETWRK in assa.rud</div>
+<div><span class="k">Build recipe</span>ass10x.rud (RUNFIL: CCL @ASSA.RUD) + assa.rud (MACRO list -&gt; .RRL) + lodx.rud (LOADER, SSAVE 0 677 AMON.RUD, POSTLD START, SSAVE again)</div>
+<div><span class="k">Original binary</span><span class="na">not stated</span></div>
+<div><span class="k">Userland</span>none of this site</div>
+<div><span class="k">Emulation</span>simh KI10 (ka10-simh-sumex) has everything named (KI10, DK10, RP10, DC10, DTA, MTA, LPT, PTR/PTP)</div>
+</div><div class="cols">
+<div class=""><span class="k">Missing</span><ul><li>VERSIO (version number unknown)</li><li>PROLOG, SCHED, PAGEM, PISRV, KISRV, SWPMON, TYMSRV, DRMDMY, FILE, I4, ISYS, SSYS, LINEPR, CRSHSV, all file-system modules, MFLIN/MR/MFLOUT/DATIME, EDDT, POSTLD, TENDMP (inferred stand-ins: SUMEX 1.31 sources of build-tenex/mon)</li></ul></div>
+<div class=""><span class="k">Other devices</span><ul><li>line printer (physical + spooler)</li><li>PTP</li><li>PTR</li><li>ILLIAC IV code (I4, I4SW)</li></ul></div>
+<div class=""><span class="k">Special features</span><ul><li>SUMEX==1</li><li>IMSSS==0</li><li>I4SW==1</li><li>TYMSW commented out</li></ul></div>
+<div class="ev"><span class="k">Defining files</span><ul><li>params.rud</li><li>sysnam.rud</li><li>assa.rud</li><li>ass10x.rud</li><li>lodx.rud</li><li>ttysrv.rud</li><li>dsk.rud</li><li>dskpak.rud</li><li>magtap.rud</li><li>syssav.rud</li></ul></div>
+<div class=""><span class="k">Notes</span><ul><li>inferred: derived from the ILLIAC IV (TNILLI, NASA Ames) KI10 parameter file via SUMEX; TNILLI itself has no surviving configuration.</li></ul></div>
+<div class="ev"><span class="k">Evidence</span><ul><li>tenex/ctls/params.rud:22 — DEFINE SYSNAM ... &#x27;RUTGERS-TENEX&#x27;</li><li>tenex/ctls/sysnam.rud:17 — ASCIZ \RUTGERS-TENEX %S.%R.%E, </li><li>tenex/ctls/params.rud:24-25 — KAFLG==0, KIFLG==1</li><li>tenex/ctls/params.rud:43,48 — NJOBS 25, NHSLN 1</li><li>tenex/ctls/params.rud:70,76,106 — NDST 3500 dummy drum, NPACKS 2, RP02F</li><li>tenex/ctls/params.rud:83,86 — ;NETN==1, LHOSTN==17 FOR TNILLI-TENEX</li><li>tenex/ctls/assa.rud:10 — DRM.RRL=DRMDMY</li><li>tenex/ctls/dskpak.rud:1 — &lt;XTENEX&gt;DSKPAK.ISI;7 25-NOV-73 MELVIN</li></ul></div>
+</div></td></tr>
+<tr class="cfg" data-cpu="KA10" data-st="src" data-t="sri-aic-133 tenex/133-tenex/ sri-aic tenex 1.33.23, sri-ai sri artificial intelligence center (arpanet host 66) 1.33.23 27 mar 75 (params.ai;25 line 1); related modules to 1 may 75 ka10 (single) bbn pager hardware maxcor 1000 pages (upper limit) bbn 1 ms clock (bbnclk); rticlk commented out 60 100 octal = 64 scanner lines + cty + 7 ptys + 16 nvts dec standard scanner (decdls), dlschn 4 rp10 with rp02 (rp02f), 8 packs, 2 in the public structure bryant drum (drm.rel=drmbry), ndst 11000 8 (dtan==10 octal) 2 ncp + impdv (impdv.mac:134 imp=550); lhostn 102 = 66; nskt 80, nntbfs 40000 assaic.cmd (link-10 /macro /compile); the post-link files lod10x.ctl/.run are unreadable exec 1.51 source (tenex/151-exec); 1975 utility sources (tenex/cusps); no binaries complete source, no binary simh ka10 (ka10-simh-bbn, set cpu bbn) has ka10+bbn pager, clock, rp10/rp02, dc10 scanner (i: kx10_dc.c is the dec dc10), dta, mta, lpt, ptr/ptp; lacks bryant drum, tv camera, pdp-15 link, working imp params.ai assaic.cmd versio.mac (13323) sysnam.mac dskpak.mac dsk.mac drmbry.mac ttysrv.mac impdv.mac pdp15.mac tv.mac all other inputs of assaic.cmd lod10x.ctl/.run, ttyass.ctl (unreadable) line printer (physical, lp10f, + spooler) ptp ptr tv camera (tvn, tv.mac) pdp-15 link (fifn, pdp15.mac) with: 2 displays, dac, adc, unimate arm, nova, laser pointer, vip-100 voice box, ramtek display, votrax sriaic==1 pieslc==1 (pie-slice scheduler) jtrpsw==1 (jsys traps, single processor) nsubi 3 subindexes nauto 6 auto-start jobs iniact 220100 site overhead account readable post-link recipe (lod10x.ctl, lod10x.run garbage) 1.33&#x27;s own stenex.mac (the file here is the 1.34 copy) a binary tenex/133-tenex/params.ai:1 — params.ai;25 27-mar-75 lynch tenex/133-tenex/params.ai:140-144 — parameters for sri-aic, sriaic==1, sysnam &#x27;sri-ai&#x27; tenex/133-tenex/sysnam.mac — asciz \sri-aic tenex %s.%r.%e tenex/133-tenex/versio.mac — svnm==:^d13323 tenex/133-tenex/params.ai:149-152 — kaflg 1, kiflg 0, bbnclk 1, dk10f 0 tenex/133-tenex/params.ai:182,250 — npacks 8, rp02f tenex/133-tenex/params.ai:175,251 — ndst 11000, drmchn 4; assaic.cmd drm.rel=drmbry tenex/133-tenex/params.ai:194 — lhostn==102 for sri-ai the tree also holds sri-aic&#x27;s mdsk.mac/mdskpa.mac (multi-pack swapping, untulis, apr-may 75) which assaic.cmd does not name, and a sumex &lt;133-sub&gt;ssasrv.mac of 27-jul-77." tabindex="0" aria-expanded="false">
+<td>SRI-AIC Tenex 1.33.23, SRI-AI<div class="small na mono" style="font-style:normal">tenex/133-tenex/</div></td>
+<td>1.33.23</td><td class="y">27 Mar 75 (PARAMS.AI;25 line 1); relate…</td>
+<td class="y">KA10 (single)<div class="small na" style="font-style:normal">BBN pager hardware</div></td>
+<td class="y">RP10 with RP02 (RP02F), 8 packs, 2 in the public structure</td><td class="y">Bryant drum (DRM.REL=DRMBRY), NDST 11000</td>
+<td class="y">60 / 100 octal = 64 scanner lines…</td>
+<td class="y">NCP + IMPDV (impdv.mac:134 IMP=550); LHOSTN 102 = 66; NSKT 80, NNTBFS 40000</td><td><span class="badge src">complete source, no binary</span></td></tr>
+<tr class="det" hidden><td colspan="9"><div class="grid">
+<div><span class="k">Site</span>SRI Artificial Intelligence Center (ARPANET host 66)</div>
+<div><span class="k">Tree</span>tenex/133-tenex/</div>
+<div><span class="k">Date</span>27 Mar 75 (PARAMS.AI;25 line 1); related modules to 1 May 75</div>
+<div><span class="k">CPU</span>KA10 (single)</div>
+<div><span class="k">Pager</span>BBN pager hardware</div>
+<div><span class="k">Core</span>MAXCOR 1000 pages (upper limit)</div>
+<div><span class="k">Clock</span>BBN 1 ms clock (BBNCLK); RTICLK commented out</div>
+<div><span class="k">Jobs</span>60</div>
+<div><span class="k">Terminal lines</span>100 octal = 64 scanner lines + CTY + 7 PTYs + 16 NVTs</div>
+<div><span class="k">Scanner</span>DEC standard scanner (DECDLS), DLSCHN 4</div>
+<div><span class="k">Disk</span>RP10 with RP02 (RP02F), 8 packs, 2 in the public structure</div>
+<div><span class="k">Swapping</span>Bryant drum (DRM.REL=DRMBRY), NDST 11000</div>
+<div><span class="k">DECtape</span>8 (DTAN==10 octal)</div>
+<div><span class="k">Magtape</span>2</div>
+<div><span class="k">Network</span>NCP + IMPDV (impdv.mac:134 IMP=550); LHOSTN 102 = 66; NSKT 80, NNTBFS 40000</div>
+<div><span class="k">Build recipe</span>assaic.cmd (LINK-10 /MACRO /COMPILE); the post-link files lod10x.ctl/.run are unreadable</div>
+<div><span class="k">Original binary</span><span class="na">not stated</span></div>
+<div><span class="k">Userland</span>EXEC 1.51 source (tenex/151-exec); 1975 utility sources (tenex/cusps); no binaries</div>
+<div><span class="k">Emulation</span>simh KA10 (ka10-simh-bbn, set cpu bbn) has KA10+BBN pager, clock, RP10/RP02, DC10 scanner (I: kx10_dc.c is the DEC DC10), DTA, MTA, LPT, PTR/PTP; lacks Bryant drum, TV camera, PDP-15 link, working IMP</div>
+</div><div class="cols">
+<div class=""><span class="k">Missing</span><ul><li>readable post-link recipe (lod10x.ctl, lod10x.run garbage)</li><li>1.33&#x27;s own STENEX.MAC (the file here is the 1.34 copy)</li><li>a binary</li></ul></div>
+<div class=""><span class="k">Other devices</span><ul><li>line printer (physical, LP10F, + spooler)</li><li>PTP</li><li>PTR</li><li>TV camera (TVN, tv.mac)</li><li>PDP-15 link (FIFN, pdp15.mac) with: 2 displays, DAC, ADC, Unimate arm, Nova, laser pointer, VIP-100 voice box, Ramtek display, Votrax</li></ul></div>
+<div class=""><span class="k">Special features</span><ul><li>SRIAIC==1</li><li>PIESLC==1 (pie-slice scheduler)</li><li>JTRPSW==1 (JSYS traps, single processor)</li><li>NSUBI 3 subindexes</li><li>NAUTO 6 auto-start jobs</li><li>INIACT 220100 site overhead account</li></ul></div>
+<div class="ev"><span class="k">Defining files</span><ul><li>params.ai</li><li>assaic.cmd</li><li>versio.mac (13323)</li><li>sysnam.mac</li><li>dskpak.mac</li><li>dsk.mac</li><li>drmbry.mac</li><li>ttysrv.mac</li><li>impdv.mac</li><li>pdp15.mac</li><li>tv.mac</li><li>all other inputs of assaic.cmd</li><li>lod10x.ctl/.run, ttyass.ctl (unreadable)</li></ul></div>
+<div class=""><span class="k">Notes</span><ul><li>The tree also holds SRI-AIC&#x27;s mdsk.mac/mdskpa.mac (multi-pack swapping, Untulis, Apr-May 75) which assaic.cmd does not name, and a SUMEX &lt;133-SUB&gt;SSASRV.MAC of 27-Jul-77.</li></ul></div>
+<div class="ev"><span class="k">Evidence</span><ul><li>tenex/133-tenex/params.ai:1 — PARAMS.AI;25 27-MAR-75 LYNCH</li><li>tenex/133-tenex/params.ai:140-144 — PARAMETERS FOR SRI-AIC, SRIAIC==1, SYSNAM &#x27;SRI-AI&#x27;</li><li>tenex/133-tenex/sysnam.mac — ASCIZ \SRI-AIC Tenex %S.%R.%E</li><li>tenex/133-tenex/versio.mac — SVNM==:^D13323</li><li>tenex/133-tenex/params.ai:149-152 — KAFLG 1, KIFLG 0, BBNCLK 1, DK10F 0</li><li>tenex/133-tenex/params.ai:182,250 — NPACKS 8, RP02F</li><li>tenex/133-tenex/params.ai:175,251 — NDST 11000, DRMCHN 4; assaic.cmd DRM.REL=DRMBRY</li><li>tenex/133-tenex/params.ai:194 — LHOSTN==102 FOR SRI-AI</li></ul></div>
+</div></td></tr>
+<tr class="cfg" data-cpu="KA10" data-st="part" data-t="bbn-c-134 tenex/134-tenex/ bbn-tenex 1.34.0, bbn-system-c bbn system c (arpanet host 241) 1.34.0 3 dec 75 (params.c;55 line 1, filed under &lt;135-tenex&gt;); 1.34 edits from jan 75 ka10 (single) bbn pager hardware maxcor not checked bbn 1 ms clock plus rti &#x27;gtad&#x27; clock (rticlk==:1) 80 cty + 70 nvts; nscnln 0, no ptys, ntntln 0 telenet none (ndls 0; decdls and bbndls both commented out) systems concepts sa-10 channel with ibm 3330 drives (ssadf, ssadc 0), 5 packs on 3330, ndst 19*5*50 = 50 cylinders; drm.crl=drmdmy 3 4 via sa-10 (ssatf, subchannel 1) ncp + impdv 1.34 (imp=550 at impdv.mac:207); lhostn 361 = 241; nskt 200, nntbfs 70000 asscl.cmd (link-10 /macro, params.c/versio.c) + lod10x.run (ssave cmon.sav, postld, eddt set-up) tenex.sav (ssave, &#x27;bbn-tenex 1.34.0, bbn-system-c&#x27;; also monsyms/bugtable/rlrmon.bbn-system-c file names inside) exec 1.54 source (tenex/154-exec); release notes 134.doc, tenex.changes; no binaries partial source simh ka10 (ka10-simh-bbn, set cpu bbn) has ka10+bbn pager, bbn clock, dta, ptr/ptp; lacks sa-10 + 3330 (disks and tapes), rti gtad clock, working imp params.mac (= params.c;55) versio.mac (= versio.c, 13400) sysnam.mac asscl.cmd lod10x.run dskpak.mac ssasrv.mac tntdmy.mac impdv.mac ttysrv.mac all other asscl.cmd inputs except drmdmy tenex.sav lpt spooler only (lp10f 0, bbnpf 0: &#x27;it&#x27;s on the other system&#x27;) plotter ptp ptr pieslc==:1 jtrpsw==:2 (hardware modified to dispatch jsys through page 600) nsubi 6 nauto 4 sigipc commented out drmdmy.mac (named by asscl.cmd; candidates &lt;134-tenex&gt;drmdmy.mac;2 of 1978 in 135-tenex and foonex) build log / map tenex/134-tenex/params.mac:1 — &lt;135-tenex&gt;params.c;55 3-dec-75 tenex/134-tenex/params.mac:64 — sysnam &#x27;bbn-system-c&#x27; tenex/134-tenex/params.mac:66-70 — kaflg 1, bbnclk 1, rticlk 1 tenex/134-tenex/params.mac:97,107,111-118 — ndst 50 cyl of 3330, npacks 5, sa-10 for disks and tapes tenex/134-tenex/params.mac:75-76,181-182 — nscnln 0, nnvtln 70, scanner flags off tenex/134-tenex/params.mac:128 — lhostn==:361 tenex/134-tenex/asscl.cmd — drm.crl=drmdmy, ssasrv, tnet.crl=tntdmy tenex/134-tenex/tenex.sav — string bbn-tenex 1.34.0, bbn-system-c whether tenex.sav was linked from exactly params.c;55 (edited 3-dec-75, maxsym raised) is not checked. drmddc.mac (sumex, 1975) is present in this tree but not used by asscl.cmd." tabindex="0" aria-expanded="false">
+<td>BBN-TENEX 1.34.0, BBN-SYSTEM-C<div class="small na mono" style="font-style:normal">tenex/134-tenex/</div></td>
+<td>1.34.0</td><td class="y">3 Dec 75 (PARAMS.C;55 line 1, filed und…</td>
+<td class="y">KA10 (single)<div class="small na" style="font-style:normal">BBN pager hardware</div></td>
+<td class="y">Systems Concepts SA-10 channel with IBM 3330 drives (SSADF, SSADC 0), 5 packs</td><td class="y">on 3330, NDST 19*5*50 = 50 cylinders; DRM.CRL=DRMDMY</td>
+<td class="y">80 / CTY + 70 NVTs; NSCNLN 0, no P…</td>
+<td class="y">NCP + IMPDV 1.34 (IMP=550 at IMPDV.MAC:207); LHOSTN 361 = 241; NSKT 200, NNTBFS…</td><td><span class="badge part">partial source</span></td></tr>
+<tr class="det" hidden><td colspan="9"><div class="grid">
+<div><span class="k">Site</span>BBN System C (ARPANET host 241)</div>
+<div><span class="k">Tree</span>tenex/134-tenex/</div>
+<div><span class="k">Date</span>3 Dec 75 (PARAMS.C;55 line 1, filed under &lt;135-TENEX&gt;); 1.34 edits from Jan 75</div>
+<div><span class="k">CPU</span>KA10 (single)</div>
+<div><span class="k">Pager</span>BBN pager hardware</div>
+<div><span class="k">Core</span>MAXCOR not checked</div>
+<div><span class="k">Clock</span>BBN 1 ms clock plus RTI &#x27;GTAD&#x27; clock (RTICLK==:1)</div>
+<div><span class="k">Jobs</span>80</div>
+<div><span class="k">Terminal lines</span>CTY + 70 NVTs; NSCNLN 0, no PTYs, NTNTLN 0 Telenet</div>
+<div><span class="k">Scanner</span>none (NDLS 0; DECDLS and BBNDLS both commented out)</div>
+<div><span class="k">Disk</span>Systems Concepts SA-10 channel with IBM 3330 drives (SSADF, SSADC 0), 5 packs</div>
+<div><span class="k">Swapping</span>on 3330, NDST 19*5*50 = 50 cylinders; DRM.CRL=DRMDMY</div>
+<div><span class="k">DECtape</span>3</div>
+<div><span class="k">Magtape</span>4 via SA-10 (SSATF, subchannel 1)</div>
+<div><span class="k">Network</span>NCP + IMPDV 1.34 (IMP=550 at IMPDV.MAC:207); LHOSTN 361 = 241; NSKT 200, NNTBFS 70000</div>
+<div><span class="k">Build recipe</span>ASSCL.CMD (LINK-10 /MACRO, PARAMS.C/VERSIO.C) + LOD10X.RUN (SSAVE CMON.SAV, POSTLD, EDDT set-up)</div>
+<div><span class="k">Original binary</span>TENEX.SAV (SSAVE, &#x27;BBN-TENEX 1.34.0, BBN-SYSTEM-C&#x27;; also MONSYMS/BUGTABLE/RLRMON.BBN-SYSTEM-C file names inside)</div>
+<div><span class="k">Userland</span>EXEC 1.54 source (tenex/154-exec); release notes 134.DOC, TENEX.CHANGES; no binaries</div>
+<div><span class="k">Emulation</span>simh KA10 (ka10-simh-bbn, set cpu bbn) has KA10+BBN pager, BBN clock, DTA, PTR/PTP; lacks SA-10 + 3330 (disks and tapes), RTI GTAD clock, working IMP</div>
+</div><div class="cols">
+<div class=""><span class="k">Missing</span><ul><li>DRMDMY.MAC (named by ASSCL.CMD; candidates &lt;134-TENEX&gt;DRMDMY.MAC;2 of 1978 in 135-tenex and FOONEX)</li><li>build log / map</li></ul></div>
+<div class=""><span class="k">Other devices</span><ul><li>LPT spooler only (LP10F 0, BBNPF 0: &#x27;IT&#x27;S ON THE OTHER SYSTEM&#x27;)</li><li>plotter</li><li>PTP</li><li>PTR</li></ul></div>
+<div class=""><span class="k">Special features</span><ul><li>PIESLC==:1</li><li>JTRPSW==:2 (hardware modified to dispatch JSYS through page 600)</li><li>NSUBI 6</li><li>NAUTO 4</li><li>SIGIPC commented out</li></ul></div>
+<div class="ev"><span class="k">Defining files</span><ul><li>PARAMS.MAC (= PARAMS.C;55)</li><li>VERSIO.MAC (= VERSIO.C, 13400)</li><li>SYSNAM.MAC</li><li>ASSCL.CMD</li><li>LOD10X.RUN</li><li>DSKPAK.MAC</li><li>SSASRV.MAC</li><li>TNTDMY.MAC</li><li>IMPDV.MAC</li><li>TTYSRV.MAC</li><li>all other ASSCL.CMD inputs except DRMDMY</li><li>TENEX.SAV</li></ul></div>
+<div class=""><span class="k">Notes</span><ul><li>Whether TENEX.SAV was linked from exactly PARAMS.C;55 (edited 3-Dec-75, MAXSYM raised) is not checked.</li><li>DRMDDC.MAC (SUMEX, 1975) is present in this tree but not used by ASSCL.CMD.</li></ul></div>
+<div class="ev"><span class="k">Evidence</span><ul><li>tenex/134-tenex/PARAMS.MAC:1 — &lt;135-TENEX&gt;PARAMS.C;55 3-DEC-75</li><li>tenex/134-tenex/PARAMS.MAC:64 — SYSNAM &#x27;BBN-SYSTEM-C&#x27;</li><li>tenex/134-tenex/PARAMS.MAC:66-70 — KAFLG 1, BBNCLK 1, RTICLK 1</li><li>tenex/134-tenex/PARAMS.MAC:97,107,111-118 — NDST 50 cyl of 3330, NPACKS 5, SA-10 for disks and tapes</li><li>tenex/134-tenex/PARAMS.MAC:75-76,181-182 — NSCNLN 0, NNVTLN 70, scanner flags off</li><li>tenex/134-tenex/PARAMS.MAC:128 — LHOSTN==:361</li><li>tenex/134-tenex/ASSCL.CMD — DRM.CRL=DRMDMY, SSASRV, TNET.CRL=TNTDMY</li><li>tenex/134-tenex/TENEX.SAV — string BBN-TENEX 1.34.0, BBN-SYSTEM-C</li></ul></div>
+</div></td></tr>
+<tr class="cfg" data-cpu="Foonly" data-st="part" data-t="sri-nic-august-135 tenex/135-tenex/ sri-nic august tcp-ip 1.9.1, sri-nic sri network information center (august monitor, tymshare/sri) august 1.9.1 (svnm 10901), tenex 1.35 lineage 14 jul 82 (hwm comments at top of params.nic); last edit-history line 31-mar-82 (params.nic;19) foonly f3 (f3flg==:1; f4flg/f5flg 0) foonly f3 microcode paging maxcor not checked (&#x27;bumped memory up to 1 meg&#x27; then reset, params.nic comments) bbn 1 ms clock (bbnclk==:1) 40 cty + 7 ptys + 40 octal nvts + 16 tvts + 40 octal tymnet lines; nscnln 0 none (ndls 0); tymnet (thostn 148, emulates sumex tymbase) cdc drives on foonly controller (dskpak.cdc), 3 packs, 820 cyl x 10 surfaces x 8 sectors of 512 words &#x27;physical drum + overflow to disc&#x27;, ndst 12000, drmdmy 1 arpanet via bbn standard host interface (bbnimp==:1); ncp and internet: inetn 1, tcpn 1, internet version 4; 16 tvts; lhostn &lt;12b11&gt;!&lt;0b19&gt;!&lt;73b35&gt; = net 10, imp 73 (10.0.0.73); nskt 200 lo0x.nic (ccl load @assmon.nic, lnkmrg, postld, eddt set-up, ssave monitor.nic, makimg -&gt; resmon.nic/swpmon.nic); assmon.nic itself missing none in the tree partial source simh has no foonly f3 (nor the cdc controller or $jsys microcode device) params.nic sysnam.nic versio.mac (10901) lo0x.nic (link and image recipe) dskpak.cdc hombat.mac drmdmy.mac tymsrv.mac tymedc.mac tttvdv.mac impdv.mac imppar.mac rpidv.mac tcp*.mac in*.mac syslst.all (listing order) line printer (physical + spooler) $jsysf==:1 ($jsys device, microcode) sigipc==:1 pieslc==:1 jtrpsw==:1 swtflg 0, wspflg 0 %%rel4 0 (not tops-20 rel 4 compatible) assmon.nic (assembly list) kapre.mac, mflin.mac, eddt.10x (syslst.all; eddt0x and expendable.kapre may be stand-ins) binary tenex/135-tenex/params.nic:69 — sysnam &#x27;sri-nic&#x27; tenex/135-tenex/sysnam.nic — asciz \sri-nic august tcp-ip %s.%r.%e tenex/135-tenex/versio.mac — svnm==:^d10901 tenex/135-tenex/params.nic:73-76 — kaflg 0, kiflg 0, f3flg 1 tenex/135-tenex/params.nic:147,155 — ndst 12000 physical drum + overflow, npacks 3 tenex/135-tenex/params.nic:98-101,116 — netn, inetn, tcpn, lhostn net 10 imp 73 params.nic&#x27;s history passes through &lt;foonex&gt;params.sri (mar 81, &#x27;lhostn is 1200200063&#x27;) and &lt;foonex&gt;params.nic (may 81): an earlier sri foonly configuration whose own file is lost. system name computed from sysnam.nic + versio.mac + params.nic, not read from a binary." tabindex="0" aria-expanded="false">
+<td>SRI-NIC August TCP-IP 1.9.1, SRI-NIC<div class="small na mono" style="font-style:normal">tenex/135-tenex/</div></td>
+<td>AUGUST 1.9.1 (SVNM 10901), TENEX 1.35 lineage</td><td class="y">14 Jul 82 (HWM comments at top of param…</td>
+<td class="y">Foonly F3 (F3FLG==:1; F4FLG/F5FLG 0)<div class="small na" style="font-style:normal">Foonly F3 microcode paging</div></td>
+<td class="y">CDC drives on Foonly controller (dskpak.cdc), 3 packs, 820 cyl x 10 surfaces x…</td><td class="y">&#x27;physical drum + overflow to disc&#x27;, NDST 12000, DRMDMY</td>
+<td class="y">40 / CTY + 7 PTYs + 40 octal NVTs…</td>
+<td class="y">ARPANET via BBN standard host interface (BBNIMP==:1); NCP and Internet: INETN 1…</td><td><span class="badge part">partial source</span></td></tr>
+<tr class="det" hidden><td colspan="9"><div class="grid">
+<div><span class="k">Site</span>SRI Network Information Center (AUGUST monitor, Tymshare/SRI)</div>
+<div><span class="k">Tree</span>tenex/135-tenex/</div>
+<div><span class="k">Date</span>14 Jul 82 (HWM comments at top of params.nic); last edit-history line 31-Mar-82 (PARAMS.NIC;19)</div>
+<div><span class="k">CPU</span>Foonly F3 (F3FLG==:1; F4FLG/F5FLG 0)</div>
+<div><span class="k">Pager</span>Foonly F3 microcode paging</div>
+<div><span class="k">Core</span>MAXCOR not checked (&#x27;bumped memory up to 1 meg&#x27; then reset, params.nic comments)</div>
+<div><span class="k">Clock</span>BBN 1 ms clock (BBNCLK==:1)</div>
+<div><span class="k">Jobs</span>40</div>
+<div><span class="k">Terminal lines</span>CTY + 7 PTYs + 40 octal NVTs + 16 TVTs + 40 octal TYMNET lines; NSCNLN 0</div>
+<div><span class="k">Scanner</span>none (NDLS 0); TYMNET (THOSTN 148, emulates SUMEX Tymbase)</div>
+<div><span class="k">Disk</span>CDC drives on Foonly controller (dskpak.cdc), 3 packs, 820 cyl x 10 surfaces x 8 sectors of 512 words</div>
+<div><span class="k">Swapping</span>&#x27;physical drum + overflow to disc&#x27;, NDST 12000, DRMDMY</div>
+<div><span class="k">DECtape</span><span class="na">not stated</span></div>
+<div><span class="k">Magtape</span>1</div>
+<div><span class="k">Network</span>ARPANET via BBN standard host interface (BBNIMP==:1); NCP and Internet: INETN 1, TCPN 1, Internet version 4; 16 TVTs; LHOSTN &lt;12B11&gt;!&lt;0B19&gt;!&lt;73B35&gt; = net 10, IMP 73 (10.0.0.73); NSKT 200</div>
+<div><span class="k">Build recipe</span>lo0x.nic (CCL LOAD @ASSMON.NIC, LNKMRG, POSTLD, EDDT set-up, SSAVE MONITOR.NIC, MAKIMG -&gt; RESMON.NIC/SWPMON.NIC); ASSMON.NIC itself missing</div>
+<div><span class="k">Original binary</span><span class="na">not stated</span></div>
+<div><span class="k">Userland</span>none in the tree</div>
+<div><span class="k">Emulation</span>simh has no Foonly F3 (nor the CDC controller or $JSYS microcode device)</div>
+</div><div class="cols">
+<div class=""><span class="k">Missing</span><ul><li>ASSMON.NIC (assembly list)</li><li>KAPRE.MAC, MFLIN.MAC, EDDT.10X (syslst.all; eddt0x and expendable.kapre may be stand-ins)</li><li>binary</li></ul></div>
+<div class=""><span class="k">Other devices</span><ul><li>line printer (physical + spooler)</li></ul></div>
+<div class=""><span class="k">Special features</span><ul><li>$JSYSF==:1 ($JSYS device, microcode)</li><li>SIGIPC==:1</li><li>PIESLC==:1</li><li>JTRPSW==:1</li><li>SWTFLG 0, WSPFLG 0</li><li>%%REL4 0 (not TOPS-20 rel 4 compatible)</li></ul></div>
+<div class="ev"><span class="k">Defining files</span><ul><li>params.nic</li><li>sysnam.nic</li><li>versio.mac (10901)</li><li>lo0x.nic (link and image recipe)</li><li>dskpak.cdc</li><li>hombat.mac</li><li>drmdmy.mac</li><li>tymsrv.mac</li><li>tymedc.mac</li><li>tttvdv.mac</li><li>impdv.mac</li><li>imppar.mac</li><li>rpidv.mac</li><li>tcp*.mac</li><li>in*.mac</li><li>syslst.all (listing order)</li></ul></div>
+<div class=""><span class="k">Notes</span><ul><li>params.nic&#x27;s history passes through &lt;FOONEX&gt;PARAMS.SRI (Mar 81, &#x27;LHOSTN IS 1200200063&#x27;) and &lt;FOONEX&gt;PARAMS.NIC (May 81): an earlier SRI Foonly configuration whose own file is lost.</li><li>System name computed from sysnam.nic + versio.mac + params.nic, not read from a binary.</li></ul></div>
+<div class="ev"><span class="k">Evidence</span><ul><li>tenex/135-tenex/params.nic:69 — SYSNAM &#x27;SRI-NIC&#x27;</li><li>tenex/135-tenex/sysnam.nic — ASCIZ \SRI-NIC August TCP-IP %S.%R.%E</li><li>tenex/135-tenex/versio.mac — SVNM==:^D10901</li><li>tenex/135-tenex/params.nic:73-76 — KAFLG 0, KIFLG 0, F3FLG 1</li><li>tenex/135-tenex/params.nic:147,155 — NDST 12000 physical drum + overflow, NPACKS 3</li><li>tenex/135-tenex/params.nic:98-101,116 — NETN, INETN, TCPN, LHOSTN net 10 IMP 73</li></ul></div>
+</div></td></tr>
+<tr class="cfg" data-cpu="KI10" data-st="run" data-t="sumex-131-1977 build-tenex/mon/ sumex-aim tenex 1.31.82, sumex-aim sumex-aim, stanford (arpanet host 56) 1.31.82 22 jun 77 (params.mac;5 line 1) dual ki10 (dual==1) ki10 paging simulating the bbn pager (kisrv) maxcor not checked dk10 (dk10f==kiflg) 50 64 lines (nhsln) + cty + 8 ptys + 16 tymnet + 24 nvts dec standard scanner (decdls) = dc10; tymnet (tymsw, tymsrv) rp10 (dsk=250) with rp03 (rp02f &#x27;rp02 drives (rp03)&#x27;, 406 tracks), 7 packs ddc drum (drmddc), ndst 5500 logical drum pages 2 2 ncp + impdv (impdv.mac;3:133 imp=550, 32-bit leader); lhostn 70 = 56; nskt 100 assa.smx;3 + lodx.smx;1 (+ monbuild.ctl;1); rebuilt by lars on tops-20 v3 no sumex original. lars&#x27;s link build-tenex/install/boot/tenex.sav/.swp (&#x27;sumex-aim tenex 1.31.82, sumex-aim&#x27;) exec 1.51 binary built by lars (install/system/exec.sav) and sources; dluser, dumper, fail, macro, loader, link-10 in install/ runs under emulation now simh ki10 (ka10-simh-sumex) has ki10 (one cpu), dk10, rp10/rp03, ddc drum, dc10, tymnet, dta, mta, lpt; lacks the second cpu and a working imp; open bugs: restart hang, dirty pages not written back params.mac;5 params.smxgtj (same + smxgtj switch) versio.mac;13182 sysnam.mac;1 assa.smx;3 ass10x.smx;1 lodx.smx;1 monbuild.ctl;1 kisrv.mac;8 dskpak.mac;5 drmddc.mac;1 impdv.mac;3 ttysrv.mac;10 tymsrv.mac;3 all other assa.smx inputs line printer (physical + spooler) plotter (+ spooling) ptp ptr illiac iv code (i4) sumx module sumex==1, imsss==0 i4sw==1 tymsw==1 smxgtj extended gtjfn always on (params.smxgtj keeps the switch) usrmod crsum original sumex binary, build log and map build-tenex/mon/params.mac;5:1 — params.mac;5 6/22/77 rindfleisch build-tenex/mon/params.mac;5:52 — sysnam &#x27;sumex-aim&#x27; build-tenex/mon/versio.mac;13182 — svnm==^d13182 build-tenex/mon/params.mac;5:54-57 — dual 1, kaflg 0, kiflg 1 build-tenex/mon/params.mac;5:111,142 — npacks 7, rp02f (rp03) build-tenex/mon/params.mac;5:106,145 — ndst 5500, drmchn 4; assa.smx drm.srl=drmddc build-tenex/mon/params.mac;5:121 — lhostn==70 build-tenex/install/boot/tenex.swp — string sumex-aim tenex 1.31.82, sumex-aim build-tenex/install/monitor/ is a copy of mon/." tabindex="0" aria-expanded="false">
+<td>SUMEX-AIM Tenex 1.31.82, SUMEX-AIM<div class="small na mono" style="font-style:normal">build-tenex/mon/</div></td>
+<td>1.31.82</td><td class="y">22 Jun 77 (PARAMS.MAC;5 line 1)</td>
+<td class="y">dual KI10 (DUAL==1)<div class="small na" style="font-style:normal">KI10 paging simulating the BBN pager (KISRV)</div></td>
+<td class="y">RP10 (DSK=250) with RP03 (RP02F &#x27;RP02 DRIVES (RP03)&#x27;, 406 tracks), 7 packs</td><td class="y">DDC drum (DRMDDC), NDST 5500 logical drum pages</td>
+<td class="y">50 / 64 lines (NHSLN) + CTY + 8 PT…</td>
+<td class="y">NCP + IMPDV (impdv.mac;3:133 IMP=550, 32-bit leader); LHOSTN 70 = 56; NSKT 100</td><td><span class="badge run">runs under emulation now</span></td></tr>
+<tr class="det" hidden><td colspan="9"><div class="grid">
+<div><span class="k">Site</span>SUMEX-AIM, Stanford (ARPANET host 56)</div>
+<div><span class="k">Tree</span>build-tenex/mon/</div>
+<div><span class="k">Date</span>22 Jun 77 (PARAMS.MAC;5 line 1)</div>
+<div><span class="k">CPU</span>dual KI10 (DUAL==1)</div>
+<div><span class="k">Pager</span>KI10 paging simulating the BBN pager (KISRV)</div>
+<div><span class="k">Core</span>MAXCOR not checked</div>
+<div><span class="k">Clock</span>DK10 (DK10F==KIFLG)</div>
+<div><span class="k">Jobs</span>50</div>
+<div><span class="k">Terminal lines</span>64 lines (NHSLN) + CTY + 8 PTYs + 16 TYMNET + 24 NVTs</div>
+<div><span class="k">Scanner</span>DEC standard scanner (DECDLS) = DC10; TYMNET (TYMSW, TYMSRV)</div>
+<div><span class="k">Disk</span>RP10 (DSK=250) with RP03 (RP02F &#x27;RP02 DRIVES (RP03)&#x27;, 406 tracks), 7 packs</div>
+<div><span class="k">Swapping</span>DDC drum (DRMDDC), NDST 5500 logical drum pages</div>
+<div><span class="k">DECtape</span>2</div>
+<div><span class="k">Magtape</span>2</div>
+<div><span class="k">Network</span>NCP + IMPDV (impdv.mac;3:133 IMP=550, 32-bit leader); LHOSTN 70 = 56; NSKT 100</div>
+<div><span class="k">Build recipe</span>assa.smx;3 + lodx.smx;1 (+ monbuild.ctl;1); rebuilt by Lars on TOPS-20 V3</div>
+<div><span class="k">Original binary</span>no SUMEX original. Lars&#x27;s link build-tenex/install/boot/tenex.sav/.swp (&#x27;SUMEX-AIM Tenex 1.31.82, SUMEX-AIM&#x27;)</div>
+<div><span class="k">Userland</span>EXEC 1.51 binary built by Lars (install/system/exec.sav) and sources; DLUSER, DUMPER, FAIL, MACRO, LOADER, LINK-10 in install/</div>
+<div><span class="k">Emulation</span>simh KI10 (ka10-simh-sumex) has KI10 (one CPU), DK10, RP10/RP03, DDC drum, DC10, TYMNET, DTA, MTA, LPT; lacks the second CPU and a working IMP; open bugs: restart hang, dirty pages not written back</div>
+</div><div class="cols">
+<div class=""><span class="k">Missing</span><ul><li>original SUMEX binary, build log and map</li></ul></div>
+<div class=""><span class="k">Other devices</span><ul><li>line printer (physical + spooler)</li><li>plotter (+ spooling)</li><li>PTP</li><li>PTR</li><li>ILLIAC IV code (I4)</li><li>SUMX module</li></ul></div>
+<div class=""><span class="k">Special features</span><ul><li>SUMEX==1, IMSSS==0</li><li>I4SW==1</li><li>TYMSW==1</li><li>SMXGTJ extended GTJFN always on (params.smxgtj keeps the switch)</li><li>USRMOD</li><li>crsum</li></ul></div>
+<div class="ev"><span class="k">Defining files</span><ul><li>params.mac;5</li><li>params.smxgtj (same + SMXGTJ switch)</li><li>versio.mac;13182</li><li>sysnam.mac;1</li><li>assa.smx;3</li><li>ass10x.smx;1</li><li>lodx.smx;1</li><li>monbuild.ctl;1</li><li>kisrv.mac;8</li><li>dskpak.mac;5</li><li>drmddc.mac;1</li><li>impdv.mac;3</li><li>ttysrv.mac;10</li><li>tymsrv.mac;3</li><li>all other assa.smx inputs</li></ul></div>
+<div class=""><span class="k">Notes</span><ul><li>build-tenex/install/monitor/ is a copy of mon/.</li></ul></div>
+<div class="ev"><span class="k">Evidence</span><ul><li>build-tenex/mon/params.mac;5:1 — PARAMS.MAC;5 6/22/77 RINDFLEISCH</li><li>build-tenex/mon/params.mac;5:52 — SYSNAM &#x27;SUMEX-AIM&#x27;</li><li>build-tenex/mon/versio.mac;13182 — SVNM==^D13182</li><li>build-tenex/mon/params.mac;5:54-57 — DUAL 1, KAFLG 0, KIFLG 1</li><li>build-tenex/mon/params.mac;5:111,142 — NPACKS 7, RP02F (RP03)</li><li>build-tenex/mon/params.mac;5:106,145 — NDST 5500, DRMCHN 4; assa.smx DRM.SRL=DRMDDC</li><li>build-tenex/mon/params.mac;5:121 — LHOSTN==70</li><li>build-tenex/install/boot/tenex.swp — string SUMEX-AIM Tenex 1.31.82, SUMEX-AIM</li></ul></div>
+</div></td></tr>
+<tr class="cfg" data-cpu="KI10" data-st="par" data-t="sumex-1978-shared imsss/files/mon/ sumex-aim (side of the &#x27;shared&#x27; sumex/imsss parameter file) 20 aug 78 (params.mac;6 line 1: &#x27;merge and re-order for shared sumex/imsss system&#x27;) dual ki10 (dual==1, common) ki10 paging simulating the bbn pager (kisrv) dk10 60 64 lines + cty + 8 ptys + 16 tymnet + 24 nvts; 23 dial-up lines from line 1 dec standard scanner (decdls) + veizades line scanner (vlschn, ifn sumex); tymnet sa-10 channel for disks and tapes (ifndef oldsk block, oldsk being imsss-only); npacks 3, nppcks 4; no rp02f drum (drmchn 4; driver not named for sumex here), ndst 7000 2 2 (sa-10, ssatf) ncp; lhostn 70 = 56; nskt 100, nntbfs 34000 as the imsss tree (exec 1.51.13 etc.) (inferred) parameters only simh ki10 (ka10-simh-sumex) has ki10 (one cpu), dk10, dc10, tymnet, dta; lacks sa-10 + ibm-type disks/tapes, veizades scanner, second cpu, working imp params.mac.2 with imsss==0, sumex==1 (ifn sumex block, lines 71-114) sysnam.mac.1 (ifn sumex branch) the shared imsss/sumex sources of the directory line printer (physical + spooler) plotter + plotter spooling ptp ptr stanx==1 shared switch tymsw==1 i4sw==1 usrmod 0 crsum 1 a sumex assembly list of this date (imsss has only assa.ims/assa.tst) sumex versio sumex-specific modules of 1978 (the .smx files in the directory are 1980-83) imsss/files/mon/params.mac.2:1-2 — params.mac;6 8/20/78 roberts, shared sumex/imsss imsss/files/mon/params.mac.2:71-72 — ifn sumex, sysnam &#x27;sumex-aim&#x27; imsss/files/mon/params.mac.2:76,83 — njobs 60, nhsln 64 imsss/files/mon/params.mac.2:96-98 — npacks 3, ndst 7000 imsss/files/mon/params.mac.2:267-276 — ifndef oldsk: ssan, ssadf, ssatf imsss/files/mon/params.mac.2:107 — lhostn==70 imsss/files/mon/sysnam.mac.1:15-18 — ifn sumex asciz \sumex-aim tenex inferred: system name would be &#x27;sumex-aim tenex x.y.z, sumex-aim&#x27;; version unknown. whether sumex ever assembled from this shared file is not shown by the files." tabindex="0" aria-expanded="false">
+<td>sumex-1978-shared<div class="small na mono" style="font-style:normal">imsss/files/mon/</div></td>
+<td><span class="na">not stated</span></td><td class="y">20 Aug 78 (PARAMS.MAC;6 line 1: &#x27;Merge…</td>
+<td class="y">dual KI10 (DUAL==1, common)<div class="small na" style="font-style:normal">KI10 paging simulating the BBN pager (KISRV)</div></td>
+<td class="y">SA-10 channel for disks and tapes (IFNDEF OLDSK block, OLDSK being IMSSS-only);…</td><td class="y">drum (DRMCHN 4; driver not named for SUMEX here), NDST 7000</td>
+<td class="y">60 / 64 lines + CTY + 8 PTYs + 16…</td>
+<td class="y">NCP; LHOSTN 70 = 56; NSKT 100, NNTBFS 34000</td><td><span class="badge par">parameters only</span></td></tr>
+<tr class="det" hidden><td colspan="9"><div class="grid">
+<div><span class="k">Site</span>SUMEX-AIM (side of the &#x27;shared&#x27; SUMEX/IMSSS parameter file)</div>
+<div><span class="k">Tree</span>imsss/files/mon/</div>
+<div><span class="k">Date</span>20 Aug 78 (PARAMS.MAC;6 line 1: &#x27;Merge and re-order for shared SUMEX/IMSSS system&#x27;)</div>
+<div><span class="k">CPU</span>dual KI10 (DUAL==1, common)</div>
+<div><span class="k">Pager</span>KI10 paging simulating the BBN pager (KISRV)</div>
+<div><span class="k">Core</span><span class="na">not stated</span></div>
+<div><span class="k">Clock</span>DK10</div>
+<div><span class="k">Jobs</span>60</div>
+<div><span class="k">Terminal lines</span>64 lines + CTY + 8 PTYs + 16 TYMNET + 24 NVTs; 23 dial-up lines from line 1</div>
+<div><span class="k">Scanner</span>DEC standard scanner (DECDLS) + Veizades line scanner (vlschn, IFN SUMEX); TYMNET</div>
+<div><span class="k">Disk</span>SA-10 channel for disks and tapes (IFNDEF OLDSK block, OLDSK being IMSSS-only); NPACKS 3, NPPCKS 4; no RP02F</div>
+<div><span class="k">Swapping</span>drum (DRMCHN 4; driver not named for SUMEX here), NDST 7000</div>
+<div><span class="k">DECtape</span>2</div>
+<div><span class="k">Magtape</span>2 (SA-10, SSATF)</div>
+<div><span class="k">Network</span>NCP; LHOSTN 70 = 56; NSKT 100, NNTBFS 34000</div>
+<div><span class="k">Build recipe</span><span class="na">not stated</span></div>
+<div><span class="k">Original binary</span><span class="na">not stated</span></div>
+<div><span class="k">Userland</span>as the IMSSS tree (EXEC 1.51.13 etc.) (inferred)</div>
+<div><span class="k">Emulation</span>simh KI10 (ka10-simh-sumex) has KI10 (one CPU), DK10, DC10, TYMNET, DTA; lacks SA-10 + IBM-type disks/tapes, Veizades scanner, second CPU, working IMP</div>
+</div><div class="cols">
+<div class=""><span class="k">Missing</span><ul><li>a SUMEX assembly list of this date (imsss has only assa.ims/assa.tst)</li><li>SUMEX versio</li><li>SUMEX-specific modules of 1978 (the .smx files in the directory are 1980-83)</li></ul></div>
+<div class=""><span class="k">Other devices</span><ul><li>line printer (physical + spooler)</li><li>plotter + plotter spooling</li><li>PTP</li><li>PTR</li></ul></div>
+<div class=""><span class="k">Special features</span><ul><li>STANX==1 shared switch</li><li>TYMSW==1</li><li>I4SW==1</li><li>USRMOD 0</li><li>crsum 1</li></ul></div>
+<div class="ev"><span class="k">Defining files</span><ul><li>params.mac.2 with IMSSS==0, SUMEX==1 (IFN SUMEX block, lines 71-114)</li><li>sysnam.mac.1 (IFN SUMEX branch)</li><li>the shared IMSSS/SUMEX sources of the directory</li></ul></div>
+<div class=""><span class="k">Notes</span><ul><li>inferred: system name would be &#x27;SUMEX-AIM Tenex x.y.z, SUMEX-AIM&#x27;; version unknown.</li><li>Whether SUMEX ever assembled from this shared file is not shown by the files.</li></ul></div>
+<div class="ev"><span class="k">Evidence</span><ul><li>imsss/files/mon/params.mac.2:1-2 — PARAMS.MAC;6 8/20/78 ROBERTS, shared SUMEX/IMSSS</li><li>imsss/files/mon/params.mac.2:71-72 — Ifn SUMEX, SYSNAM &#x27;SUMEX-AIM&#x27;</li><li>imsss/files/mon/params.mac.2:76,83 — NJOBS 60, NHSLN 64</li><li>imsss/files/mon/params.mac.2:96-98 — NPACKS 3, NDST 7000</li><li>imsss/files/mon/params.mac.2:267-276 — IFNDEF OLDSK: SSAN, SSADF, SSATF</li><li>imsss/files/mon/params.mac.2:107 — LHOSTN==70</li><li>imsss/files/mon/sysnam.mac.1:15-18 — IFN SUMEX ASCIZ \SUMEX-AIM Tenex</li></ul></div>
+</div></td></tr>
+<tr class="cfg" data-cpu="KI10" data-st="full" data-t="imsss-131 imsss/files/mon/ imsss tenex 1.31.32, imsss-tenex stanford imsss (institute for mathematical studies in the social sciences) 1.31.32 (binaries 1.31.28-1.31.32; versio.ims is 13133) params.mac.2 line 1 8/20/78; body comments to 16 aug 80 (params.mac.2:121-122); binaries nov 82 - sep 85 (listing-1.txt); makims.log.51 run 10 aug 85 dual ki10 (dual==1); dectape driven from cpu1 (dtcpu1) ki10 paging simulating the bbn pager, with imsss changes (imski) and cpu1 datao pag double-check (cpu1lz) dk10 90 hsl multiplexer lines (nhsln = sum of ttul0-ttul26) + cty + 14 ptys + 8 pup virtual terminals; no nvts; monsyms: nlines 256 octal imsss hsl multiplexer (hsl.mac, ttysrv.ims); decdls set in common part old imsss code (oldsk): sa-10 channel + 3330-type ampex drives (dskpak.ims.2 &#x27;driver for 3330 disks and sa-10 channel. rainer schulz&#x27;, 19 surfaces), 3 packs, ndvmax 6 2 gi drums at 440/444 (drmgi.mac.1), maxdrm 40000, ndst 7000 2 (on cpu1) 2 (magtap.ims, old imsss code) no arpanet (nnvtln 0, no impdv/netwrk in assa.ims); pup on &#x27;nick&#x27;s ethernet dma interface&#x27; (eiosrv, eiochn 5), pup host 22#326 (csli 3 mb net) assa.ims.1 (ccl macro list -&gt; .irl) + makims.ctl.1 (loader, ssave 0 677 amon.ims, postld start, ssave); log makims.log.51 amon.ims.32, amon.v29.1, amon.v31.1 (243-244 pages, with symbols) and amon.1-28.1, amon.1-32.1, amon.2-30.1, amon.2-32.1, amon.3-30.1, amon.4-29.1, amon.4-31.1 (120 pages); monsyms/bugstrings/bugtable/rlrmon.imsss-tenex.13132, loader-map.imsss-tenex.13132; system/ monsyms.imsss-tenex.13131, bugtable 13129/13131/13132 imsss exec 1.51.13 binary (system/exec.sav.30) + sources; dluser, dumper, checkdsk, sysjob, ~250 subsystems complete source + original binary simh ki10 (ka10-simh-sumex) has ki10 for one cpu and dk10; lacks the second cpu (needed for dtcpu1 dectape), sa-10 + ampex disks, gi drums (kx10_ddc.c at 440 is a different drum), hsl multiplexer, eio ethernet, pcm/miss params.mac.2 (imsss==1, tstims undefined) versio.ims.13133 sysnam.mac.1 assa.ims.1 makims.ctl.1 makims.log.51 ttysrv.ims.2 + hsl.mac.1 dsk.ims.1 + dskpak.ims.2 drmgi.mac.1 magtap.ims.1 sysavr.ims.1 kisrv.mac.2 pup.mac.1, pupnm.mac.1, eiosrv.mac.1 pcmio.mac.1, miss.mac.1, datasv.mac.1, i4.mac.1, isys.mac.2 all other assa.ims inputs; .irl objects of most modules pcm audio (pcm, pcmio) miss speech synthesiser / lpc channels (lpcn 40 octal, miss.mac) 4 touch-tone phone lines (nfon) diablo printer on a tty line link to sumex on a tty line (sumxtt 130) illiac iv code (i4) ptp ptr no linepr module in assa.ims stanx==1, imsss==1, sumex==0 dual==1 imski, cpu1lz, ipisw (inter-processor interrupts), dtcpu1 ttevsw smxflw kdpglz rdxfil imsfrk pupn oldsk pieslc 0 i4sw==1 versio.ims for 1.31.32 exactly (13133 survives, one past the binaries) imsss/files/mon/params.mac.2:51,57-58 — dual 1, kaflg 0, kiflg 1 imsss/files/mon/params.mac.2:64 — imsss==1 imsss/files/mon/params.mac.2:119 — ;;tstims==1 (off) imsss/files/mon/params.mac.2:140 — sysnam &#x27;imsss-tenex&#x27; imsss/files/mon/params.mac.2:132 — oldsk==1 imsss/files/mon/params.mac.2:205-212 — ndrm 2, maxdrm 40000, npacks 3 imsss/files/mon/drmgi.mac.1:5,129-130 — gi drum driver, dr0 440, dr1 444 imsss/files/mon/dskpak.ims.2:2 — 3330 disks and sa-10 channel imsss/files/mon/params.mac.2:192,197 — nnvtln 0 (no arpanet) imsss/files/mon/amon.ims.32 — string imsss tenex 1.31.32, imsss-tenex inferred: the digit before the dash in amon.n-nn is the disk &#x27;monitor area&#x27; of tenex/doc/dual-processor.info (&#x27;the monitor on area 1&#x27;), the rest the edit number." tabindex="0" aria-expanded="false">
+<td>IMSSS Tenex 1.31.32, IMSSS-TENEX<div class="small na mono" style="font-style:normal">imsss/files/mon/</div></td>
+<td>1.31.32 (binaries 1.31.28-1.31.32; versio.ims is 13133)</td><td class="y">params.mac.2 line 1 8/20/78; body comme…</td>
+<td class="y">dual KI10 (DUAL==1); DECtape driven from CPU1…<div class="small na" style="font-style:normal">KI10 paging simulating the BBN pager, with IM…</div></td>
+<td class="y">old IMSSS code (OLDSK): SA-10 channel + 3330-type Ampex drives (dskpak.ims.2 &#x27;D…</td><td class="y">2 GI drums at 440/444 (drmgi.mac.1), MAXDRM 40000, NDST 7000</td>
+<td class="y">90 / HSL multiplexer lines (NHSLN…</td>
+<td class="y">no ARPANET (NNVTLN 0, no IMPDV/NETWRK in assa.ims); PUP on &#x27;Nick&#x27;s Ethernet DMA…</td><td><span class="badge full">complete source + original binary</span></td></tr>
+<tr class="det" hidden><td colspan="9"><div class="grid">
+<div><span class="k">Site</span>Stanford IMSSS (Institute for Mathematical Studies in the Social Sciences)</div>
+<div><span class="k">Tree</span>imsss/files/mon/</div>
+<div><span class="k">Date</span>params.mac.2 line 1 8/20/78; body comments to 16 Aug 80 (params.mac.2:121-122); binaries Nov 82 - Sep 85 (listing-1.txt); makims.log.51 run 10 Aug 85</div>
+<div><span class="k">CPU</span>dual KI10 (DUAL==1); DECtape driven from CPU1 (DtCpu1)</div>
+<div><span class="k">Pager</span>KI10 paging simulating the BBN pager, with IMSSS changes (IMSKI) and CPU1 DATAO PAG double-check (Cpu1Lz)</div>
+<div><span class="k">Core</span><span class="na">not stated</span></div>
+<div><span class="k">Clock</span>DK10</div>
+<div><span class="k">Jobs</span>90</div>
+<div><span class="k">Terminal lines</span>HSL multiplexer lines (NHSLN = sum of TTUL0-TTUL26) + CTY + 14 PTYs + 8 PUP virtual terminals; no NVTs; monsyms: NLINES 256 octal</div>
+<div><span class="k">Scanner</span>IMSSS HSL multiplexer (hsl.mac, ttysrv.ims); DECDLS set in common part</div>
+<div><span class="k">Disk</span>old IMSSS code (OLDSK): SA-10 channel + 3330-type Ampex drives (dskpak.ims.2 &#x27;DRIVER FOR 3330 DISKS AND SA-10 CHANNEL. RAINER SCHULZ&#x27;, 19 surfaces), 3 packs, NDVMAX 6</div>
+<div><span class="k">Swapping</span>2 GI drums at 440/444 (drmgi.mac.1), MAXDRM 40000, NDST 7000</div>
+<div><span class="k">DECtape</span>2 (on CPU1)</div>
+<div><span class="k">Magtape</span>2 (magtap.ims, old IMSSS code)</div>
+<div><span class="k">Network</span>no ARPANET (NNVTLN 0, no IMPDV/NETWRK in assa.ims); PUP on &#x27;Nick&#x27;s Ethernet DMA interface&#x27; (EIOSRV, eiochn 5), PUP host 22#326 (CSLI 3 Mb net)</div>
+<div><span class="k">Build recipe</span>assa.ims.1 (CCL MACRO list -&gt; .IRL) + makims.ctl.1 (LOADER, SSAVE 0 677 AMON.IMS, POSTLD START, SSAVE); log makims.log.51</div>
+<div><span class="k">Original binary</span>amon.ims.32, amon.v29.1, amon.v31.1 (243-244 pages, with symbols) and amon.1-28.1, amon.1-32.1, amon.2-30.1, amon.2-32.1, amon.3-30.1, amon.4-29.1, amon.4-31.1 (120 pages); monsyms/bugstrings/bugtable/rlrmon.imsss-tenex.13132, loader-map.imsss-tenex.13132; system/ monsyms.imsss-tenex.13131, bugtable 13129/13131/13132</div>
+<div><span class="k">Userland</span>IMSSS EXEC 1.51.13 binary (system/exec.sav.30) + sources; DLUSER, DUMPER, CHECKDSK, SYSJOB, ~250 subsystems</div>
+<div><span class="k">Emulation</span>simh KI10 (ka10-simh-sumex) has KI10 for one CPU and DK10; lacks the second CPU (needed for DtCpu1 DECtape), SA-10 + Ampex disks, GI drums (kx10_ddc.c at 440 is a different drum), HSL multiplexer, EIO Ethernet, PCM/MISS</div>
+</div><div class="cols">
+<div class=""><span class="k">Missing</span><ul><li>versio.ims for 1.31.32 exactly (13133 survives, one past the binaries)</li></ul></div>
+<div class=""><span class="k">Other devices</span><ul><li>PCM audio (PCM, pcmio)</li><li>MISS speech synthesiser / LPC channels (LPCN 40 octal, miss.mac)</li><li>4 touch-tone phone lines (NFON)</li><li>Diablo printer on a TTY line</li><li>link to SUMEX on a TTY line (SUMXTT 130)</li><li>ILLIAC IV code (I4)</li><li>PTP</li><li>PTR</li><li>no LINEPR module in assa.ims</li></ul></div>
+<div class=""><span class="k">Special features</span><ul><li>STANX==1, IMSSS==1, SUMEX==0</li><li>DUAL==1</li><li>IMSKI, Cpu1Lz, IPISW (inter-processor interrupts), DtCpu1</li><li>TTEVSW</li><li>smxflw</li><li>KdPgLz</li><li>RDXFIL</li><li>IMSFRK</li><li>pupn</li><li>OLDSK</li><li>pieslc 0</li><li>I4SW==1</li></ul></div>
+<div class="ev"><span class="k">Defining files</span><ul><li>params.mac.2 (IMSSS==1, TSTIMS undefined)</li><li>versio.ims.13133</li><li>sysnam.mac.1</li><li>assa.ims.1</li><li>makims.ctl.1</li><li>makims.log.51</li><li>ttysrv.ims.2 + hsl.mac.1</li><li>dsk.ims.1 + dskpak.ims.2</li><li>drmgi.mac.1</li><li>magtap.ims.1</li><li>sysavr.ims.1</li><li>kisrv.mac.2</li><li>pup.mac.1, pupnm.mac.1, eiosrv.mac.1</li><li>pcmio.mac.1, miss.mac.1, datasv.mac.1, i4.mac.1, isys.mac.2</li><li>all other assa.ims inputs; .irl objects of most modules</li></ul></div>
+<div class=""><span class="k">Notes</span><ul><li>inferred: the digit before the dash in amon.N-NN is the disk &#x27;monitor area&#x27; of tenex/doc/dual-processor.info (&#x27;the monitor on area 1&#x27;), the rest the edit number.</li></ul></div>
+<div class="ev"><span class="k">Evidence</span><ul><li>imsss/files/mon/params.mac.2:51,57-58 — DUAL 1, KAFLG 0, KIFLG 1</li><li>imsss/files/mon/params.mac.2:64 — IMSSS==1</li><li>imsss/files/mon/params.mac.2:119 — ;;TSTIMS==1 (off)</li><li>imsss/files/mon/params.mac.2:140 — SYSNAM &#x27;IMSSS-TENEX&#x27;</li><li>imsss/files/mon/params.mac.2:132 — OLDSK==1</li><li>imsss/files/mon/params.mac.2:205-212 — NDRM 2, MAXDRM 40000, NPACKS 3</li><li>imsss/files/mon/drmgi.mac.1:5,129-130 — GI DRUM DRIVER, DR0 440, DR1 444</li><li>imsss/files/mon/dskpak.ims.2:2 — 3330 DISKS AND SA-10 CHANNEL</li><li>imsss/files/mon/params.mac.2:192,197 — NNVTLN 0 (no ARPANET)</li><li>imsss/files/mon/amon.ims.32 — string IMSSS Tenex 1.31.32, IMSSS-TENEX</li></ul></div>
+</div></td></tr>
+<tr class="cfg" data-cpu="KI10" data-st="full" data-t="imsss-test imsss/files/mon/ imsss test system 1.31.74, test-imsss stanford imsss test system (&#x27;mod4 small disk area&#x27;) 1.31.73 and 1.31.74 (binaries); versio.tst is 13175 maktst.log.64 run 5 dec 84; maktst.ctl.1 dated 23-dec-83 in the log header dual ki10 as imsss-131 (kisrv has extra tstims-only code, kisrv.mac.2:89) dk10 90 as imsss-131 (monsyms.test-imsss: nlines 256 octal) hsl multiplexer as imsss-131 but npacks 2 (ifdef tstims) 2 gi drums, ndst 7000 2 2 as imsss-131 (pup only) assa.tst.1 + maktst.ctl.1 (ssave tmon.ims); log maktst.log.64 (low break 223323, high 460203) tmon.5-73.2, tmon.6-73.3 (&#x27;imsss test system 1.31.73, test-imsss&#x27;), tmon.5-74.1 (1.31.74); monsyms/bugstrings/bugtable/rlrmon.test-imsss.13174, loader-map.test-imsss.13174 as imsss-131 complete source + original binary as imsss-131 params.mac.2 with tstims defined (the surviving copy has it commented out) versio.tst.13175 assa.tst.1 maktst.ctl.1 maktst.log.64 maktst.rec.1 filini.mac.1 / datasv.mac.1 / kisrv.mac.2 (ifdef tstims code) otherwise as imsss-131 as imsss-131 tstims (test system name, npacks 2, extra filini bug strings, experimental fixed-file creation code) the parameter file exactly as used: params.mac.2 has &#x27;;;tstims==1&#x27; (one-line difference, inferred) versio.tst for 13174 imsss/files/mon/params.mac.2:119 — ;;tstims==1 switch for imsss test system (mod4 small disk area) imsss/files/mon/params.mac.2:137,209-210 — sysnam &#x27;test-imsss&#x27;, npacks 2 under tstims imsss/files/mon/sysnam.mac.1:29-32 — asciz \imsss test system imsss/files/mon/bugstrings.test-imsss.13174:1 — imsss test system 1.31.74, test-imsss imsss/files/mon/maktst.log.64:103 — symbol table written on file monsyms.test-imsss;13174 imsss/files/mon/tmon.5-74.1 — string imsss test system 1.31.74, test-imsss" tabindex="0" aria-expanded="false">
+<td>IMSSS Test System 1.31.74, TEST-IMSSS<div class="small na mono" style="font-style:normal">imsss/files/mon/</div></td>
+<td>1.31.73 and 1.31.74 (binaries); versio.tst is 13175</td><td class="y">maktst.log.64 run 5 Dec 84; maktst.ctl.…</td>
+<td class="y">dual KI10<div class="small na" style="font-style:normal">as imsss-131 (KISRV has extra TSTIMS-only cod…</div></td>
+<td class="y">as imsss-131 but NPACKS 2 (IFDEF TSTIMS)</td><td class="y">2 GI drums, NDST 7000</td>
+<td class="y">90 / as imsss-131 (monsyms.test-im…</td>
+<td class="y">as imsss-131 (PUP only)</td><td><span class="badge full">complete source + original binary</span></td></tr>
+<tr class="det" hidden><td colspan="9"><div class="grid">
+<div><span class="k">Site</span>Stanford IMSSS test system (&#x27;MOD4 small disk area&#x27;)</div>
+<div><span class="k">Tree</span>imsss/files/mon/</div>
+<div><span class="k">Date</span>maktst.log.64 run 5 Dec 84; maktst.ctl.1 dated 23-Dec-83 in the log header</div>
+<div><span class="k">CPU</span>dual KI10</div>
+<div><span class="k">Pager</span>as imsss-131 (KISRV has extra TSTIMS-only code, kisrv.mac.2:89)</div>
+<div><span class="k">Core</span><span class="na">not stated</span></div>
+<div><span class="k">Clock</span>DK10</div>
+<div><span class="k">Jobs</span>90</div>
+<div><span class="k">Terminal lines</span>as imsss-131 (monsyms.test-imsss: NLINES 256 octal)</div>
+<div><span class="k">Scanner</span>HSL multiplexer</div>
+<div><span class="k">Disk</span>as imsss-131 but NPACKS 2 (IFDEF TSTIMS)</div>
+<div><span class="k">Swapping</span>2 GI drums, NDST 7000</div>
+<div><span class="k">DECtape</span>2</div>
+<div><span class="k">Magtape</span>2</div>
+<div><span class="k">Network</span>as imsss-131 (PUP only)</div>
+<div><span class="k">Build recipe</span>assa.tst.1 + maktst.ctl.1 (SSAVE TMON.IMS); log maktst.log.64 (low break 223323, high 460203)</div>
+<div><span class="k">Original binary</span>tmon.5-73.2, tmon.6-73.3 (&#x27;IMSSS Test System 1.31.73, TEST-IMSSS&#x27;), tmon.5-74.1 (1.31.74); monsyms/bugstrings/bugtable/rlrmon.test-imsss.13174, loader-map.test-imsss.13174</div>
+<div><span class="k">Userland</span>as imsss-131</div>
+<div><span class="k">Emulation</span>as imsss-131</div>
+</div><div class="cols">
+<div class=""><span class="k">Missing</span><ul><li>the parameter file exactly as used: params.mac.2 has &#x27;;;TSTIMS==1&#x27; (one-line difference, inferred)</li><li>versio.tst for 13174</li></ul></div>
+<div class=""><span class="k">Other devices</span><ul><li>as imsss-131</li></ul></div>
+<div class=""><span class="k">Special features</span><ul><li>TSTIMS (test system name, NPACKS 2, extra FILINI bug strings, experimental fixed-file creation code)</li></ul></div>
+<div class="ev"><span class="k">Defining files</span><ul><li>params.mac.2 with TSTIMS defined (the surviving copy has it commented out)</li><li>versio.tst.13175</li><li>assa.tst.1</li><li>maktst.ctl.1</li><li>maktst.log.64</li><li>maktst.rec.1</li><li>filini.mac.1 / datasv.mac.1 / kisrv.mac.2 (IFDEF TSTIMS code)</li><li>otherwise as imsss-131</li></ul></div>
+<div class=""><span class="k">Notes</span><span class="na">none listed</span></div>
+<div class="ev"><span class="k">Evidence</span><ul><li>imsss/files/mon/params.mac.2:119 — ;;TSTIMS==1 Switch for IMSSS Test System (MOD4 small disk area)</li><li>imsss/files/mon/params.mac.2:137,209-210 — SYSNAM &#x27;TEST-IMSSS&#x27;, NPACKS 2 under TSTIMS</li><li>imsss/files/mon/sysnam.mac.1:29-32 — ASCIZ \IMSSS Test System</li><li>imsss/files/mon/bugstrings.test-imsss.13174:1 — IMSSS Test System 1.31.74, TEST-IMSSS</li><li>imsss/files/mon/maktst.log.64:103 — SYMBOL TABLE WRITTEN ON FILE MONSYMS.TEST-IMSSS;13174</li><li>imsss/files/mon/tmon.5-74.1 — string IMSSS Test System 1.31.74, TEST-IMSSS</li></ul></div>
+</div></td></tr>
+<tr class="cfg" data-cpu="KI10" data-st="bin" data-t="imsss-stanford-13167 imsss/files/system/ imsss-type system named stanford-tenex (from the file name) 1.31.67 (file name) ki10 (symbols kaflg 0, kiflg 1) ki10 paging (inferred: kisrv) 90 nlines 346 octal = 230; nhsln 327 octal; npty 16 octal; nnvtln 0 hsl (inferred from nhsln and imsss==1) npacks 2, ndvmax 5 ndrm 2 drums, maxdrm 40000, ndst 15530 octal = 7000 nnvtln 0 (no arpanet terminals) symbol table only (resma0 131000, maxsym 223777) binary only as imsss-131 monsyms.stanford-tenex.13167 (symbol table only) pcm (symbol pcm=1) lpc channels lpcn 50 octal = 40 nfon 4 touch-tone lines imsss==1 (symbol) monitor image parameter file sources of this version imsss/files/system/monsyms.stanford-tenex.13167 — radix-50 symbols imsss=1, kiflg=1, njobs=132, npacks=2, ndrm=2, maxdrm=40000, lpcn=50, nfon=4 (octal values) findings/10 calls this a sumex 1.31.67 table; its symbols say imsss (imsss=1, gi-drum and speech parameters). inferred: an imsss build of the test series (npacks 2 like tstims) under an older system name." tabindex="0" aria-expanded="false">
+<td>imsss-stanford-13167<div class="small na mono" style="font-style:normal">imsss/files/system/</div></td>
+<td>1.31.67 (file name)</td><td class="y"></td>
+<td class="y">KI10 (symbols KAFLG 0, KIFLG 1)<div class="small na" style="font-style:normal">KI10 paging (inferred: KISRV)</div></td>
+<td class="y">NPACKS 2, NDVMAX 5</td><td class="y">NDRM 2 drums, MAXDRM 40000, NDST 15530 octal = 7000</td>
+<td class="y">90 / NLINES 346 octal = 230; NHSLN…</td>
+<td class="y">NNVTLN 0 (no ARPANET terminals)</td><td><span class="badge bin">binary only</span></td></tr>
+<tr class="det" hidden><td colspan="9"><div class="grid">
+<div><span class="k">Site</span>IMSSS-type system named STANFORD-TENEX (from the file name)</div>
+<div><span class="k">Tree</span>imsss/files/system/</div>
+<div><span class="k">Date</span><span class="na">not stated</span></div>
+<div><span class="k">CPU</span>KI10 (symbols KAFLG 0, KIFLG 1)</div>
+<div><span class="k">Pager</span>KI10 paging (inferred: KISRV)</div>
+<div><span class="k">Core</span><span class="na">not stated</span></div>
+<div><span class="k">Clock</span><span class="na">not stated</span></div>
+<div><span class="k">Jobs</span>90</div>
+<div><span class="k">Terminal lines</span>NLINES 346 octal = 230; NHSLN 327 octal; NPTY 16 octal; NNVTLN 0</div>
+<div><span class="k">Scanner</span>HSL (inferred from NHSLN and IMSSS==1)</div>
+<div><span class="k">Disk</span>NPACKS 2, NDVMAX 5</div>
+<div><span class="k">Swapping</span>NDRM 2 drums, MAXDRM 40000, NDST 15530 octal = 7000</div>
+<div><span class="k">DECtape</span><span class="na">not stated</span></div>
+<div><span class="k">Magtape</span><span class="na">not stated</span></div>
+<div><span class="k">Network</span>NNVTLN 0 (no ARPANET terminals)</div>
+<div><span class="k">Build recipe</span><span class="na">not stated</span></div>
+<div><span class="k">Original binary</span>symbol table only (RESMA0 131000, MAXSYM 223777)</div>
+<div><span class="k">Userland</span><span class="na">not stated</span></div>
+<div><span class="k">Emulation</span>as imsss-131</div>
+</div><div class="cols">
+<div class=""><span class="k">Missing</span><ul><li>monitor image</li><li>parameter file</li><li>sources of this version</li></ul></div>
+<div class=""><span class="k">Other devices</span><ul><li>PCM (symbol PCM=1)</li><li>LPC channels LPCN 50 octal = 40</li><li>NFON 4 touch-tone lines</li></ul></div>
+<div class=""><span class="k">Special features</span><ul><li>IMSSS==1 (symbol)</li></ul></div>
+<div class="ev"><span class="k">Defining files</span><ul><li>monsyms.stanford-tenex.13167 (symbol table only)</li></ul></div>
+<div class=""><span class="k">Notes</span><ul><li>findings/10 calls this a SUMEX 1.31.67 table; its symbols say IMSSS (IMSSS=1, GI-drum and speech parameters). inferred: an IMSSS build of the test series (NPACKS 2 like TSTIMS) under an older system name.</li></ul></div>
+<div class="ev"><span class="k">Evidence</span><ul><li>imsss/files/system/monsyms.stanford-tenex.13167 — radix-50 symbols IMSSS=1, KIFLG=1, NJOBS=132, NPACKS=2, NDRM=2, MAXDRM=40000, LPCN=50, NFON=4 (octal values)</li></ul></div>
+</div></td></tr>
+<tr class="cfg" data-cpu="KI10" data-st="part" data-t="sumex-ki10-1983 imsss/files/mon/ sumex-aim ki10 system (&#x27;sumex-ki10&#x27;) 4 jan 83 (params.mac;44 line 1, sweer) dual ki10 (dual==1, cpu1 has its own cty othcty) ki10 paging simulating the bbn pager dk10 60 100 octal dc10 lines extended by a z80 line switch (32 logical -&gt; 64 physical) + cty(s) + 10 octal ptys + 20 octal tymnet + 20 octal pup terminals + 2 nvts dec dc10 (decdls), sumex line multiplexor (slmn, device 410, z80 switch), veizades line scanner (vlschn); tymnet sa-10 channel for disks and tapes (ssadf/ssatf), 4 packs drum (drmchn 4; driver not named), ndst 9500 2 2 (sa-10) ncp kept small (nnvtln 2) with new-format host number lhostn 001200,,000070 (net 10, imp 56); tcpn 0; pup on nick&#x27;s ethernet dma interface (eiosrv), pup host 55#123 (&#x27;sumex-net, sumex-dual&#x27;) none of sumex 1983 (inferred: imsss userland of the same tape) partial source simh ki10 (ka10-simh-sumex) has ki10 (one cpu), dk10, dc10, tymnet, dta; lacks sa-10, z80 line switch, veizades scanner, eio ethernet, second cpu, working imp params.smx.1 pagem.smx.1 swpmon.smx.1 pisrv.smx.1 prolog.smx.1 ttysrv.smx.1 direct.smx.1 filini.smx.1 eiosrv.smx.1 pup.smx.1 stenex.smx.1 ttypes.smx.1 xsmx.dif.2 (diffs) sysnam.mac.1 (shared, ifn sumex) line printer (physical + spooler) plotter + spooling aprid 614 (cpu serial for licensed software) sumex==1, imsss==0 psched chkfkh tymsw slmn pupn sumex assembly and load files of 1983 versio for this system .smx versions of all modules not listed (sched, kisrv, dsk, dskpak, drum driver, impdv, netwrk, ...) binary imsss/files/mon/params.smx.1:1 — params.mac;44 4-jan-83 sweer imsss/files/mon/params.smx.1:121 — sysnam &#x27;sumex-ki10&#x27; imsss/files/mon/params.smx.1:125,131-132 — dual 1, kaflg 0, kiflg 1 imsss/files/mon/params.smx.1:239,247 — npacks 4, ssadf imsss/files/mon/params.smx.1:231,300 — ndst 9500, drmchn 4 imsss/files/mon/params.smx.1:254-259 — netn, tcpn 0, lhostn 001200,,000070 inferred: printed name would be &#x27;sumex-aim tenex x.y.z, sumex-ki10&#x27; via sysnam.mac.1; not established." tabindex="0" aria-expanded="false">
+<td>sumex-ki10-1983<div class="small na mono" style="font-style:normal">imsss/files/mon/</div></td>
+<td><span class="na">not stated</span></td><td class="y">4 Jan 83 (PARAMS.MAC;44 line 1, Sweer)</td>
+<td class="y">dual KI10 (DUAL==1, CPU1 has its own CTY OTHC…<div class="small na" style="font-style:normal">KI10 paging simulating the BBN pager</div></td>
+<td class="y">SA-10 channel for disks and tapes (SSADF/SSATF), 4 packs</td><td class="y">drum (DRMCHN 4; driver not named), NDST 9500</td>
+<td class="y">60 / 100 octal DC10 lines extended…</td>
+<td class="y">NCP kept small (NNVTLN 2) with new-format host number LHOSTN 001200,,000070 (ne…</td><td><span class="badge part">partial source</span></td></tr>
+<tr class="det" hidden><td colspan="9"><div class="grid">
+<div><span class="k">Site</span>SUMEX-AIM KI10 system (&#x27;SUMEX-KI10&#x27;)</div>
+<div><span class="k">Tree</span>imsss/files/mon/</div>
+<div><span class="k">Date</span>4 Jan 83 (PARAMS.MAC;44 line 1, Sweer)</div>
+<div><span class="k">CPU</span>dual KI10 (DUAL==1, CPU1 has its own CTY OTHCTY)</div>
+<div><span class="k">Pager</span>KI10 paging simulating the BBN pager</div>
+<div><span class="k">Core</span><span class="na">not stated</span></div>
+<div><span class="k">Clock</span>DK10</div>
+<div><span class="k">Jobs</span>60</div>
+<div><span class="k">Terminal lines</span>100 octal DC10 lines extended by a Z80 line switch (32 logical -&gt; 64 physical) + CTY(s) + 10 octal PTYs + 20 octal TYMNET + 20 octal PUP terminals + 2 NVTs</div>
+<div><span class="k">Scanner</span>DEC DC10 (DECDLS), SUMEX line multiplexor (slmn, device 410, Z80 switch), Veizades line scanner (vlschn); TYMNET</div>
+<div><span class="k">Disk</span>SA-10 channel for disks and tapes (SSADF/SSATF), 4 packs</div>
+<div><span class="k">Swapping</span>drum (DRMCHN 4; driver not named), NDST 9500</div>
+<div><span class="k">DECtape</span>2</div>
+<div><span class="k">Magtape</span>2 (SA-10)</div>
+<div><span class="k">Network</span>NCP kept small (NNVTLN 2) with new-format host number LHOSTN 001200,,000070 (net 10, IMP 56); TCPN 0; PUP on Nick&#x27;s Ethernet DMA interface (EIOSRV), PUP host 55#123 (&#x27;Sumex-net, Sumex-dual&#x27;)</div>
+<div><span class="k">Build recipe</span><span class="na">not stated</span></div>
+<div><span class="k">Original binary</span><span class="na">not stated</span></div>
+<div><span class="k">Userland</span>none of SUMEX 1983 (inferred: IMSSS userland of the same tape)</div>
+<div><span class="k">Emulation</span>simh KI10 (ka10-simh-sumex) has KI10 (one CPU), DK10, DC10, TYMNET, DTA; lacks SA-10, Z80 line switch, Veizades scanner, EIO Ethernet, second CPU, working IMP</div>
+</div><div class="cols">
+<div class=""><span class="k">Missing</span><ul><li>SUMEX assembly and load files of 1983</li><li>VERSIO for this system</li><li>.smx versions of all modules not listed (SCHED, KISRV, DSK, DSKPAK, drum driver, IMPDV, NETWRK, ...)</li><li>binary</li></ul></div>
+<div class=""><span class="k">Other devices</span><ul><li>line printer (physical + spooler)</li><li>plotter + spooling</li><li>aprid 614 (CPU serial for licensed software)</li></ul></div>
+<div class=""><span class="k">Special features</span><ul><li>SUMEX==1, IMSSS==0</li><li>psched</li><li>chkfkh</li><li>TYMSW</li><li>slmn</li><li>pupn</li></ul></div>
+<div class="ev"><span class="k">Defining files</span><ul><li>params.smx.1</li><li>pagem.smx.1</li><li>swpmon.smx.1</li><li>pisrv.smx.1</li><li>prolog.smx.1</li><li>ttysrv.smx.1</li><li>direct.smx.1</li><li>filini.smx.1</li><li>eiosrv.smx.1</li><li>pup.smx.1</li><li>stenex.smx.1</li><li>ttypes.smx.1</li><li>xsmx.dif.2 (diffs)</li><li>sysnam.mac.1 (shared, IFN SUMEX)</li></ul></div>
+<div class=""><span class="k">Notes</span><ul><li>inferred: printed name would be &#x27;SUMEX-AIM Tenex x.y.z, SUMEX-KI10&#x27; via sysnam.mac.1; not established.</li></ul></div>
+<div class="ev"><span class="k">Evidence</span><ul><li>imsss/files/mon/params.smx.1:1 — PARAMS.MAC;44 4-Jan-83 SWEER</li><li>imsss/files/mon/params.smx.1:121 — SYSNAM &#x27;SUMEX-KI10&#x27;</li><li>imsss/files/mon/params.smx.1:125,131-132 — DUAL 1, KAFLG 0, KIFLG 1</li><li>imsss/files/mon/params.smx.1:239,247 — NPACKS 4, SSADF</li><li>imsss/files/mon/params.smx.1:231,300 — NDST 9500, DRMCHN 4</li><li>imsss/files/mon/params.smx.1:254-259 — NETN, TCPN 0, LHOSTN 001200,,000070</li></ul></div>
+</div></td></tr>
+<tr class="cfg" data-cpu="Foonly" data-st="full" data-t="foonex-symbolics foonex-sorted/foonex/ (foonex/foonex) symbolics, foonex 1.34.58, scrc-tenex symbolics inc. (scrc) 1.34.58 30 mar 81 (params.sym;16 line 1, &#x27;two disk system&#x27;) foonly f3flg monitor (inferred: on an f2, cf. f2-microcode/f2sym.slo.3 &#x27;symbolics f2 with 8k micro-memory&#x27;) foonly microcode paging maxcor 2000 pages = 512k words (upper limit) bbn 1 ms clock (bbnclk) 32 40 octal scanner lines + cty + 7 ptys + 10 octal nvts; no tymnet dec-style dls (decdls) 2 ampex packs (813 cyl x 19 surfaces) on the foonly disk controller (dskpak.mac.3, dskpak.cdc lineage), hombat &#x27;physical drum + overflow to disc&#x27;, ndst 12000, drmdmy 1 chaosnet (chaos==1, chaos/chatty); impdv, netwrk, hosts, nvt assembled but netn not defined in params.sym (so imp code is conditioned out, inferred); bbnimp 1; lhostn 1200400002 octal (comment &#x27;(10.,103)&#x27;); tcpn 0 assmon.sym.8 (link-10 /macro) + lodfnx.sym.2 (postld, eddt set-up, ssave monitr.sym, merge makimg -&gt; resmon.img/swpmon.img) monitr.sym.6 (tenex ssave), swpmon.img.6 and resmon.img.6 (makimg images) all &#x27;symbolics, foonex 1.34.58, scrc-tenex&#x27;; bugstrings.scrc-tenex.13458; symbol tables monsyms.scrc-tenex.4514 (svnm 13453, 2 packs, 4 nvts) and monsyms.symbolics.13440 (svnm 13440, 1 pack, no nvts); lodfnx.out.7, map.map.6 mfexec sources + mfexec.sav.20312; inquir/ (cerber) complete source + original binary simh has no foonly f2/f3, foonly disk controller or chaos interface for it params.sym.17 sysnam.sym.2 versio.mac.13458 assmon.sym.8 lodfnx.sym.2 lodfnx-and-logout.sym.1 chaos.mac.399 + chaos0.mac.3 + chabug.mac.8 + chatty.mac.21 nvt.mac.26 tops.mac.23 gtjsmx.mac.2 dskpak.mac.3 hombat.mac.5 drmdmy.mac.3 all other assmon.sym inputs (.rel objects of most) lpt spooler (lptdvf 0) versatec (vtcn conditional) f3flg==:1 tops (tops-10 uuo) module gtjsmx (sumex gtjfn extensions) smflg 0 (2020 switch) foonex-sorted/foonex/params.sym.17:1-4 — params.sym;16 30-mar-81 two disk system; parameterized for symbolics foonex-sorted/foonex/params.sym.17:14 — sysnam &#x27;scrc-tenex&#x27; foonex-sorted/foonex/params.sym.17:21,28-31 — chaos==1; kaflg/kiflg/klflg 0, f3flg 1 foonex-sorted/foonex/params.sym.17:66,74-76 — ndst 12000, npacks 2, 813 cyl, 19 surfaces foonex-sorted/foonex/params.sym.17:105 — lhostn==1200400002 foonex-sorted/foonex/swpmon.img.6 — string symbolics, foonex 1.34.58, scrc-tenex njobs==:40 is octal (= 32 decimal) in this ==: file. netn appears in no params.* except params.csl (e, grep)." tabindex="0" aria-expanded="false">
+<td>Symbolics, Foonex 1.34.58, SCRC-TENEX<div class="small na mono" style="font-style:normal">foonex-sorted/foonex/ (FOONEX/FOONEX)</div></td>
+<td>1.34.58</td><td class="y">30 Mar 81 (PARAMS.SYM;16 line 1, &#x27;Two d…</td>
+<td class="y">Foonly F3FLG monitor (inferred: on an F2, cf.…<div class="small na" style="font-style:normal">Foonly microcode paging</div></td>
+<td class="y">2 Ampex packs (813 cyl x 19 surfaces) on the Foonly disk controller (dskpak.mac…</td><td class="y">&#x27;physical drum + overflow to disc&#x27;, NDST 12000, DRMDMY</td>
+<td class="y">32 / 40 octal scanner lines + CTY…</td>
+<td class="y">CHAOSnet (CHAOS==1, CHAOS/CHATTY); IMPDV, NETWRK, HOSTS, NVT assembled but NETN…</td><td><span class="badge full">complete source + original binary</span></td></tr>
+<tr class="det" hidden><td colspan="9"><div class="grid">
+<div><span class="k">Site</span>Symbolics Inc. (SCRC)</div>
+<div><span class="k">Tree</span>foonex-sorted/foonex/ (FOONEX/FOONEX)</div>
+<div><span class="k">Date</span>30 Mar 81 (PARAMS.SYM;16 line 1, &#x27;Two disk system&#x27;)</div>
+<div><span class="k">CPU</span>Foonly F3FLG monitor (inferred: on an F2, cf. f2-microcode/f2sym.slo.3 &#x27;Symbolics F2 with 8K micro-memory&#x27;)</div>
+<div><span class="k">Pager</span>Foonly microcode paging</div>
+<div><span class="k">Core</span>MAXCOR 2000 pages = 512K words (upper limit)</div>
+<div><span class="k">Clock</span>BBN 1 ms clock (BBNCLK)</div>
+<div><span class="k">Jobs</span>32</div>
+<div><span class="k">Terminal lines</span>40 octal scanner lines + CTY + 7 PTYs + 10 octal NVTs; no TYMNET</div>
+<div><span class="k">Scanner</span>DEC-style DLS (DECDLS)</div>
+<div><span class="k">Disk</span>2 Ampex packs (813 cyl x 19 surfaces) on the Foonly disk controller (dskpak.mac.3, DSKPAK.CDC lineage), HOMBAT</div>
+<div><span class="k">Swapping</span>&#x27;physical drum + overflow to disc&#x27;, NDST 12000, DRMDMY</div>
+<div><span class="k">DECtape</span><span class="na">not stated</span></div>
+<div><span class="k">Magtape</span>1</div>
+<div><span class="k">Network</span>CHAOSnet (CHAOS==1, CHAOS/CHATTY); IMPDV, NETWRK, HOSTS, NVT assembled but NETN not defined in params.sym (so IMP code is conditioned out, inferred); BBNIMP 1; LHOSTN 1200400002 octal (comment &#x27;(10.,103)&#x27;); TCPN 0</div>
+<div><span class="k">Build recipe</span>assmon.sym.8 (LINK-10 /MACRO) + lodfnx.sym.2 (POSTLD, EDDT set-up, SSAVE MONITR.SYM, MERGE MAKIMG -&gt; RESMON.IMG/SWPMON.IMG)</div>
+<div><span class="k">Original binary</span>monitr.sym.6 (TENEX SSAVE), swpmon.img.6 and resmon.img.6 (MAKIMG images) all &#x27;Symbolics, Foonex 1.34.58, SCRC-TENEX&#x27;; bugstrings.scrc-tenex.13458; symbol tables monsyms.scrc-tenex.4514 (SVNM 13453, 2 packs, 4 NVTs) and monsyms.symbolics.13440 (SVNM 13440, 1 pack, no NVTs); lodfnx.out.7, map.map.6</div>
+<div><span class="k">Userland</span>MFEXEC sources + mfexec.sav.20312; inquir/ (CERBER)</div>
+<div><span class="k">Emulation</span>simh has no Foonly F2/F3, Foonly disk controller or CHAOS interface for it</div>
+</div><div class="cols">
+<div class=""><span class="k">Missing</span><span class="na">none listed</span></div>
+<div class=""><span class="k">Other devices</span><ul><li>LPT spooler (LPTDVF 0)</li><li>Versatec (VTCN conditional)</li></ul></div>
+<div class=""><span class="k">Special features</span><ul><li>F3FLG==:1</li><li>TOPS (TOPS-10 UUO) module</li><li>GTJSMX (SUMEX GTJFN extensions)</li><li>SMFLG 0 (2020 switch)</li></ul></div>
+<div class="ev"><span class="k">Defining files</span><ul><li>params.sym.17</li><li>sysnam.sym.2</li><li>versio.mac.13458</li><li>assmon.sym.8</li><li>lodfnx.sym.2</li><li>lodfnx-and-logout.sym.1</li><li>chaos.mac.399 + chaos0.mac.3 + chabug.mac.8 + chatty.mac.21</li><li>nvt.mac.26</li><li>tops.mac.23</li><li>gtjsmx.mac.2</li><li>dskpak.mac.3</li><li>hombat.mac.5</li><li>drmdmy.mac.3</li><li>all other assmon.sym inputs (.rel objects of most)</li></ul></div>
+<div class=""><span class="k">Notes</span><ul><li>NJOBS==:40 is octal (= 32 decimal) in this ==: file.</li><li>NETN appears in no params.* except params.csl (E, grep).</li></ul></div>
+<div class="ev"><span class="k">Evidence</span><ul><li>foonex-sorted/foonex/params.sym.17:1-4 — PARAMS.SYM;16 30-Mar-81 Two disk system; PARAMETERIZED FOR SYMBOLICS</li><li>foonex-sorted/foonex/params.sym.17:14 — SYSNAM &#x27;SCRC-TENEX&#x27;</li><li>foonex-sorted/foonex/params.sym.17:21,28-31 — CHAOS==1; KAFLG/KIFLG/KLFLG 0, F3FLG 1</li><li>foonex-sorted/foonex/params.sym.17:66,74-76 — NDST 12000, NPACKS 2, 813 cyl, 19 surfaces</li><li>foonex-sorted/foonex/params.sym.17:105 — LHOSTN==1200400002</li><li>foonex-sorted/foonex/swpmon.img.6 — string Symbolics, Foonex 1.34.58, SCRC-TENEX</li></ul></div>
+</div></td></tr>
+<tr class="cfg" data-cpu="Foonly" data-st="src" data-t="foonex-fcc foonex-sorted/foonex/ (foonex/foonex) foonly computer center, foonex 1.34.58, foonly foonly computer center 1.34.58 (source); 1.34.40 (symbol table) 17 feb 81 (params.fcc;13 line 1) foonly f3 (f3flg) foonly microcode paging maxcor 2000 pages (upper limit) bbn 1 ms clock 32 40 octal scanner lines + cty + 7 ptys; no nvts, no tymnet dec-style dls 1 ampex 300 mb pack (813 cyl x 19 surfaces; comment &#x27;two ampex 300 mb removable&#x27;), foonly controller ndst 12000, drmdmy 1 none: netn not defined (impdv/netwrk assembled but conditioned out, inferred); lhostn 1200400002 set assmon.fcc.1 + lodfnx.fcc.2 (ssave monitr.fcc) no image; symbol table monsyms.foonly.13442 (svnm 13440; njobs 40, nscnln 40, npacks 1, ntkun 1455 octal = 813 — matches params.fcc) mfexec complete source, no binary simh has no foonly params.fcc.14 sysnam.fcc.3 versio.mac.13458 assmon.fcc.1 lodfnx.fcc.2 modules as assmon.sym minus chaos/chatty/nvt/tops/gtjsmx lpt spooler monitor image foonex-sorted/foonex/params.fcc.14:1-4 — params.fcc;13 17-feb-81 peters, two ampex 300 mb foonex-sorted/foonex/params.fcc.14:10,18 — sysnam &#x27;foonly&#x27;, f3flg foonex-sorted/foonex/params.fcc.14:59-61 — npacks 1, 813 cyl, 19 surf foonex-sorted/foonex/sysnam.fcc.3 — asciz \foonly computer center, foonex foonex-sorted/foonex/monsyms.foonly.13442 — symbols f3flg 1, npacks 1, lhostn 1200400002 system name computed from sysnam.fcc + versio + params.fcc." tabindex="0" aria-expanded="false">
+<td>Foonly Computer Center, Foonex 1.34.58, FOONLY<div class="small na mono" style="font-style:normal">foonex-sorted/foonex/ (FOONEX/FOONEX)</div></td>
+<td>1.34.58 (source); 1.34.40 (symbol table)</td><td class="y">17 Feb 81 (PARAMS.FCC;13 line 1)</td>
+<td class="y">Foonly F3 (F3FLG)<div class="small na" style="font-style:normal">Foonly microcode paging</div></td>
+<td class="y">1 Ampex 300 MB pack (813 cyl x 19 surfaces; comment &#x27;two Ampex 300 MB removable…</td><td class="y">NDST 12000, DRMDMY</td>
+<td class="y">32 / 40 octal scanner lines + CTY…</td>
+<td class="y">none: NETN not defined (IMPDV/NETWRK assembled but conditioned out, inferred);…</td><td><span class="badge src">complete source, no binary</span></td></tr>
+<tr class="det" hidden><td colspan="9"><div class="grid">
+<div><span class="k">Site</span>Foonly Computer Center</div>
+<div><span class="k">Tree</span>foonex-sorted/foonex/ (FOONEX/FOONEX)</div>
+<div><span class="k">Date</span>17 Feb 81 (PARAMS.FCC;13 line 1)</div>
+<div><span class="k">CPU</span>Foonly F3 (F3FLG)</div>
+<div><span class="k">Pager</span>Foonly microcode paging</div>
+<div><span class="k">Core</span>MAXCOR 2000 pages (upper limit)</div>
+<div><span class="k">Clock</span>BBN 1 ms clock</div>
+<div><span class="k">Jobs</span>32</div>
+<div><span class="k">Terminal lines</span>40 octal scanner lines + CTY + 7 PTYs; no NVTs, no TYMNET</div>
+<div><span class="k">Scanner</span>DEC-style DLS</div>
+<div><span class="k">Disk</span>1 Ampex 300 MB pack (813 cyl x 19 surfaces; comment &#x27;two Ampex 300 MB removable&#x27;), Foonly controller</div>
+<div><span class="k">Swapping</span>NDST 12000, DRMDMY</div>
+<div><span class="k">DECtape</span><span class="na">not stated</span></div>
+<div><span class="k">Magtape</span>1</div>
+<div><span class="k">Network</span>none: NETN not defined (IMPDV/NETWRK assembled but conditioned out, inferred); LHOSTN 1200400002 set</div>
+<div><span class="k">Build recipe</span>assmon.fcc.1 + lodfnx.fcc.2 (SSAVE MONITR.FCC)</div>
+<div><span class="k">Original binary</span>no image; symbol table monsyms.foonly.13442 (SVNM 13440; NJOBS 40, NSCNLN 40, NPACKS 1, NTKUN 1455 octal = 813 — matches params.fcc)</div>
+<div><span class="k">Userland</span>MFEXEC</div>
+<div><span class="k">Emulation</span>simh has no Foonly</div>
+</div><div class="cols">
+<div class=""><span class="k">Missing</span><ul><li>monitor image</li></ul></div>
+<div class=""><span class="k">Other devices</span><ul><li>LPT spooler</li></ul></div>
+<div class=""><span class="k">Special features</span><span class="na">none listed</span></div>
+<div class="ev"><span class="k">Defining files</span><ul><li>params.fcc.14</li><li>sysnam.fcc.3</li><li>versio.mac.13458</li><li>assmon.fcc.1</li><li>lodfnx.fcc.2</li><li>modules as assmon.sym minus CHAOS/CHATTY/NVT/TOPS/GTJSMX</li></ul></div>
+<div class=""><span class="k">Notes</span><ul><li>System name computed from sysnam.fcc + versio + params.fcc.</li></ul></div>
+<div class="ev"><span class="k">Evidence</span><ul><li>foonex-sorted/foonex/params.fcc.14:1-4 — PARAMS.FCC;13 17-Feb-81 PETERS, two Ampex 300 MB</li><li>foonex-sorted/foonex/params.fcc.14:10,18 — SYSNAM &#x27;FOONLY&#x27;, F3FLG</li><li>foonex-sorted/foonex/params.fcc.14:59-61 — NPACKS 1, 813 cyl, 19 surf</li><li>foonex-sorted/foonex/sysnam.fcc.3 — ASCIZ \Foonly Computer Center, Foonex</li><li>foonex-sorted/foonex/monsyms.foonly.13442 — symbols F3FLG 1, NPACKS 1, LHOSTN 1200400002</li></ul></div>
+</div></td></tr>
+<tr class="cfg" data-cpu="Foonly" data-st="src" data-t="foonex-sri-csl foonex-sorted/foonex/ (foonex/foonex) sri-csl foonex 1.34.58, sri-csl sri computer science laboratory 1.34.58 (source); 1.34.39 (symbol table) 19 oct 80 (&lt;nfoonex&gt;params.sri.7 line 1) foonly f3 (f3flg) foonly microcode paging maxcor 2000 pages (upper limit) bbn 1 ms clock 35 20 octal scanner lines + cty + 7 ptys + 20 octal nvts dec-style dls 1 pack, 820 cyl x 10 surfaces (cdc-type geometry, inferred), foonly controller ndst 12000, drmdmy 1 arpanet ncp (netn==:1, impchn 5, bbnimp); lhostn 1200400002 octal = net 10 host 2 imp 2 (comment says &#x27;(10.,103)&#x27;); tcpn 0 assmon.csl.1 + lodfnx.csl.2 (ssave monitr.csl) no image; symbol table monsyms.sri-csl.13439 (svnm 13439; netn 1, impchn 5, njobs 43 octal, nnvtln 20 — matches params.csl) mfexec complete source, no binary simh has no foonly; imp side as for the ka10 (not functional in bbn mode) params.csl.3 sysnam.csl.2 versio.mac.13458 assmon.csl.1 lodfnx.csl.2 lpt spooler monitor image foonex-sorted/foonex/params.csl.3:1 — &lt;nfoonex&gt;params.sri.7 19-oct-80 geoff foonex-sorted/foonex/params.csl.3:10,15 — sysnam &#x27;sri-csl&#x27;, f3flg foonex-sorted/foonex/params.csl.3:55-57 — npacks 1, 820 cyl, 10 surf foonex-sorted/foonex/params.csl.3:82,87 — netn==:1, lhostn==1200400002 foonex-sorted/foonex/monsyms.sri-csl.13439 — symbols netn 1, impchn 5 the file is named params.csl but its edit history calls it params.sri (nfoonex)." tabindex="0" aria-expanded="false">
+<td>SRI-CSL Foonex 1.34.58, SRI-CSL<div class="small na mono" style="font-style:normal">foonex-sorted/foonex/ (FOONEX/FOONEX)</div></td>
+<td>1.34.58 (source); 1.34.39 (symbol table)</td><td class="y">19 Oct 80 (&lt;NFOONEX&gt;PARAMS.SRI.7 line 1)</td>
+<td class="y">Foonly F3 (F3FLG)<div class="small na" style="font-style:normal">Foonly microcode paging</div></td>
+<td class="y">1 pack, 820 cyl x 10 surfaces (CDC-type geometry, inferred), Foonly controller</td><td class="y">NDST 12000, DRMDMY</td>
+<td class="y">35 / 20 octal scanner lines + CTY…</td>
+<td class="y">ARPANET NCP (NETN==:1, IMPCHN 5, BBNIMP); LHOSTN 1200400002 octal = net 10 host…</td><td><span class="badge src">complete source, no binary</span></td></tr>
+<tr class="det" hidden><td colspan="9"><div class="grid">
+<div><span class="k">Site</span>SRI Computer Science Laboratory</div>
+<div><span class="k">Tree</span>foonex-sorted/foonex/ (FOONEX/FOONEX)</div>
+<div><span class="k">Date</span>19 Oct 80 (&lt;NFOONEX&gt;PARAMS.SRI.7 line 1)</div>
+<div><span class="k">CPU</span>Foonly F3 (F3FLG)</div>
+<div><span class="k">Pager</span>Foonly microcode paging</div>
+<div><span class="k">Core</span>MAXCOR 2000 pages (upper limit)</div>
+<div><span class="k">Clock</span>BBN 1 ms clock</div>
+<div><span class="k">Jobs</span>35</div>
+<div><span class="k">Terminal lines</span>20 octal scanner lines + CTY + 7 PTYs + 20 octal NVTs</div>
+<div><span class="k">Scanner</span>DEC-style DLS</div>
+<div><span class="k">Disk</span>1 pack, 820 cyl x 10 surfaces (CDC-type geometry, inferred), Foonly controller</div>
+<div><span class="k">Swapping</span>NDST 12000, DRMDMY</div>
+<div><span class="k">DECtape</span><span class="na">not stated</span></div>
+<div><span class="k">Magtape</span>1</div>
+<div><span class="k">Network</span>ARPANET NCP (NETN==:1, IMPCHN 5, BBNIMP); LHOSTN 1200400002 octal = net 10 host 2 IMP 2 (comment says &#x27;(10.,103)&#x27;); TCPN 0</div>
+<div><span class="k">Build recipe</span>assmon.csl.1 + lodfnx.csl.2 (SSAVE MONITR.CSL)</div>
+<div><span class="k">Original binary</span>no image; symbol table monsyms.sri-csl.13439 (SVNM 13439; NETN 1, IMPCHN 5, NJOBS 43 octal, NNVTLN 20 — matches params.csl)</div>
+<div><span class="k">Userland</span>MFEXEC</div>
+<div><span class="k">Emulation</span>simh has no Foonly; IMP side as for the KA10 (not functional in BBN mode)</div>
+</div><div class="cols">
+<div class=""><span class="k">Missing</span><ul><li>monitor image</li></ul></div>
+<div class=""><span class="k">Other devices</span><ul><li>LPT spooler</li></ul></div>
+<div class=""><span class="k">Special features</span><span class="na">none listed</span></div>
+<div class="ev"><span class="k">Defining files</span><ul><li>params.csl.3</li><li>sysnam.csl.2</li><li>versio.mac.13458</li><li>assmon.csl.1</li><li>lodfnx.csl.2</li></ul></div>
+<div class=""><span class="k">Notes</span><ul><li>The file is named PARAMS.CSL but its edit history calls it PARAMS.SRI (NFOONEX).</li></ul></div>
+<div class="ev"><span class="k">Evidence</span><ul><li>foonex-sorted/foonex/params.csl.3:1 — &lt;NFOONEX&gt;PARAMS.SRI.7 19-Oct-80 GEOFF</li><li>foonex-sorted/foonex/params.csl.3:10,15 — SYSNAM &#x27;SRI-CSL&#x27;, F3FLG</li><li>foonex-sorted/foonex/params.csl.3:55-57 — NPACKS 1, 820 cyl, 10 surf</li><li>foonex-sorted/foonex/params.csl.3:82,87 — NETN==:1, LHOSTN==1200400002</li><li>foonex-sorted/foonex/monsyms.sri-csl.13439 — symbols NETN 1, IMPCHN 5</li></ul></div>
+</div></td></tr>
+<tr class="cfg" data-cpu="Foonly" data-st="src" data-t="foonex-ampex foonex-sorted/foonex/ (foonex/foonex) ampex checkout monitor, foonex 1.34.58, foonly ampex disk checkout monitor (foonly) 1.34.58 foonly f3 (f3flg) foonly microcode paging maxcor 2000 pages (upper limit) bbn 1 ms clock 35 40 octal scanner lines + cty + 7 ptys; no nvts dec-style dls 1 pack, ntkun 1100 octal = 576 cyl x 5 surfaces (ampex drive under test, inferred) ndst 12000, drmdmy 1 none (netn not defined) assmon.amp.1 + lodfnx.amp.2 (ssave monitr.amp) mfexec complete source, no binary simh has no foonly params.amp.2 sysnam.amp.2 versio.mac.13458 assmon.amp.1 lodfnx.amp.2 lpt spooler monitor image foonex-sorted/foonex/params.amp.2:2-4 — parameters for foonly, sysnam &#x27;foonly&#x27; foonex-sorted/foonex/params.amp.2:12 — f3flg foonex-sorted/foonex/params.amp.2:52-54 — npacks 1, ntkun 1100, nsurfs 5 foonex-sorted/foonex/sysnam.amp.2 — asciz \ampex checkout monitor, foonex params.amp has no edit history; its date is unknown." tabindex="0" aria-expanded="false">
+<td>Ampex Checkout Monitor, Foonex 1.34.58, FOONLY<div class="small na mono" style="font-style:normal">foonex-sorted/foonex/ (FOONEX/FOONEX)</div></td>
+<td>1.34.58</td><td class="y"></td>
+<td class="y">Foonly F3 (F3FLG)<div class="small na" style="font-style:normal">Foonly microcode paging</div></td>
+<td class="y">1 pack, NTKUN 1100 octal = 576 cyl x 5 surfaces (Ampex drive under test, inferr…</td><td class="y">NDST 12000, DRMDMY</td>
+<td class="y">35 / 40 octal scanner lines + CTY…</td>
+<td class="y">none (NETN not defined)</td><td><span class="badge src">complete source, no binary</span></td></tr>
+<tr class="det" hidden><td colspan="9"><div class="grid">
+<div><span class="k">Site</span>Ampex disk checkout monitor (Foonly)</div>
+<div><span class="k">Tree</span>foonex-sorted/foonex/ (FOONEX/FOONEX)</div>
+<div><span class="k">Date</span><span class="na">not stated</span></div>
+<div><span class="k">CPU</span>Foonly F3 (F3FLG)</div>
+<div><span class="k">Pager</span>Foonly microcode paging</div>
+<div><span class="k">Core</span>MAXCOR 2000 pages (upper limit)</div>
+<div><span class="k">Clock</span>BBN 1 ms clock</div>
+<div><span class="k">Jobs</span>35</div>
+<div><span class="k">Terminal lines</span>40 octal scanner lines + CTY + 7 PTYs; no NVTs</div>
+<div><span class="k">Scanner</span>DEC-style DLS</div>
+<div><span class="k">Disk</span>1 pack, NTKUN 1100 octal = 576 cyl x 5 surfaces (Ampex drive under test, inferred)</div>
+<div><span class="k">Swapping</span>NDST 12000, DRMDMY</div>
+<div><span class="k">DECtape</span><span class="na">not stated</span></div>
+<div><span class="k">Magtape</span>1</div>
+<div><span class="k">Network</span>none (NETN not defined)</div>
+<div><span class="k">Build recipe</span>assmon.amp.1 + lodfnx.amp.2 (SSAVE MONITR.AMP)</div>
+<div><span class="k">Original binary</span><span class="na">not stated</span></div>
+<div><span class="k">Userland</span>MFEXEC</div>
+<div><span class="k">Emulation</span>simh has no Foonly</div>
+</div><div class="cols">
+<div class=""><span class="k">Missing</span><ul><li>monitor image</li></ul></div>
+<div class=""><span class="k">Other devices</span><ul><li>LPT spooler</li></ul></div>
+<div class=""><span class="k">Special features</span><span class="na">none listed</span></div>
+<div class="ev"><span class="k">Defining files</span><ul><li>params.amp.2</li><li>sysnam.amp.2</li><li>versio.mac.13458</li><li>assmon.amp.1</li><li>lodfnx.amp.2</li></ul></div>
+<div class=""><span class="k">Notes</span><ul><li>params.amp has no edit history; its date is unknown.</li></ul></div>
+<div class="ev"><span class="k">Evidence</span><ul><li>foonex-sorted/foonex/params.amp.2:2-4 — Parameters for FOONLY, SYSNAM &#x27;FOONLY&#x27;</li><li>foonex-sorted/foonex/params.amp.2:12 — F3FLG</li><li>foonex-sorted/foonex/params.amp.2:52-54 — NPACKS 1, NTKUN 1100, NSURFS 5</li><li>foonex-sorted/foonex/sysnam.amp.2 — ASCIZ \Ampex Checkout Monitor, Foonex</li></ul></div>
+</div></td></tr>
+</tbody></table></div><p class="small na" id="cnt" style="font-style:normal"></p>
+<h2>What is missing overall</h2><div class="wrap"><table><thead><tr><th>Gap</th><th>Evidence</th></tr></thead><tbody>
+<tr><td>No binary of the 1.29 System A Bryant-disk configuration (params.a.6/.a.7, macmon.a.4) and no FILE.ARL for it.</td><td class="y mono">tenexdlm/macmon.a.4:5, lod10x.a.22; amon.sav.3/.5 carry DC10PK strings</td></tr>
+<tr><td>No file-system parameter file for 1.28 System B; no FPARAM/ASSFIL for 1.28 at all; no 1.28 build files or binaries.</td><td class="y mono">tenex-its/ has fssysa.mac only</td></tr>
+<tr><td>Hardware named in parameters/command files with no driver source: Bryant drum and disk exist as source, but there is no source for the 1.29 DISPLA (E&amp;S) module, no DRMDMY for 1.34 System C, no driver for the 1.34 RTI GTAD clock beyond JSYS code, no definition of the VDH switch.</td><td class="y mono">ASSCL.CMD DRM.CRL=DRMDMY; filsys.arl.1 DISPLA; params.134:70</td></tr>
+<tr><td>BBN 1.34 parameter files for BBN&#x27;s other systems (A, B, D ...) are missing: only PARAMS.C survives although sources are BBN&#x27;s release.</td><td class="y mono">tenex/134-tenex/PARAMS.MAC (PARAMS.C;55)</td></tr>
+<tr><td>SUMEX: original binaries of any date; 1975 VDH build lacks almost all modules; 1978 shared-file SUMEX side and 1983 SUMEX-KI10 lack assembly/load files and VERSIO.</td><td class="y mono">tenex/ctls/tenex-vdh.code; imsss params.mac.2, params.smx.1</td></tr>
+<tr><td>Rutgers: only site files (params, sysnam, ttysrv, dsk, dskpak, magtap, syssav and command files); common modules and VERSIO missing.</td><td class="y mono">tenex/ctls/*.rud</td></tr>
+<tr><td>Sites named in the files with no surviving configuration: TNILLI / ILLIAC IV TENEX at NASA Ames (LHOSTN 17, &#x27;TNILLI DRUM&#x27;, I4SW, PARAMS.KI4 by Durham); ISI XTENEX (DSKPAK.ISI, Melvin 1973); SRI-ARC (SRIARC switch); BBN KL10 TENEX (&lt;KL-TENEX-SOURCES&gt;, KLFLG); the earlier SRI Foonly params (&lt;FOONEX&gt;PARAMS.SRI;5, LHOSTN 1200200063); the site of the 1981 &lt;134&gt;PUP.MAC (Taft, inferred Xerox PARC); BBN 1.30-1.32 systems (&lt;TENEX-130&gt;..&lt;TENEX-132&gt; edit lines, PARAMS.A;29/PARAMS.B;19 1972-73).</td><td class="y mono">params.rud:1-17,71,86; dskpak.rud:1; prolog.mac IFDEF SRIARC; 135-tenex/pty.mac; params.nic history; 134-tenex/pup.mac:1</td></tr>
+<tr><td>No KI10 or KL10 parameter file in any BBN/SRI tree although KIFLG (and in 135/FOONEX KLFLG) branches exist; no KA10 parameter file for 1.31 or FOONEX although KAFLG code survives.</td><td class="y mono">switches section</td></tr>
+<tr><td>SRI-AIC 1.33.23: post-link recipe files unreadable and own STENEX lost; no binary.</td><td class="y mono">133-tenex/lod10x.ctl, lod10x.run</td></tr>
+<tr><td>SRI-NIC AUGUST: ASSMON.NIC, KAPRE.MAC, MFLIN.MAC, EDDT.10X missing; no binary.</td><td class="y mono">135-tenex/lo0x.nic, syslst.all</td></tr>
+<tr><td>FOONEX FCC, SRI-CSL and Ampex: no monitor images (only symbol tables for FCC 1.34.40 and CSL 1.34.39).</td><td class="y mono">foonex monsyms.*</td></tr>
+<tr><td>IMSSS test system: the parameter file with TSTIMS defined is not preserved.</td><td class="y mono">params.mac.2:119</td></tr>
+<tr><td>Emulator: none of BBN C (SA-10/3330, RTI clock), IMSSS (dual KI10, SA-10, GI drum, HSL, EIO), SUMEX 1983 (SA-10, Z80 switch), AUGUST/FOONEX (Foonly) hardware exists in simh; the BBN-mode IMP is non-functional for every NCP configuration.</td><td class="y mono">ka10-simh-bbn/PDP10/kx10_sys.c:66-254</td></tr>
+</tbody></table></div>
+<h2>Hardware drivers present, by source tree</h2><p class="lead">Which device code exists in each tree, whether or not a surviving parameter file switches it on.</p><div class="wrap"><table><thead><tr><th>Tree</th><th>disk</th><th>drum</th><th>terminal</th><th>IMP/network</th><th>magtape</th><th>DECtape</th><th>display</th><th>LPT/plotter/paper tape</th><th>IMP</th><th>file-system devices</th><th>file system</th><th>CPU support</th><th>other</th><th>network</th><th>audio/speech</th></tr></thead><tbody>
+<tr><td class="mono">tenex-its/</td>
+<td class="y"><b>RP10/RP02</b><div class="small mono">rp2drv.mac, dskind.mac, dskdev.mac (file-system DSK)</div></td>
+<td class="y"><b>Bryant drum; dummy drum on disk</b><div class="small mono">brydrv.mac, dumdrv.mac</div></td>
+<td class="y"><b>BBN scanner</b><div class="small mono">ttysrv.mac</div></td>
+<td class="y"><b>BBN IMP interface 550; NCP</b><div class="small mono">impdrv.mac, netac.mac, netac1.mac</div></td>
+<td class="y"><b>DEC TM10 (inferred)</b><div class="small mono">magtap.mac</div></td>
+<td class="y"><b>TD10</b><div class="small mono">dtasrv.mac</div></td>
+<td class="y"><b>E&amp;S display</b><div class="small mono">disp.mac (FAIL)</div></td>
+<td class="y"><b>LPT, plotter, PTP, PTR</b><div class="small mono">lptr.mac, ploter.mac, ptp.mac, ptr.mac</div></td>
+<td class="y"><span class="na">–</span></td>
+<td class="y"><span class="na">–</span></td>
+<td class="y"><span class="na">–</span></td>
+<td class="y"><span class="na">–</span></td>
+<td class="y"><span class="na">–</span></td>
+<td class="y"><span class="na">–</span></td>
+<td class="y"><span class="na">–</span></td>
+</tr>
+<tr><td class="mono">bbn-tenex/files/tenexdlm/</td>
+<td class="y"><b>generic RP10/RP02 + DC10 (DSKPAK); Telefile DC10 at 700 (DC10PK); Bryant disk at 170 (DSKBRY)</b><div class="small mono">dskpak.mac.30, .31, dc10pk.mac.3, dskbry.mac.30, dsk.mac.7, .8 (device independent)</div></td>
+<td class="y"><b>Bryant drum at 30; dummy</b><div class="small mono">drmbry.mac.12, drmdmy.mac.8</div></td>
+<td class="y"><b>no TTYSRV source in this directory</b><div class="small mono"></div></td>
+<td class="y"><span class="na">–</span></td>
+<td class="y"><span class="na">–</span></td>
+<td class="y"><span class="na">–</span></td>
+<td class="y"><span class="na">–</span></td>
+<td class="y"><span class="na">–</span></td>
+<td class="y"><b>BBN interface 550</b><div class="small mono">impdv.mac.92</div></td>
+<td class="y"><b>binary only</b><div class="small mono">file.brl.1 (binary: DECTAP, MAGTAP, LINEPR, PTP, PTR, PLOTTE, DISPLA, NETWRK ...)</div></td>
+<td class="y"><span class="na">–</span></td>
+<td class="y"><span class="na">–</span></td>
+<td class="y"><span class="na">–</span></td>
+<td class="y"><span class="na">–</span></td>
+<td class="y"><span class="na">–</span></td>
+</tr>
+<tr><td class="mono">bbn-tenex/files/dlm%temp/</td>
+<td class="y"><b>as tenexdlm</b><div class="small mono">dc10pk.mac.4, dc10pk.2.1, dskpak.mac.28, dskbry.mac.30, dsk.mac.7</div></td>
+<td class="y"><b>Bryant; dummy</b><div class="small mono">drmbry.mac.12, drmdmy.mac.8</div></td>
+<td class="y"><b>BBN scanner (BBNDLS)</b><div class="small mono">ttysrv.mac.85</div></td>
+<td class="y"><span class="na">–</span></td>
+<td class="y"><span class="na">–</span></td>
+<td class="y"><span class="na">–</span></td>
+<td class="y"><span class="na">–</span></td>
+<td class="y"><span class="na">–</span></td>
+<td class="y"><b>BBN interface 550</b><div class="small mono">impdv.mac.93</div></td>
+<td class="y"><b>TD10, TM10, LPT, PTP, PTR, plotter, E&amp;S, NCP</b><div class="small mono">filsys.arl.1 (binary), fable-run/fs/{dectap,magtap,linepr,ptp,ptr,plotte,netwrk,displa...}.mac (2026 reconstructions)</div></td>
+<td class="y"><span class="na">–</span></td>
+<td class="y"><span class="na">–</span></td>
+<td class="y"><span class="na">–</span></td>
+<td class="y"><span class="na">–</span></td>
+<td class="y"><span class="na">–</span></td>
+</tr>
+<tr><td class="mono">fable-run/ (2026)</td>
+<td class="y"><b>DC10PK with swap on pack 8</b><div class="small mono">mkdc10pl.py -&gt; DC10PL.MAC</div></td>
+<td class="y"><span class="na">–</span></td>
+<td class="y"><span class="na">–</span></td>
+<td class="y"><span class="na">–</span></td>
+<td class="y"><span class="na">–</span></td>
+<td class="y"><span class="na">–</span></td>
+<td class="y"><span class="na">–</span></td>
+<td class="y"><span class="na">–</span></td>
+<td class="y"><span class="na">–</span></td>
+<td class="y"><span class="na">–</span></td>
+<td class="y"><b>fixes for three library defects</b><div class="small mono">bbn/filfix.mac, fixfilsys.py</div></td>
+<td class="y"><span class="na">–</span></td>
+<td class="y"><span class="na">–</span></td>
+<td class="y"><span class="na">–</span></td>
+<td class="y"><span class="na">–</span></td>
+</tr>
+<tr><td class="mono">tenex/133-tenex/</td>
+<td class="y"><b>RP10/RP02, DC10, CD215, SA-10</b><div class="small mono">dskpak.mac (RP02F/DC10F/CD215F/SSADF), dsk.mac, mdsk.mac + mdskpa.mac (SRI-AIC multi-pack swapping variant), ssasrv.mac (&lt;133-SUB&gt; SUMEX 1977), sa10d.mac (SA-10 diagnostic)</div></td>
+<td class="y"><b>Bryant drum (no DRMDMY in tree)</b><div class="small mono">drmbry.mac</div></td>
+<td class="y"><b>DEC/BBN scanner</b><div class="small mono">ttysrv.mac, ttype.bbn</div></td>
+<td class="y"><span class="na">–</span></td>
+<td class="y"><span class="na">–</span></td>
+<td class="y"><span class="na">–</span></td>
+<td class="y"><span class="na">–</span></td>
+<td class="y"><span class="na">–</span></td>
+<td class="y"><b>BBN 550</b><div class="small mono">impdv.mac</div></td>
+<td class="y"><span class="na">–</span></td>
+<td class="y"><span class="na">–</span></td>
+<td class="y"><b>KI10 pager simulation</b><div class="small mono">kisrv.mac</div></td>
+<td class="y"><b>TM10, TD10, LPT, plotter, PTP, PTR, TV camera, PDP-15 link</b><div class="small mono">magtap.mac, dectap.mac, linepr.mac, plotte.mac, ptp.mac, ptr.mac, tv.mac, pdp15.mac</div></td>
+<td class="y"><span class="na">–</span></td>
+<td class="y"><span class="na">–</span></td>
+</tr>
+<tr><td class="mono">tenex/134-tenex/</td>
+<td class="y"><b>RP10, DC10, CD215, SA-10/3330</b><div class="small mono">DSKPAK.MAC (RP02F/RP03F/RP10F/DC10F/CD215F/SSADF), DSK.MAC, SSASRV.MAC</div></td>
+<td class="y"><b>DDC drum; DRMDMY named by ASSCL.CMD but missing</b><div class="small mono">DRMDDC.MAC (SUMEX 1975)</div></td>
+<td class="y"><b>scanners; Telenet dummy</b><div class="small mono">TTYSRV.MAC, TNTDMY.MAC</div></td>
+<td class="y"><b>BBN 550; PUP (site unknown)</b><div class="small mono">IMPDV.MAC, NETWRK.MAC, HOSTS.MAC, pup.mac, pupnm.mac, pupnm2.mac (&lt;134&gt;PUP.MAC;109 May 81, Taft)</div></td>
+<td class="y"><span class="na">–</span></td>
+<td class="y"><span class="na">–</span></td>
+<td class="y"><span class="na">–</span></td>
+<td class="y"><span class="na">–</span></td>
+<td class="y"><span class="na">–</span></td>
+<td class="y"><span class="na">–</span></td>
+<td class="y"><span class="na">–</span></td>
+<td class="y"><span class="na">–</span></td>
+<td class="y"><b></b><div class="small mono">MAGTAP.MAC (TM10F or SA-10), DECTAP.MAC, LINEPR.MAC, PLOTTE.MAC, PTP.MAC, PTR.MAC</div></td>
+<td class="y"><span class="na">–</span></td>
+<td class="y"><span class="na">–</span></td>
+</tr>
+<tr><td class="mono">tenex/135-tenex/</td>
+<td class="y"><b>Foonly controller with CDC drives; home/BAT blocks</b><div class="small mono">dskpak.cdc, dsk.mac, hombat.mac</div></td>
+<td class="y"><b>dummy / physical drum + overflow</b><div class="small mono">drmdmy.mac (&lt;134-TENEX&gt;DRMDMY;2 1978 lineage)</div></td>
+<td class="y"><b>TYMNET, TCP virtual terminals, PTYs</b><div class="small mono">ttysrv.mac, tymsrv.mac, tymedc.mac, tttvdv.mac, pty.mac</div></td>
+<td class="y"><b>BBN host interface; raw packet interface; TCP/IP</b><div class="small mono">impdv.mac, imppar.mac, rpidv.mac, netwrk.mac, hosts.mac, tcp*.mac (17), in*.mac (12)</div></td>
+<td class="y"><span class="na">–</span></td>
+<td class="y"><span class="na">–</span></td>
+<td class="y"><span class="na">–</span></td>
+<td class="y"><span class="na">–</span></td>
+<td class="y"><span class="na">–</span></td>
+<td class="y"><span class="na">–</span></td>
+<td class="y"><span class="na">–</span></td>
+<td class="y"><span class="na">–</span></td>
+<td class="y"><b></b><div class="small mono">magtap.mac, linepr.mac, ptp.mac, ptr.mac</div></td>
+<td class="y"><span class="na">–</span></td>
+<td class="y"><span class="na">–</span></td>
+</tr>
+<tr><td class="mono">imsss/files/mon/</td>
+<td class="y"><b>SA-10 + Ampex 3330-type</b><div class="small mono">dskpak.ims.2 (old IMSSS SA-10/3330, used), dskpak.mac.1, dsk.ims.1 (used), dsk.mac.1, ssasrv.mac.1</div></td>
+<td class="y"><b>2 GI drums at 440/444</b><div class="small mono">drmgi.mac.1</div></td>
+<td class="y"><b>HSL multiplexer; SUMEX variants</b><div class="small mono">ttysrv.ims.2 (used), ttysrv.mac.1, ttysrv.smx.1, ttysrv.v23.1, hsl.mac.1, ttxo.mac.1</div></td>
+<td class="y"><span class="na">–</span></td>
+<td class="y"><span class="na">–</span></td>
+<td class="y"><span class="na">–</span></td>
+<td class="y"><span class="na">–</span></td>
+<td class="y"><span class="na">–</span></td>
+<td class="y"><span class="na">–</span></td>
+<td class="y"><span class="na">–</span></td>
+<td class="y"><span class="na">–</span></td>
+<td class="y"><b>KI10 pager simulation with IMSKI</b><div class="small mono">kisrv.mac.2, kisrv.v23.1</div></td>
+<td class="y"><b>no LINEPR</b><div class="small mono">magtap.ims.1 (used), magtap.mac.1, dectap.mac.1, ptp.mac.1, ptr.mac.1, datasv.mac.1, i4.mac.1</div></td>
+<td class="y"><b>PUP over EIO Ethernet DMA; no IMPDV/NETWRK in the tree</b><div class="small mono">pup.mac.1, pup.smx.1, pupnm.mac.1, eiosrv.mac.1, eiosrv.smx.1</div></td>
+<td class="y"><b>PCM audio, MISS speech</b><div class="small mono">pcmio.mac.1, miss.mac.1</div></td>
+</tr>
+<tr><td class="mono">build-tenex/mon/</td>
+<td class="y"><b>RP10/RP03</b><div class="small mono">dskpak.mac;5, dsk.mac;2</div></td>
+<td class="y"><b>DDC drum</b><div class="small mono">drmddc.mac;1</div></td>
+<td class="y"><b>DC10, TYMNET</b><div class="small mono">ttysrv.mac;10, tymsrv.mac;3</div></td>
+<td class="y"><span class="na">–</span></td>
+<td class="y"><span class="na">–</span></td>
+<td class="y"><span class="na">–</span></td>
+<td class="y"><span class="na">–</span></td>
+<td class="y"><span class="na">–</span></td>
+<td class="y"><b>BBN 550, 32-bit leader</b><div class="small mono">impdv.mac;3, netwrk.mac;1, hosts.mac;1</div></td>
+<td class="y"><span class="na">–</span></td>
+<td class="y"><span class="na">–</span></td>
+<td class="y"><b>KI10</b><div class="small mono">kisrv.mac;8</div></td>
+<td class="y"><b></b><div class="small mono">magtap.mac;3, dectap.mac;3, linepr.mac;2, plotte.mac;1, ptp.mac;1, ptr.mac;1, i4.mac;11, sumx.mac;1, crshsv.mac;1, sysbt.mac;1</div></td>
+<td class="y"><span class="na">–</span></td>
+<td class="y"><span class="na">–</span></td>
+</tr>
+<tr><td class="mono">tenex/ctls/</td>
+<td class="y"><b>RP10 or DC10 under switch</b><div class="small mono">dskpak.rud (ISI DSKPAK.ISI), dsk.rud</div></td>
+<td class="y"><span class="na">–</span></td>
+<td class="y"><b></b><div class="small mono">ttysrv.rud</div></td>
+<td class="y"><span class="na">–</span></td>
+<td class="y"><span class="na">–</span></td>
+<td class="y"><span class="na">–</span></td>
+<td class="y"><span class="na">–</span></td>
+<td class="y"><span class="na">–</span></td>
+<td class="y"><b>IMP via Very Distant Host line</b><div class="small mono">impdv.vdh, netwrk.vdh, vdh.vdh</div></td>
+<td class="y"><span class="na">–</span></td>
+<td class="y"><span class="na">–</span></td>
+<td class="y"><span class="na">–</span></td>
+<td class="y"><b></b><div class="small mono">magtap.rud, syssav.rud</div></td>
+<td class="y"><span class="na">–</span></td>
+<td class="y"><span class="na">–</span></td>
+</tr>
+<tr><td class="mono">foonex-sorted/foonex/</td>
+<td class="y"><b>Foonly controller, Ampex/CDC drives</b><div class="small mono">dskpak.mac.3 (DSKPAK.CDC lineage), dsk.mac.14, hombat.mac.5</div></td>
+<td class="y"><b>dummy</b><div class="small mono">drmdmy.mac.3</div></td>
+<td class="y"><b>DLS, TYMNET, CHAOS terminals, NVTs</b><div class="small mono">ttysrv.mac.120, tymsrv.mac.125, chatty.mac.21, nvt.mac.26</div></td>
+<td class="y"><span class="na">–</span></td>
+<td class="y"><span class="na">–</span></td>
+<td class="y"><span class="na">–</span></td>
+<td class="y"><span class="na">–</span></td>
+<td class="y"><span class="na">–</span></td>
+<td class="y"><span class="na">–</span></td>
+<td class="y"><span class="na">–</span></td>
+<td class="y"><span class="na">–</span></td>
+<td class="y"><span class="na">–</span></td>
+<td class="y"><b>magtape, LPT, Versatec, TOPS-10 UUOs</b><div class="small mono">magtap.mac.1, linepr.mac.6, vtcdv.mac.19, tops.mac.23</div></td>
+<td class="y"><b>BBN host interface; CHAOSnet</b><div class="small mono">impdv.mac.34, imppar.mac.2, netwrk.mac.22, hosts, chaos.mac.399 + chaos0 + chabug</div></td>
+<td class="y"><span class="na">–</span></td>
+</tr>
+</tbody></table></div>
+<h2>Configuration switches, by source tree</h2><p class="lead">Conditional-assembly switches show which machines a tree could be built for, also where no parameter file for them survives.</p>
+<details><summary><span class="mono">tenex-its/</span> — 4 switches</summary><div class="wrap"><table><thead><tr><th>Switch</th><th>Defined in</th><th>Selects</th><th>Values seen</th></tr></thead><tbody>
+<tr><td class="mono">presence of xxxCHN (DSKCHN, DRMCHN, MTDCHN/MTACHN, DTDCHN/DTACHN, IMPCHN, PTPCHN, PTRCHN, PLTCHN, LPTCHN, DSPCHN)</td><td class="y mono">parama.mac, paramb.mac</td><td class="y">device code assembled only if its PI channel is defined</td><td class="y">A: all but DSPCHN; B: no DRMCHN/MTA/PLT/LPT, DSPCHN 6</td></tr>
+<tr><td class="mono">BBNDLS</td><td class="y mono">parama/paramb</td><td class="y">BBN-modified scanner</td><td class="y">1 (A, B)</td></tr>
+<tr><td class="mono">IFAVL / %%FAIL</td><td class="y mono">parmac.mac, FAIL files</td><td class="y">assembler (FAIL vs MACRO) for DS/DSS macros</td><td class="y">FAIL file system, MACRO monitor</td></tr>
+<tr><td class="mono">drum/disk by module choice</td><td class="y mono">brydrv.mac vs dumdrv.mac; rp2drv.mac</td><td class="y">Bryant drum or dummy drum; RP02 only</td><td class="y">A brydrv, B dumdrv (inferred)</td></tr>
+</tbody></table></div></details>
+<details><summary><span class="mono">bbn-tenex/files/{tenexdlm,dlm%temp}/</span> — 11 switches</summary><div class="wrap"><table><thead><tr><th>Switch</th><th>Defined in</th><th>Selects</th><th>Values seen</th></tr></thead><tbody>
+<tr><td class="mono">RP02F</td><td class="y mono">params.b.4:63 (also tested in dskpak/dc10pk)</td><td class="y">RP02 geometry / RP02 code in DSKPAK; swapping on packs</td><td class="y">defined in B, A lite; undefined in A</td></tr>
+<tr><td class="mono">DC10F</td><td class="y mono">dskpak.mac.30/.31 (IFDEF)</td><td class="y">Telefile DC10 code inside the generic DSKPAK</td><td class="y">never set in a surviving params; BBN used the separate DC10PK module instead</td></tr>
+<tr><td class="mono">BBNDLS</td><td class="y mono">params.*</td><td class="y">BBN-modified scanner</td><td class="y">1 in A and B</td></tr>
+<tr><td class="mono">DRMCHN</td><td class="y mono">params.a.*</td><td class="y">drum code (with DRMBRY)</td><td class="y">A: 4; B: commented</td></tr>
+<tr><td class="mono">NETN / IMPCHN</td><td class="y mono">params.*</td><td class="y">network code, IMPDV (IFDEF IMPCHN)</td><td class="y">1 / 5 in A and B</td></tr>
+<tr><td class="mono">NDP / NDC -&gt; DSPCHN</td><td class="y mono">params.a.*</td><td class="y">E&amp;S display processes/consoles</td><td class="y">A: 4/2; B: off</td></tr>
+<tr><td class="mono">MTAN, DTAN, LPTN, LPTDVF, LPTSPL, PLTN, PTPN, PTRN</td><td class="y mono">params.*</td><td class="y">device counts; presence assembles the file-system device</td><td class="y">A: 4 MTA, 4 DTA, LPT phys+spool, PLT; B: 3 DTA, LPT spool only</td></tr>
+<tr><td class="mono">DPKN</td><td class="y mono">params.* (IFDEF DPKN)</td><td class="y">number of extra disk packs -&gt; NDSKS</td><td class="y">never defined</td></tr>
+<tr><td class="mono">IFAVL</td><td class="y mono">params.* lines 12-28</td><td class="y">FAIL vs MACRO parameter macros</td><td class="y">undefined (MACRO)</td></tr>
+<tr><td class="mono">disk/drum by module choice</td><td class="y mono">macmon.a.4 / macmon.a.1 / macmon.b.5</td><td class="y">DSKBRY (Bryant disk), DC10PK (Telefile), DSKPAK (RP10/RP02 or DC10 under switch); DRMBRY or DRMDMY</td><td class="y">A Apr 72: DSKBRY+DRMBRY; A Jun 72: DC10PK+DRMBRY; B: DC10PK+DRMDMY; DSKPAK (RP10/RP02) built by no surviving command file</td></tr>
+<tr><td class="mono">KA10 only</td><td class="y mono">-</td><td class="y">no KAFLG/KIFLG yet in 1.29</td><td class="y">KA10 + BBN pager is the only CPU this tree can be built for</td></tr>
+</tbody></table></div></details>
+<details><summary><span class="mono">tenex/133-tenex/</span> — 13 switches</summary><div class="wrap"><table><thead><tr><th>Switch</th><th>Defined in</th><th>Selects</th><th>Values seen</th></tr></thead><tbody>
+<tr><td class="mono">KAFLG / KIFLG</td><td class="y mono">params.ai:149-150</td><td class="y">KA10+BBN pager vs KI10 (kisrv.mac present)</td><td class="y">KA 1, KI 0 (KI branch exists, no KI params)</td></tr>
+<tr><td class="mono">BBNCLK / DK10F / RTICLK</td><td class="y mono">params.ai:151-153</td><td class="y">BBN 1 ms clock, DK10 clock, BBN GTAD real-time clock</td><td class="y">BBNCLK 1, DK10F 0, RTICLK commented</td></tr>
+<tr><td class="mono">RP02F / DC10F / CD215F / SSADF, SSATF, SA10BF, SSAN</td><td class="y mono">params.ai:250; dskpak.mac, mdskpa.mac, ssasrv.mac</td><td class="y">RP10/RP02, Telefile DC10, CD215 drives, SA-10 disks/tapes</td><td class="y">RP02F 1; others off (&#x27;PARAMETERS FOR SSA, TURNED OFF&#x27;)</td></tr>
+<tr><td class="mono">DECDLS / BBNDLS / NDLS</td><td class="y mono">params.ai:164,253-254</td><td class="y">DEC or BBN scanner, scanner code at all</td><td class="y">DECDLS 1, NDLS 1</td></tr>
+<tr><td class="mono">PIESLC</td><td class="y mono">params.ai:218</td><td class="y">pie-slice scheduler</td><td class="y">1</td></tr>
+<tr><td class="mono">JTRPSW</td><td class="y mono">params.ai:230</td><td class="y">JSYS traps: 0 none, 1 map resident monitor, 2 modified hardware page 600</td><td class="y">1</td></tr>
+<tr><td class="mono">RTISW</td><td class="y mono">params.ai (commented), prolog/jsys</td><td class="y">BBN real-time features (PLOCK, SOLO)</td><td class="y">off</td></tr>
+<tr><td class="mono">LP10F / BBNPF</td><td class="y mono">params.ai:189-190</td><td class="y">DEC LP10 vs BBN one-of-a-kind printer</td><td class="y">LP10F 1, BBNPF 0</td></tr>
+<tr><td class="mono">SRIAIC / SRIARC</td><td class="y mono">params.ai:143; prolog.mac (IFDEF SRIARC)</td><td class="y">SRI-AIC or SRI-ARC site code</td><td class="y">SRIAIC 1; SRIARC never defined here</td></tr>
+<tr><td class="mono">I4SW</td><td class="y mono">prolog.mac, pisrv.mac</td><td class="y">ILLIAC IV system code</td><td class="y">not defined in params.ai</td></tr>
+<tr><td class="mono">IMSSS / DUAL</td><td class="y mono">kisrv.mac (IMSSS), ssasrv.mac &lt;133-SUB&gt; (DUAL)</td><td class="y">imports from SUMEX/IMSSS</td><td class="y">not defined in params.ai</td></tr>
+<tr><td class="mono">DIALLN, POLLF, DBGBUF</td><td class="y mono">prolog/ttysrv/sched; impdv.mac</td><td class="y">auto-dialer lines; IMP polling; debug buffer</td><td class="y">site-dependent; DIALLN added per params.ai history</td></tr>
+<tr><td class="mono">TVN, FIFN, DSPN, DACN, ADCN, UNIN, NVAN, POIN, VIPN, RAMN, VTXN</td><td class="y mono">params.ai:197-209</td><td class="y">TV camera, PDP-15 link and devices behind it</td><td class="y">all 1 (SRI-AIC)</td></tr>
+</tbody></table></div></details>
+<details><summary><span class="mono">tenex/134-tenex/</span> — 10 switches</summary><div class="wrap"><table><thead><tr><th>Switch</th><th>Defined in</th><th>Selects</th><th>Values seen</th></tr></thead><tbody>
+<tr><td class="mono">KAFLG / KIFLG</td><td class="y mono">PARAMS.MAC:66-67</td><td class="y">KA vs KI (KI code in sources; no KISRV in this tree)</td><td class="y">KA 1</td></tr>
+<tr><td class="mono">BBNCLK / DK10F / RTICLK</td><td class="y mono">PARAMS.MAC:68-70</td><td class="y">clocks</td><td class="y">BBNCLK 1, DK10F 0, RTICLK 1</td></tr>
+<tr><td class="mono">RP02F / RP03F / RP10F / DC10F / CD215F / SSADF / SSATF / SA10BF / SSAWCP / SSAMEA</td><td class="y mono">PARAMS.MAC:111-118,178; DSKPAK.MAC, SSASRV.MAC</td><td class="y">disk type: RP10 with RP02 or RP03, Telefile DC10, CD215, SA-10/3330 (+ measurement facility)</td><td class="y">SSADF/SSATF 1, RP02F commented, others undefined</td></tr>
+<tr><td class="mono">TM10F</td><td class="y mono">MAGTAP.MAC</td><td class="y">DEC TM10 magtape code vs SA-10 tapes</td><td class="y">undefined (SA-10 tapes)</td></tr>
+<tr><td class="mono">DRUM2</td><td class="y mono">DRMDDC.MAC</td><td class="y">second DDC drum</td><td class="y">unused (DRMDDC not in ASSCL.CMD)</td></tr>
+<tr><td class="mono">DECDLS / BBNDLS / NDLS</td><td class="y mono">PARAMS.MAC:87,181-182</td><td class="y">scanner</td><td class="y">both off, NDLS 0</td></tr>
+<tr><td class="mono">PIESLC / JTRPSW / SIGIPC</td><td class="y mono">PARAMS.MAC:71,140,152</td><td class="y">pie-slice scheduler, JSYS traps, SIGNAL.MAC</td><td class="y">1 / 2 / commented</td></tr>
+<tr><td class="mono">LP10F / BBNPF</td><td class="y mono">PARAMS.MAC:122-123</td><td class="y">printer hardware</td><td class="y">both 0</td></tr>
+<tr><td class="mono">NTNTLN (TNET/TNTDMY)</td><td class="y mono">PARAMS.MAC:78; ASSCL.CMD</td><td class="y">Telenet lines</td><td class="y">0, dummy module</td></tr>
+<tr><td class="mono">I4SW, RTISW, DIALLN, POLLF, SRIARC, UCSUMF (pup.mac), DACN/ADCN</td><td class="y mono">sources</td><td class="y">site options carried in the 1.34 sources</td><td class="y">not set for System C</td></tr>
+</tbody></table></div></details>
+<details><summary><span class="mono">tenex/135-tenex/</span> — 9 switches</summary><div class="wrap"><table><thead><tr><th>Switch</th><th>Defined in</th><th>Selects</th><th>Values seen</th></tr></thead><tbody>
+<tr><td class="mono">KAFLG / KIFLG / KLFLG / F3FLG / F4FLG / F5FLG (SMFLG in sources)</td><td class="y mono">params.nic:73-78</td><td class="y">processor: KA, KI, KL, Foonly F3/F4/F5, DEC 2020</td><td class="y">F3 1, rest 0 (F4 tried 6-Jul-82 and reverted)</td></tr>
+<tr><td class="mono">BBNIMP / LCLIMP</td><td class="y mono">params.nic:96; impdv.mac</td><td class="y">BBN standard host interface vs local interface</td><td class="y">BBNIMP 1</td></tr>
+<tr><td class="mono">NETN / INETN / TCPN / RPIN / .INTVR / MNET</td><td class="y mono">params.nic:98-104</td><td class="y">NCP, Internet layer, TCP, raw packet interface, IP version</td><td class="y">1 / 1 / 1 / 0 / 4</td></tr>
+<tr><td class="mono">$JSYSF</td><td class="y mono">params.nic:86</td><td class="y">$JSYS device (microcode)</td><td class="y">1</td></tr>
+<tr><td class="mono">SWTFLG / WSPFLG / STATSW</td><td class="y mono">params.nic:88-89</td><td class="y">SWATCH / JOBWSP statistics</td><td class="y">0 / 0</td></tr>
+<tr><td class="mono">%%REL4</td><td class="y mono">params.nic:80; tttvdv.mac</td><td class="y">TOPS-20 release-4 compatibility in TVT code</td><td class="y">0</td></tr>
+<tr><td class="mono">DECDLS / BBNDLS / NDLS; TYMNET (ntymtt, THOSTN, TYMBAS)</td><td class="y mono">params.nic</td><td class="y">scanner; TYMNET emulating SUMEX Tymbase</td><td class="y">NDLS 0; 40 octal TYMNET lines</td></tr>
+<tr><td class="mono">PIESLC / JTRPSW / SIGIPC</td><td class="y mono">params.nic</td><td class="y">scheduler/JSYS traps/signals</td><td class="y">1 / 1 / 1</td></tr>
+<tr><td class="mono">RTICLK, DK10F, I4SW, DIALLN, SRIARC</td><td class="y mono">sources</td><td class="y">carried-over options</td><td class="y">DK10F 0</td></tr>
+</tbody></table></div></details>
+<details><summary><span class="mono">imsss/files/mon/</span> — 10 switches</summary><div class="wrap"><table><thead><tr><th>Switch</th><th>Defined in</th><th>Selects</th><th>Values seen</th></tr></thead><tbody>
+<tr><td class="mono">STANX / IMSSS / SUMEX</td><td class="y mono">params.mac.2:63-65; params.smx.1:137-138</td><td class="y">shared IMSSS/SUMEX source; site blocks IFN SUMEX / IFN IMSSS</td><td class="y">params.mac.2: IMSSS 1, SUMEX 0 (SUMEX block present); params.smx.1: SUMEX 1, IMSSS 0</td></tr>
+<tr><td class="mono">TSTIMS</td><td class="y mono">params.mac.2:119 (commented)</td><td class="y">IMSSS test system: name TEST-IMSSS, 2 packs, test code in FILINI/DATASV/KISRV</td><td class="y">undefined in the surviving file; defined for tmon builds</td></tr>
+<tr><td class="mono">DUAL / OTHCTY / IPISW / Cpu1Lz / DtCpu1</td><td class="y mono">params.mac.2:51,121-126; params.smx.1:125</td><td class="y">dual KI10, CPU1 CTY, inter-processor interrupts, CPU1 DATAO PAG check, DECtape on CPU1</td><td class="y">DUAL 1 in both files</td></tr>
+<tr><td class="mono">KAFLG / KIFLG / BBNCLK / DK10F</td><td class="y mono">params.mac.2:57-61</td><td class="y">processor and clock</td><td class="y">KI 1, DK10</td></tr>
+<tr><td class="mono">IMSKI / KISTSW / CSWPSW / KdPgLz</td><td class="y mono">params.mac.2:120,128; kisrv, pagem</td><td class="y">IMSSS changes to KI paging, statistics, page-loss checks</td><td class="y">IMSKI 1, KdPgLz 1</td></tr>
+<tr><td class="mono">OLDSK vs SSAN/SSADF/SSATF/SA10BF; RP02F/DC10F/CD215F; IMSDSK</td><td class="y mono">params.mac.2:132,267-276,292-294</td><td class="y">old IMSSS SA-10/3330 disk and tape code vs BBN SA-10 code; RP02/DC10/CD215 commented</td><td class="y">IMSSS OLDSK 1; SUMEX gets SSA*</td></tr>
+<tr><td class="mono">TYMSW / slmn / vlschn / smxflw / DECDLS / BBNDLS</td><td class="y mono">params.*</td><td class="y">TYMNET, SUMEX line multiplexor (Z80), Veizades scanner, SUMEX flow control</td><td class="y">SUMEX: TYMSW, vlschn, (1983) slmn; IMSSS: smxflw</td></tr>
+<tr><td class="mono">pupn / eiochn / d11chn / FT20 / FT10X / SUMXSW</td><td class="y mono">params.*; pup.mac, pupnm.mac</td><td class="y">PUP over Nick&#x27;s Ethernet DMA (EIO) or the 10/11 D11 interface; TENEX vs TOPS-20 build of the PUP code</td><td class="y">pupn 1, eiochn 5, FT10X 1, FT20 0</td></tr>
+<tr><td class="mono">PCM, LPCN, LPMN, NFON, AUDN, SPDPY, TTEVSW, TDMPSW, TSMPSW, RDXFIL, IMSFRK, USRMOD, crsum, psched, chkfkh, MC68000, T20LIN</td><td class="y mono">params.mac.2, params.smx.1, sources</td><td class="y">IMSSS audio/speech/phones, display scroll, TTY events, local JSYS options; SUMEX scheduler and checks</td><td class="y">see files</td></tr>
+<tr><td class="mono">I4SW</td><td class="y mono">params.*</td><td class="y">ILLIAC IV code (&#x27;gradually being phased out&#x27;)</td><td class="y">1</td></tr>
+</tbody></table></div></details>
+<details><summary><span class="mono">build-tenex/mon/</span> — 5 switches</summary><div class="wrap"><table><thead><tr><th>Switch</th><th>Defined in</th><th>Selects</th><th>Values seen</th></tr></thead><tbody>
+<tr><td class="mono">DUAL / KAFLG / KIFLG / BBNCLK / DK10F</td><td class="y mono">params.mac;5:54-61</td><td class="y">dual KI10, clock</td><td class="y">DUAL 1, KI 1, DK10</td></tr>
+<tr><td class="mono">SUMEX / IMSSS / I4SW / TYMSW / SMXGTJ / USRMOD / crsum / FULLW / STATSW</td><td class="y mono">params.mac;5, params.smxgtj</td><td class="y">site code, ILLIAC IV, TYMNET, extended GTJFN</td><td class="y">SUMEX 1, IMSSS 0, I4SW 1, TYMSW 1, SMXGTJ 1 (smxgtj copy) / always on</td></tr>
+<tr><td class="mono">RP02F / DC10F / CD215F</td><td class="y mono">params.mac;5:142; dskpak.mac;5</td><td class="y">disk type</td><td class="y">RP02F 1 (RP03 drives)</td></tr>
+<tr><td class="mono">DECDLS / BBNDLS</td><td class="y mono">params.mac;5:148</td><td class="y">scanner</td><td class="y">DECDLS 1</td></tr>
+<tr><td class="mono">DRUM2</td><td class="y mono">drmddc.mac;1</td><td class="y">second DDC drum</td><td class="y">not set</td></tr>
+</tbody></table></div></details>
+<details><summary><span class="mono">tenex/ctls/</span> — 4 switches</summary><div class="wrap"><table><thead><tr><th>Switch</th><th>Defined in</th><th>Selects</th><th>Values seen</th></tr></thead><tbody>
+<tr><td class="mono">KAFLG / KIFLG / DK10F</td><td class="y mono">params.rud:24-29; tenex-vdh.code listing 36-41</td><td class="y">KI10, DK10</td><td class="y">KI 1 in both</td></tr>
+<tr><td class="mono">SUMEX / IMSSS / I4SW / TYMSW / IMP11F</td><td class="y mono">params.rud:31-41</td><td class="y">site code, ILLIAC IV, TYMNET, IMP-11 interface</td><td class="y">SUMEX 1, IMSSS 0, I4SW 1; TYMSW Rutgers off / VDH on; IMP11F commented</td></tr>
+<tr><td class="mono">VDH</td><td class="y mono">vdh.vdh:57, impdv.vdh (IFDEF VDH)</td><td class="y">Very Distant Host IMP line</td><td class="y">defined for the VDH build (definition not found)</td></tr>
+<tr><td class="mono">RP02F / DC10F / CD215F</td><td class="y mono">params.rud:106-108</td><td class="y">disk type</td><td class="y">RP02F 1</td></tr>
+</tbody></table></div></details>
+<details><summary><span class="mono">foonex-sorted/foonex/</span> — 6 switches</summary><div class="wrap"><table><thead><tr><th>Switch</th><th>Defined in</th><th>Selects</th><th>Values seen</th></tr></thead><tbody>
+<tr><td class="mono">KAFLG / KIFLG / KLFLG / F3FLG / SMFLG</td><td class="y mono">params.*:~28-32</td><td class="y">processor; KA (5 conds in pagem), KI (17), F3 (8) branches survive</td><td class="y">F3 1 in all four</td></tr>
+<tr><td class="mono">T20FLG / TNXFLG / DTEFLG / CHADTE / CHSDBG / CHSMTR / CHDR11</td><td class="y mono">chaos.mac.399</td><td class="y">CHAOS code shared with TOPS-20; DTE or DR11 interface</td><td class="y">TENEX, non-DTE (inferred)</td></tr>
+<tr><td class="mono">CHAOS</td><td class="y mono">params.sym.17:21</td><td class="y">CHAOSnet support</td><td class="y">Symbolics only</td></tr>
+<tr><td class="mono">NETN / ARPAF / BBNIMP / TCPN / TCP</td><td class="y mono">params.csl.3:82 etc.</td><td class="y">ARPANET NCP, BBN host interface, TCP</td><td class="y">NETN only in CSL; BBNIMP 1; TCPN 0</td></tr>
+<tr><td class="mono">SYMBLX / FRNDLY / BUCKY / ITPP / FOOVID / VTCN</td><td class="y mono">sources</td><td class="y">Symbolics and Foonly local options, Versatec</td><td class="y">see files</td></tr>
+<tr><td class="mono">PIESLC / JTRPSW / SIGIPC / USRMOD / STATSW / RNTBFS</td><td class="y mono">params.*</td><td class="y">scheduler, JSYS traps, signals, GTJFN user mode, statistics, resident net buffers</td><td class="y">JTRPSW 1</td></tr>
+</tbody></table></div></details>
+<script>
+const rows=[...document.querySelectorAll('tr.cfg')],q=document.getElementById('q'),cnt=document.getElementById('cnt');
+function toggle(r){const d=r.nextElementSibling;d.hidden=!d.hidden;r.setAttribute('aria-expanded',String(!d.hidden));}
+rows.forEach(r=>{r.addEventListener('click',()=>toggle(r));r.addEventListener('keydown',e=>{if(e.key==='Enter'||e.key===' '){e.preventDefault();toggle(r);}});});
+function apply(){const s=q.value.trim().toLowerCase();const on=g=>[...document.querySelectorAll('button.f[data-g='+g+'][aria-pressed=true]')].map(b=>b.dataset.v);
+ const cpu=on('cpu'),st=on('st');let n=0;
+ rows.forEach(r=>{const ok=(!s||r.dataset.t.includes(s))&&(!cpu.length||cpu.includes(r.dataset.cpu))&&(!st.length||st.includes(r.dataset.st));
+  r.hidden=!ok;if(!ok)r.nextElementSibling.hidden=true;if(ok)n++;});
+ cnt.textContent=n+' of '+rows.length+' configurations shown';}
+document.querySelectorAll('button.f').forEach(b=>b.addEventListener('click',()=>{b.setAttribute('aria-pressed',b.getAttribute('aria-pressed')!=='true');apply();}));
+q.addEventListener('input',apply);apply();
+</script></main></body></html>
