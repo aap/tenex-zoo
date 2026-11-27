@@ -32,7 +32,10 @@ MON=$(cd "${MON:-../seed/system-c}" 2>/dev/null && pwd)
 [ -e "$MON/tenex.sav" ] || { echo "no monitor in ${MON:-../seed/system-c}"; exit 1; }
 BOOTDIR=$MON SYSTAPE=media/boot.dta USERTAPE=media/userland.tap
 DCPORT=$((12347+O)) DBUGSW=${DBUGSW:-1}
-export MON BOOTDIR SYSTAPE USERTAPE DCPORT DBUGSW
+# the CTY's line end, for the do-files shared with SRI-AI (../lib/dumphalt.do,
+# ../userland/test.do)
+CTYNL='\r\n'
+export MON BOOTDIR SYSTAPE USERTAPE DCPORT DBUGSW CTYNL
 # the boot DECtape carries the swappable monitor: remake it for this one;
 # an install also checks that the userland tape has the USERLAND wanted
 [ "$MODE" != install ] && [ -e $SYSTAPE ] && [ -e $USERTAPE ] &&

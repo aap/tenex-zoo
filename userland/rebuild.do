@@ -40,12 +40,12 @@ expect "DONE.\r\n!" send "RUNFIL\r"; continue
 expect "COMMANDS FROM FILE:" send "BUILD.CMD\r"; continue
 ; out: DUMPER, not enabled, dumps the connected directory, <USERLAND>; then
 ; it waits for LPT:, which System C does not have: two control-C, and
-; simh/dumphalt.do (see there) gets the EXEC back and halts TENEX
+; ../lib/dumphalt.do (see there) gets the EXEC back and halts TENEX
 expect "FINISHED.\r\n!" send "DISABLE\r"; continue
 expect "DISABLE\r\n@" detach mta0; attach -q mta0 %OUTTAPE%; send "DUMPER\r"; continue
 expect "DUMP, LOAD, CHECK, OR SINGLE?" send "D"; continue
 expect "TYPE IDENTIFICATION INFO:" send "USERLAND REBUILD\r"; continue
 expect "TYPE MAG TAPE UNIT NUMBER:" send "0"; continue
-expect "TOTAL PAGES DUMPED =" send after=30M "\003\003"; do simh/dumphalt.do; continue
+expect "TOTAL PAGES DUMPED =" send after=30M "\003\003"; do ../lib/dumphalt.do; continue
 do simh/diskboot.do
 continue

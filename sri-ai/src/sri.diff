@@ -1,0 +1,298 @@
+# Every change to SRI-AIC's TENEX 1.33.23 sources (ext/tenex/133-tenex, SRI's
+# <133-TENEX> of May 1975, assembled by assaic.cmd with PARAMS.AI) for SRI-AI
+# on the simh KA10 ("AIK" in the new comments).
+#
+# mksrc.sh copies the modules assaic.cmd names from 133-tenex under upper-case
+# names (unix line ends), with three substitutions: PARAMS.AIK is a copy of
+# params.ai; MAGTAP.MAC is BBN's TM10 driver ext/tenex/134-tenex/MAGTAP.MAC
+# (<133-TENEX>MAGTAP.MAC;70 of Dec 1974 plus BBN's 1975 edits), since SRI's
+# own magtap.mac drives tape units on the PDP-15 (Kremers 1974: FIFIO, FOPEN,
+# MFIFOU); STENEX.MAC is the only one the tree has, the 1.34 copy
+# (<134-TENEX>STENEX.MAC;10 of Sep 1975).  Not copied: DRMBRY (SRI's Bryant
+# drum, device 170), PDP15 and TV (the PDP-15 link and the TV camera), the
+# eleven 1.34 modules of the tree (assaic.cmd names none of them), kisrv,
+# sa10d, ssasrv, settim, newver, psdoty.mac.2, mdsk/mdskpa (= dsk/dskpak).
+# Then it applies this file with patch -p1 and adds the new files: DRMDMY.MAC
+# (src/, dummy drum: System C's without CHKDRM, which SRI's SWPMON has itself,
+# SWPMON.MAC:1933), PDPDMY.MAC (src/, stand-in for PDP15 and TV, see PARAMS
+# below), and STHDR.MAC, STEND.MAC (../system-c/src/, around STENEX.MAC to
+# make the universal STENEX with the UMOVE opcodes).
+# Lines starting with # are comments; patch ignores them.
+
+# PARAMS.AIK is a copy of SRI's PARAMS.AI (<133-TENEX>PARAMS.AI;25, 27 Mar
+# 1975, Lynch).  Changed only where the simh KA10 differs from SRI's machine:
+# * NSCNLN 100 -> 8: the emulated DC10 has 8 lines (kx10_dc.c: at most 32,
+#   and its modem control sits at 32 up).  CTY = TTY10, PTYs 11-17, NVTs 20-37.
+# * TVN, FIFN and the devices on the PDP-15 (DSPN DACN ADCN UNIN NVAN POIN VIPN
+#   RAMN VTXN) commented out: not emulated.  SWPMON, FILINI and the JSYS table
+#   still use a few of their symbols (SWPMON.MAC:187,1007,1776,3621 FIFBEG
+#   FIFERW BUGFIF FDBGSW FIFONL; FILINI.MAC:151 TVINI; PROLOG.MAC:1115-1116
+#   JD TVPIC 600, FIFOP 601); the new PDPDMY.MAC defines them, doing nothing.
+# * DRMCHN commented out: no Bryant drum.  Without DRMCHN, DRUMP=0
+#   (PAGEM.MAC:83-84), DSKINI calls DRMINI (DSKPAK.MAC:1830) and every swap
+#   address goes to the swap band in the middle of the RP02 packs (DSKIO ->
+#   DSKIS, DSKPAK.MAC:833,864): SRI's own "swapping from the middle of packs"
+#   (Untulis, Nov 1974).  DRM.REL is the dummy drum DRMDMY.MAC.
+# * MTDCHN, MTACHN added: PI channels for the TM10 with BBN's MAGTAP (as BBN
+#   1.34 PARAMS.MAC:183-189); data channel 1 (BLKI at 42) was the DAC's.
+# Kept as SRI had them: KAFLG, BBN 1 ms clock, RTICLK off (so the date is
+# asked at every start), NJOBS 60, OTYLNE 3, NDST 11000, RESMA0 73000, NPACKS
+# 8, RP02F, DECDLS (SRI had DEC's scanner, as kx10_dc.c is), DTAN, MTAN 2,
+# LPT, PTP, PTR, NETN with LHOSTN 102 (host 66), PIESLC, JTRPSW 1, SYSNAM SRI-AI.
+
+--- a/PARAMS.AIK
++++ b/PARAMS.AIK
+@@ -138,6 +138,7 @@
+ 
+ ;9 JUN 72, 1207:
+ ;PARAMETERS FOR SRI-AIC
++;PARAMS.AIK: SRI-AI ON THE SIMH KA10 (NO DRUM, NO PDP-15/TV, 8 DC10 LINES, TM10)
+ 
+ 
+ SRIAIC==1		;SAY WHO WE ARE
+@@ -152,7 +153,7 @@
+ DK10F==0		; ON FOR TIMING VIA A DK10 CLOCK
+ ;RTICLK==1		; IF DEFINED, BBN GTAD CLOCK EXISTS
+ 
+-NSCNLN==100		; NUMBER OF LINES ON SCANNER
++NSCNLN==^D8		; NUMBER OF LINES ON SCANNER	; AIK: WAS 100, EMULATED DC10 HAS 8
+ NNVTLN==^D16		; NUMBER OF NVT'S (NETWORK TTY'S) TO SERVE
+ NPTY==7			; NOT YET IMPLEMENTED - PSEUDO-TTY'S
+ CTYLIN==NSCNLN		;NAME OF CONSOLE TTY IS ONE AFTER SCANNER
+@@ -194,19 +195,19 @@
+ LHOSTN==102		;LOCAL HOST NUMBER FOR SRI-AI
+ PTPN==1			; Paper tape punch exists
+ PTRN==1			; Paper tape reader exists
+-TVN==1			;TV CAMERA
+-FIFN==1			;WE HAVE A PDP-15
++;TVN==1			;TV CAMERA	; AIK: NOT EMULATED
++;FIFN==1			;WE HAVE A PDP-15	; AIK: NOT EMULATED, NOR ANYTHING ON IT
+ 
+ ;THE FOLLOWING DEVICES ARE ATTACHED TO THE PDP-15
+-DSPN==2			;DISPLAYS
+-DACN==1			;A DAC
+-ADCN==1			;AN ADC,
+-UNIN==1			;A UNIMATE ARM
+-NVAN==1			;A NOVA COMPUTER,
+-POIN==1			;THE LASER POINTER
+-VIPN==1			;THE VIP-100 VOICE BOX
+-RAMN==1			;THE RAMTEK DISPLAY
+-VTXN==1		;VOTRAX
++;DSPN==2			;DISPLAYS
++;DACN==1			;A DAC
++;ADCN==1			;AN ADC,
++;UNIN==1			;A UNIMATE ARM
++;NVAN==1			;A NOVA COMPUTER,
++;POIN==1			;THE LASER POINTER
++;VIPN==1			;THE VIP-100 VOICE BOX
++;RAMN==1			;THE RAMTEK DISPLAY
++;VTXN==1		;VOTRAX
+ 
+ LOGTTY==400000	; DESIGNATOR FOR LOGGING INFO
+ INIACT==^D220100	; ACCOUNT SET AT JOB INIT - SITE OVERHEAD ACCT
+@@ -248,13 +249,16 @@
+ 
+ DSKCHN==5		;DISK
+ RP02F==1		;DEC RPO2 DISK DEVICE
+-DRMCHN==4		;DRUM
++;DRMCHN==4		;DRUM	; AIK: NO BRYANT DRUM, SWAP ON THE RP02 PACKS
+ DLSCHN==4		;DLS AND TTY PI CHANNEL
+ ;BBNDLS==1		;FOR BBN-MODIFIED SCANNER
+ DECDLS==1		;FOR DEC STANDARD SCANNER
+ IFDEF DTAN,<
+  DTDCHN==2		;DECTAPE DATA
+  DTACHN==5>		;DECTAPE CONTROL
++IFDEF MTAN,<			; AIK: TM10 MAGTAPE (BBN MAGTAP)
++ MTDCHN==1		;MAG TAPE DATA CHANNEL
++ MTACHN==5>		;MAG TAPE FLAGS CHANNEL
+ IFDEF NETN,<
+  IMPCHN==5>		;IMP (NETWORK)
+ IFDEF PTPN,<
+
+# DEC MACRO 53A lacks BBN's opcodes UMOVE, UMOVEI, UMOVEM, UMOVES (100-103,
+# built into BBN's MACRO); STHDR.MAC defines the same for STENEX.  And DEC
+# MACRO 50 and later know ORG and ASSIGN only as .ORG and .ASSIGN: without the
+# SYNs every module's USE (ORG) and LS/GS (ASSIGN) is an undefined external,
+# thousands of errors.  That is BBN's own fix, 1.34 PROLOG.MAC:375-378
+# (Clements, "FOR DEC MACRO V50 AND LATER"); 1.33 needs it in both universals,
+# PROLOG and FILEDEF (FILE.MAC, the file system's definitions).
+
+--- a/PROLOG.MAC
++++ b/PROLOG.MAC
+@@ -37,6 +37,10 @@
+ ;26 JUN 72, 1724:
+ 
+ 	UNIVERSAL PROLOG
++IFDEF .ORG,<		;AIK: AS 1.34 PROLOG.MAC:375-378
++SYN .ORG,ORG>		;FOR DEC MACRO V50 AND LATER
++IFDEF .ASSIGN,<
++SYN .ASSIGN,ASSIGN>	; ..
+ 	PASS2
+ 
+ ;GENERAL PARAMETERS AND MACROS
+@@ -279,6 +283,11 @@
+ OPDEF CALL [PUSHJ P,0]
+ OPDEF RET [POPJ P,0]
+ IFN KAFLG,<
++IFNDEF UMOVE,<		;AIK: NOT BUILT INTO DEC MACRO 53A
++OPDEF UMOVE [100B8]
++OPDEF UMOVEI [101B8]
++OPDEF UMOVEM [102B8]
++OPDEF UMOVES [103B8]>
+ OPDEF XCTUU [XCT 7,0]
+ OPDEF XCTMU [XCT 1,0]
+ OPDEF XCTUM [XCT 4,0]
+--- a/FILE.MAC
++++ b/FILE.MAC
+@@ -44,6 +44,10 @@
+ ;<FILESYSTEM>FILE.MAC;37    17-JUL-72 13:59:44	EDIT BY TOMLINSON
+ 
+ 	UNIVERSAL FILEDEFINITIONS
++IFDEF .ORG,<		;AIK: AS 1.34 PROLOG.MAC:375-378
++SYN .ORG,ORG>		;FOR DEC MACRO V50 AND LATER
++IFDEF .ASSIGN,<
++SYN .ASSIGN,ASSIGN>	; ..
+ 	SUBTTL	R.S.Tomlinson 28 JUN 72  1005:
+ RESPC==.
+ DEFINE .OLDPC(VAL)<RESPC==VAL>
+
+# A source bug: a BUG call without its ")".  MACRO 53A reads the macro's
+# arguments on to the next ")", in DSKPAK 1500 lines on, and lost the rest of
+# DSK and DSKPAK pages 1-26 (185 errors).  1.34 DSK.MAC:287 has the ")".
+
+--- a/DSK.MAC
++++ b/DSK.MAC
+@@ -286,7 +286,7 @@
+ 	CAIL 5,SWPTK		;PSEUDO DRUM AREA
+ 	CAIL 5,SWPTKH
+ 	JRST DSKA9		;GO ASSIGN FROM IT
+-	BUG (HLT,<ATTEMPT TO ASSIGN FILE PAGE IN PSEUDO-DRUM AREA>
++	BUG (HLT,<ATTEMPT TO ASSIGN FILE PAGE IN PSEUDO-DRUM AREA>)	;AIK: ")" ADDED
+ 
+ ;LOCK AND WRITE-ENABLE BIT TABLE
+ ;INVOKED ON ENTRY TO ANY ASSIGNMENT OR DEASSIGNMENT ROUTINE
+
+# NCRSTK used before it is defined: one V (phase) error.  BBN swapped the two
+# lines in 1.34 (MDSKPA.MAC edit 6, Clements 14 Mar 1975, "TO AVOID V ERR IN
+# MACRO 50", 1.34 DSKPAK.MAC:24-26).
+
+--- a/DSKPAK.MAC
++++ b/DSKPAK.MAC
+@@ -2322,8 +2322,8 @@
+ LS CRASH,2
+ LS CRACS,20			;ACS AT CRASH
+ LS DF10CW,2			;CONTROL WORDS FOR DF10
++NCRSTK==10			;AIK: DEFINED BEFORE USE, AS 1.34
+ LS CRSTK,NCRSTK			;LOCAL PDL
+-NCRSTK==10
+ LS CRERR,1			;STATUS BITS IF ERROR DETECTED
+ 
+ DUMP==:JSR+CRASH		;USED TO INVOKE DUMP ROUTINE
+
+# SCHED, three changes:
+# * Six tables that SRI's FORKS, PAGEM and SWPMON (Jan-May 1975) use and no
+#   file of the tree defines: FKINTT, FKINTW (FORKS.MAC:1523-1524, the [ISI]
+#   IIT JSYS), SKDUSR (FORKS.MAC:410, SKUSR), FKIFAV, FKCAPT (PAGEM.MAC:2416,
+#   2465), JOBACT (SWPMON.MAC:2284, GETAB).  The tree's SCHED.MAC is the one in
+#   SRI's own index mon.crf of 13 May 1975, and there too these occur only
+#   where used: SRI's sources of that day did not link as they are.  SRI's
+#   later SCHED (135-tenex/sched.mac:250-251,261) defines FKINTT, FKINTW,
+#   JOBACT.  Storage only: the scheduler code that fires IIT timers and keeps
+#   JOBACT is not added, so IIT (JSYS 630) is inert and JOBACT stays zero.
+# * MAXQ is defined at the end of SCHED but used on page 2 for LS RUNLST: two
+#   pass-1 V errors.  BBN moved it up in 1.34 (SCHED.MAC edit 317, Clements
+#   25 Feb 1975, "TO AVOID PASS1 V ERRS"); here the same
+#   values are defined once more in front.
+# * LOADER 57 cannot define a global by polish: SCDVE==.-1 at the start of
+#   SCHED's resident code is RESMA0-1 (SCHED is the first low-segment code at
+#   RESMA0), as for System C.
+
+--- a/SCHED.MAC
++++ b/SCHED.MAC
+@@ -158,6 +158,12 @@
+ 
+ GS FKPGS,NFKS		;UPT,,PSB   SPT NUMBERS
+ GS FKSTAT,NFKS		;FORK WAIT TEST
++GS FKINTT,NFKS		;AIK: IIT - TIME TO INTERRUPT (FORKS .IIT; AS 135 SCHED.MAC:250)
++GS FKINTW,NFKS		;AIK: IIT - CHANNELS TO INT ON
++GS FKIFAV,NFKS		;AIK: INTERFAULT AVERAGE PER FORK (PAGEM, "FOR SYSTEM PEEKING")
++GS FKCAPT,NFKS		;AIK: WORKING SET WINDOW PER FORK (PAGEM)
++GS JOBACT,NJOBS		;AIK: LAST TIME CPU ACTIVE FOR THIS JOB (SWPMON GETAB; NOT KEPT)
++GS SKDUSR,NJOBS		;AIK: SKUSR JSYS WORD PER JOB (FORKS .SKUSR; NOT READ)
+ GS FKWSP,NFKS		;NO. PGS NEEDED TO PRELOAD,,NO. PGS IN CORE
+ GS FKPGST,NFKS		;TEST WORD WHILE IN PAGE WAIT
+ 			;IF ON WTLST, TIME WAIT BEGAN
+@@ -227,6 +233,8 @@
+ ;PRIORITY PROCESS ON Q(I) REQUIRING SEERVICE. THE LIST MAY BE
+ ;FOLLOWED VIA THE POINTERS IN LH(FKPT).
+ 
++IFE PIESLC,<MAXQ==:4>		;AIK: AS FURTHER DOWN, DEFINED BEFORE USE (AS 1.34)
++IFN PIESLC,<MAXQ==:2>
+ LS RUNLST,MAXQ+1	;RUNNING FORK LISTS (DESCENDING PRIORITY)
+ LS RUNLSB,MAXQ+1		;RUNNING FORK LISTS (ASCENDING PRIORITY)
+ 
+@@ -408,7 +416,8 @@
+ ;PATCH SPACE FOR RES MON
+ 
+ SCDV1==1		;IF DEFINED MEANS ASSEMBLING MON
+-SCDVE==.-1		;UPPER LIMIT FOR CORE CLEAR ON STARTUP
++SCDVE==RESMA0-1		;UPPER LIMIT FOR CORE CLEAR ON STARTUP
++			;AIK: WAS .-1 (POLISH, WHICH LOADER CANNOT DEFINE)
+ 
+ FFF:
+ P1:
+
+# The same for the pie-slice fields (JSYS uses GRPNM): GRPFIL is page storage
+# (NGSP), so BEGDAT=:GRPFIL+1 ... are polish in the REL file, which LOADER
+# leaves undefined.  GRPFIL is the first NGSP of the load (SWPMON.MAC:217), so
+# NRPLBG+n gives the same addresses as absolute values (System C: STORAG.MAC).
+
+--- a/SWPMON.MAC
++++ b/SWPMON.MAC
+@@ -219,10 +219,10 @@
+ TOTSHR=:GRPFIL				;TOTAL NUMBER OF SHARES
+ 
+ ;EACH PIE-SLICE GROUP ENTRY CONTAINS THE FOLLOWING FIELDS
+-BEGDAT=:GRPFIL+1			;START DATE OF GROUP
+-CPUSED=:GRPFIL+2			;CPU TIME USED BY GROUP
+-SSHARE=:GRPFIL+3			;NUMBER OF SHARES OWNED BY GROUP
+-GRPNM=:GRPFIL+4				;GROUP NAME (SIXBIT)
++BEGDAT=:NRPLBG+1			;START DATE OF GROUP
++CPUSED=:NRPLBG+2			;CPU TIME USED BY GROUP
++SSHARE=:NRPLBG+3			;NUMBER OF SHARES OWNED BY GROUP
++GRPNM=:NRPLBG+4				;GROUP NAME (SIXBIT)
+ ;NOTE THAT THERE ARE 3 UNUSED WORDS PER GROUP ENTRY
+ 
+ ;OTHER SWAPPABLE STORAGE FOR PIE-SLICE SCHEDULER
+
+# BBN's MAGTAP searches STENEX and PROLOG only; in 1.33 the file-system
+# definitions are a universal of their own, FILEDEF (FILE.MAC), as SUMEX's
+# MAGTAP of the same line has it.
+
+--- a/MAGTAP.MAC
++++ b/MAGTAP.MAC
+@@ -67,7 +67,7 @@
+ ;<FILESYSTEM>MAGTAP.MAC;34    25-AUG-72 17:52:53	EDIT BY TOMLINSON
+ ;<FILESYSTEM>MAGTAP.MAC;33    29-JUN-72 10:15:28	EDIT BY TOMLINSON
+ 
+-	SEARCH	STENEX,PROLOG
++	SEARCH	FILEDEF,STENEX,PROLOG	;AIK: 1.33 HAS FILEDEF (WAS STENEX,PROLOG)
+ IFDEF MTAN,<
+ 	TITLE	MAGTAPE
+ 	SUBTTL	R.S.TOMLINSON
+
+# A visible marker in the herald: "SRI-AIC Tenex 1.33.23, SRI-AI (KA10
+# EMULATOR)".  SYSNAM itself is unchanged (it is part of file names such as
+# BUGTABLE.SRI-AI).
+
+--- a/SYSNAM.MAC
++++ b/SYSNAM.MAC
+@@ -13,7 +13,7 @@
+ 
+ DEFINE	%M(%S,%R,%E)<	;; MACRO TO EXPAND VERSION INTO STRINGS
+ 			;; SYSNAM DEFINED IN PARAMS
+-	SYSNAM(<ASCIZ \SRI-AIC Tenex %S'.'%R'.'%E, >,<\>)
++	SYSNAM(<ASCIZ \SRI-AIC Tenex %S'.'%R'.'%E, >,< (KA10 EMULATOR)\>)
+ >
+ 
+ RADIX ^D10

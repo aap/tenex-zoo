@@ -50,6 +50,7 @@ not installed.
     ./rebuild.sh                     about a minute
     USERLAND=userland/work/bin system-c/run.sh install     (from the top directory)
     ./test.sh                        smoke test of the installed userland, under a minute
+    SYSTEM=sri-ai ./test.sh          the same on SRI-AI (../sri-ai), which installs the same userland
 
 `rebuild.sh`, unattended:
 
@@ -66,7 +67,7 @@ not installed.
    FAIL, then for each program LOADER and SAVE/SSAVE (the EXEC and PA1050
    save themselves when started; SYSJOB and SNDMSG are started once first),
    and the new FAIL assembles itself again.  DUMPER dumps `<USERLAND>` to
-   `work/media/out.tap`, TENEX is halted (`halt.do`).  Console:
+   `work/media/out.tap`, TENEX is halted (`../lib/dumphalt.do`).  Console:
    `work/build.log`.
 3. Reads the tape into `work/out/`, makes `work/bin/` with the twelve
    files under the seed's names, checks the log (13 MACRO assemblies without
