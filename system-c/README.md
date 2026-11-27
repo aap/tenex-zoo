@@ -17,11 +17,16 @@ today's, 51 years back) and the IMP interface.  The herald says
     ./run.sh dectape    the same with the swappable monitor from the boot DECtape
     ./run.sh eddt       fresh packs, monitor loaded, stops in EDDT (SYSLOD$G is next)
     ./run.sh ... net    with the IMP interface connected (IMP 49, host 3)
+    ./run.sh userland   boot and rebuild the userland (../userland/rebuild.sh does this)
+    ./run.sh test       boot and smoke-test the userland (../userland/test.sh)
 
 `MON=dir` takes the monitor from `dir` (relative to where you are) instead
 of `../seed/system-c`, for example `MON=work/monitor ./run.sh install`; the
 packs remember what they were installed from (`media/installed-mon`), and the
-other modes boot that.  `PORTOFFSET=n` moves the ports.
+other modes boot that.  `USERLAND=dir` (install) takes the userland files
+built here from `dir` instead of `../seed/userland`, for example
+`../userland/work/bin` (see `../userland/README.md`).  `PORTOFFSET=n` moves
+the ports.
 
 Users: OPERATOR/OPERATOR, GUEST/SECRET, account 1; `ENABLE OPERATOR` for
 the capabilities.  The console is the operator's terminal; control-C gets the

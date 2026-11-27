@@ -2,9 +2,12 @@
 # mktape.sh OUT.tap: the userland of the 1.33/1.34 systems as a 7-track DUMPER
 # magtape with <SYSTEM> and <SUBSYS> files; install.do loads it.  OUT.list
 # says where each file comes from.  Sources:
-#   seed/userland     built on System C from ext/tenex (154-exec, cusps)
+#   seed/userland     built on System C from ext/tenex (154-exec, cusps); or
+#                     $USERLAND, a directory with the same twelve files (for
+#                     example userland/work/bin, what userland/rebuild.sh made)
 #   ext/build-tenex   Lars Brinkhoff's builds for SUMEX-AIM TENEX 1.31
 #   ext/imsss         binaries of the IMSSS TENEX 1.31 tape that run unchanged
+if [ -n "$USERLAND" ]; then USERLAND=$(cd "$USERLAND" 2>/dev/null && pwd) || { echo "no such directory: USERLAND" >&2; exit 1; }; fi
 cd "$(dirname "$0")/.." || exit 1
 OUT=${1:?usage: mktape.sh OUT.tap}; case "$OUT" in /*) ;; *) OUT=$OLDPWD/$OUT;; esac
 TOOLS=ext/tools
@@ -19,7 +22,7 @@ add() {     # add SOURCE DIRECTORY NAME.EXT
     esac
     echo "$1 <$2>$3" >> "$LIST"
 }
-S=seed/userland
+S=${USERLAND:-seed/userland}
 add $S/exec154.sav  SYSTEM EXEC154.SAV       # becomes <SYSTEM>EXEC.SAV;15400
 add $S/sysjob.sav   SYSTEM SYSJOB.SAV        # job 0 runs it; it runs what SYSJOB.RUN says
 add userland/sysjob.run SYSTEM SYSJOB.RUN

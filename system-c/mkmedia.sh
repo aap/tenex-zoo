@@ -1,8 +1,8 @@
 #!/bin/sh
 # Make media/boot.dta, the boot DECtape (swappable monitor, DLUSER with the
 # user list, DUMPER, an EXEC for the mini-exec, ERROR.MNEMONICS, BUGTABLE),
-# and media/userland.tap (if missing).  The monitor is taken from $MON (default:
-# the seed); media/boot-mon says which one is on the DECtape.
+# and media/userland.tap.  The monitor is taken from $MON (default: the seed);
+# media/boot-mon says which one is on the DECtape.
 if [ -n "$MON" ]; then MON=$(cd "$MON" 2>/dev/null && pwd) || { echo "no such directory: MON"; exit 1; }; fi
 cd "$(dirname "$0")" || exit 1
 MON=${MON:-$PWD/../seed/system-c}
@@ -27,5 +27,13 @@ u() { printf '!%s\r\n %s\r\n#2=%s,#3=%s,#6=%s,#7=500000777752,#10=500000777760,#
 rm -rf $W
 echo "$MON" > media/boot-mon
 echo "media/boot.dta: $MON"
-# the userland tape does not depend on the monitor
-[ -e media/userland.tap ] || ../userland/mktape.sh media/userland.tap || exit 1
+# The userland tape does not depend on the monitor; it is made from $USERLAND
+# (default ../seed/userland), and remade when that directory or a file in it
+# changed (media/userland-dir: the directory and a checksum of its files).
+U=$(cd ../seed/userland && pwd)
+[ -n "$USERLAND" ] && { U=$(cd "$USERLAND" 2>/dev/null && pwd) || { echo "no such directory: USERLAND"; exit 1; }; }
+id="$U $(cat "$U"/* | cksum)"
+if [ ! -e media/userland.tap ] || [ "$(cat media/userland-dir 2>/dev/null)" != "$id" ]; then
+    USERLAND=$U ../userland/mktape.sh media/userland.tap || exit 1
+    echo "$id" > media/userland-dir
+fi

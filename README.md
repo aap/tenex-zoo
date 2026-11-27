@@ -11,11 +11,13 @@ and rebuilds that monitor from source on itself, identical to the seed
     system-c/run.sh install    fresh packs, about a minute; ends at ! as OPERATOR
     system-c/run.sh            boot the installed system
     system-c/rebuild.sh        on the installed (halted) system: rebuild the monitor, about a minute
+    userland/rebuild.sh        the same for the userland built here (EXEC 1.54, TELNET, FAIL ...), about a minute
+    userland/test.sh           smoke test of the installed userland
 
 | Directory | |
 |---|---|
 | `system-c/` | BBN TENEX 1.34.0, BBN-SYSTEM-C (ARPANET host 241, Dec 1975): SA-10 with five 3330-1 packs, DC10 lines, real-time clock.  `src/` has the edits to BBN's sources (`sysc.diff`, with the parameter file), the assembly and link lists; `rebuild.sh` rebuilds the monitor on the system. |
-| `userland/` | what goes into `<SYSTEM>` and `<SUBSYS>` (`mktape.sh` lists every file and its origin), host table |
+| `userland/` | what goes into `<SYSTEM>` and `<SUBSYS>` (`mktape.sh` lists every file and its origin), host table; `rebuild.sh` rebuilds the seed's userland files on System C (`README.md`); `USERLAND=userland/work/bin system-c/run.sh install` installs with the result |
 | `seed/` | binaries this project produced on TENEX from the sources in `ext/tenex`; the build starts from them: the System C monitor, EXEC 1.54, SYSJOB, NETSER, TELNET, FTP, mail programs, PA1050, FAIL 12 |
 | `lib/` | host-side helpers (`ssave2sav.py`, `cmp36.py`), patches to the host tools |
 | `ext/tenex` | PDP-10/tenex: monitor sources 1.33, 1.34, EXEC, utilities |

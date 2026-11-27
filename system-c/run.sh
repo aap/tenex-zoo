@@ -7,12 +7,17 @@
 #   run.sh dectape   the same with the swappable monitor from the boot DECtape
 #   run.sh eddt      fresh packs, load the monitor, stop in EDDT (SYSLOD$G is next)
 #   run.sh rebuild   boot from the packs and rebuild the monitor (rebuild.sh)
+#   run.sh userland  boot from the packs and rebuild the userland (../userland/rebuild.sh)
+#   run.sh test      boot from the packs and smoke-test the userland (../userland/test.sh)
 # "net" as a further argument connects the IMP interface (IMP 49, host 3).
 # MON=dir takes the monitor from there instead of ../seed/system-c (install,
 # eddt); the other modes take the one the packs were installed from
 # (media/installed-mon) unless MON is given.
+# USERLAND=dir (install) takes the userland's built files from there instead
+# of ../seed/userland, for example ../userland/work/bin (userland/rebuild.sh).
 # PORTOFFSET=n moves the TCP and UDP ports.  Terminal lines: telnet localhost 12347+n.
 if [ -n "$MON" ]; then MON=$(cd "$MON" 2>/dev/null && pwd) || { echo "no such directory: MON"; exit 1; }; fi
+if [ -n "$USERLAND" ]; then USERLAND=$(cd "$USERLAND" 2>/dev/null && pwd) || { echo "no such directory: USERLAND"; exit 1; }; fi
 cd "$(dirname "$0")" || exit 1
 NET=; MODE=
 for a in "$@"; do case "$a" in net) NET=1;; *) MODE=$a;; esac; done
@@ -28,9 +33,10 @@ MON=$(cd "${MON:-../seed/system-c}" 2>/dev/null && pwd)
 BOOTDIR=$MON SYSTAPE=media/boot.dta USERTAPE=media/userland.tap
 DCPORT=$((12347+O)) DBUGSW=${DBUGSW:-1}
 export MON BOOTDIR SYSTAPE USERTAPE DCPORT DBUGSW
-# the boot DECtape carries the swappable monitor: remake it for this one
-[ -e $SYSTAPE ] && [ -e $USERTAPE ] && [ "$(cat media/boot-mon 2>/dev/null)" = "$MON" ] ||
-    ./mkmedia.sh || exit 1
+# the boot DECtape carries the swappable monitor: remake it for this one;
+# an install also checks that the userland tape has the USERLAND wanted
+[ "$MODE" != install ] && [ -e $SYSTAPE ] && [ -e $USERTAPE ] &&
+    [ "$(cat media/boot-mon 2>/dev/null)" = "$MON" ] || ./mkmedia.sh || exit 1
 if [ -n "$NET" ]; then
     printf 'set imp ncp\nset imp nodhcp\nattach -u imp %s\n' $((23052+O)):localhost:$((23051+O)) > media/net.do
 else
@@ -54,6 +60,8 @@ case "$MODE" in
     eddt)    $SIM boot.do ;;
     dectape) $SIM restart.do ;;
     rebuild) $SIM rebuild.do ;;
+    userland) $SIM ../userland/rebuild.do ;;
+    test)    $SIM ../userland/test.do ;;
     "")      $SIM diskboot.do ;;
-    *)       echo "run.sh [install|dectape|eddt|rebuild] [net]"; exit 1 ;;
+    *)       echo "run.sh [install|dectape|eddt|rebuild|userland|test] [net]"; exit 1 ;;
 esac

@@ -1,0 +1,133 @@
+# The System C userland
+
+What an install (`../system-c/run.sh install`) puts into `<SYSTEM>` and
+`<SUBSYS>`, where each file comes from, and how System C rebuilds the
+files of its own making from source, on itself.
+
+## What is in it, and where it comes from
+
+`mktape.sh` writes the DUMPER tape `install.do` loads (its `.list` names the
+origin of every file); `../system-c/mkmedia.sh` writes the boot DECtape.
+Nothing comes from BBN's 1972 subsystems tape.  Three origins:
+
+**1. Built on System C from source** (`../seed/userland`; `rebuild.sh`
+makes them again).  Sources from `ext/tenex`; tools MACRO 53A (IMSSS), LOADER
+57 (build-tenex), FAIL 12.
+
+| File | On the system | Source |
+|---|---|---|
+| `exec154.sav` | `<SYSTEM>EXEC.SAV;15400` | EXEC 1.54, `154-exec` (Plummer, `XDEF.MAC;13` 6 Oct 1975) |
+| `sysjob.sav` | `<SYSTEM>SYSJOB.SAV` | `cusps/sysjob.mac` (Murphy 1972, Clements 1973, SUMEX to Apr 1975); job 0 runs it, it runs what `SYSJOB.RUN` says |
+| `netser.sav` | `<SYSTEM>NETSER.SAV` | `cusps/netser.fai` (Tomlinson, edits to Jun 1975) with `cusps/stallm.fai` |
+| `telnet.sav` | `<SUBSYS>TELNET.SAV` | `cusps/telnet.mac`, User Telnet 3.5 14-Jun-74 |
+| `ftp.sav` | `<SUBSYS>FTP.SAV` | `cusps/ftp.mac`, FTP 1.22.0 (Clements, Jun 1975) |
+| `sndmsg.sav`, `readmail.sav`, `mailer.sav` | `<SUBSYS>` | `cusps/sndmsg.mac` (May 1975), `readmail.mac` (Apr 1975), `mailer.mac` (network mail daemon, Dec 1974) |
+| `pa1050.sav` | `<SUBSYS>PA1050.SAV` | PA1050 133, `cusps/pat.mac.10` (= `build-tenex/install/sources/pat.mac`, May 1975) |
+| `stenex.unv`, `stenex.rel` | `<SUBSYS>` | `134-tenex/STENEX.MAC` (16 Jun 1975) as `UNIVERSAL STENEX`, for `SEARCH STENEX` |
+| `fail12.sav` | `<SUBSYS>FAIL.SAV` | FAIL 12, `cusps/fail.fai` (REG 12/27/76).  First made on BBN TENEX 1.29 in the research workspace, from Lars Brinkhoff's FAIL 10(7) binary with one word patched, via FAIL 10; rebuilt here by itself |
+
+Text files of our own: `hosts.txt` (a stand-in host table: the systems of
+the emulated net; becomes `<SYSTEM>HOST-NAME/DESCRIPTOR-FILE.TXT`, which the
+1.34 monitor reads at start-up), `sysjob.run` (`RUN <SYSTEM>NETSER`, `RUN
+<SUBSYS>MAILER`).
+
+**2. Lars Brinkhoff's build-tenex binaries** (`ext/build-tenex/install`,
+built for SUMEX-AIM TENEX 1.31): `<SUBSYS>` TECO, LOADER (LOADER 57),
+JOBDAT.REL, RUNFIL, CCL, MACRO50 (MACRO 50); on the boot DECtape EXEC 1.51
+(the mini-exec's EXEC: 1.54 does not start from it on a fresh disk), DLUSER,
+DUMPER.
+
+**3. The IMSSS TENEX 1.31 tape** (`ext/imsss/files`), binaries that run
+unchanged on 1.34: `<SUBSYS>MACRO.SAV` (MACRO 53A(1152), `xmacro.sav.1`),
+LINK10, UDDT, SDDT, IDDT, SRCCOM, RUNOFF, SOS, PIP, CREF, DELVER, COPYM,
+FILES; `<SYSTEM>ERROR.MNEMONICS` (boot DECtape).  The rebuild also uses
+`fload.sav.1`, whose version word says LOADER 55(64) (see FAIL below); it is
+not installed.
+
+## Rebuilding on System C
+
+    ../system-c/run.sh install       (once; then halt it)
+    ./rebuild.sh                     about a minute
+    USERLAND=userland/work/bin system-c/run.sh install     (from the top directory)
+    ./test.sh                        smoke test of the installed userland, under a minute
+
+`rebuild.sh`, unattended:
+
+1. `mksrc.sh`: the originals from `ext/tenex` under their TENEX names (six
+   characters for MACRO and FAIL: `READMA.MAC`, `STALLX.FAI`), the edits of
+   `src/userland.diff`, our small files `src/USTHDR.MAC`, `src/HDR12.FAI`,
+   `src/JOBDAT.MAC` (and `../system-c/src/STEND.MAC`), the RUNFIL command
+   file `BUILD.CMD` and `FLOAD.SAV` -> `work/src/` and the DUMPER tape
+   `work/media/src.tap`.  The comments in `mksrc.sh` explain every line of
+   `BUILD.CMD`.
+2. `../system-c/run.sh userland` (`rebuild.do`): boots from the packs,
+   makes `<USERLAND>` (emptied on a later run), loads the tape, `RUNFIL
+   BUILD.CMD`: one MACRO 53A with 13 assemblies, one FAIL with NETSER and
+   FAIL, then for each program LOADER and SAVE/SSAVE (the EXEC and PA1050
+   save themselves when started; SYSJOB and SNDMSG are started once first),
+   and the new FAIL assembles itself again.  DUMPER dumps `<USERLAND>` to
+   `work/media/out.tap`, TENEX is halted (`halt.do`).  Console:
+   `work/build.log`.
+3. Reads the tape into `work/out/`, makes `work/bin/` with the twelve
+   files under the seed's names, checks the log (13 MACRO assemblies without
+   errors, 3 FAIL assemblies without messages, nothing undefined), checks that
+   FAIL13.REL = FAIL12.REL, and compares with `../seed/userland`.
+
+By hand, after a run: `LOGIN OPERATOR OPERATOR 1`, `CONNECT USERLAND`,
+`RUNFIL`, `BUILD.CMD`.
+
+### Result
+
+Eleven files are identical to the seed, word for word.  `fail12.sav` has
+the same core image and entry word; the seed file goes on for 449 zero words
+after its entry word, to 36 whole pages, as the other plain save files made
+on 1.29 and carried out by DECtape do (the 1.29 NETSER.SAV is 6 whole pages);
+SAVE on System C and DUMPER give the exact length.
+
+The rebuilt userland installs, and `test.sh` passes on it: the EXEC 1.54
+herald, SNDMSG GUEST -> OPERATOR (`OPERATOR -- ok`), TELNET lists the host
+table, FTP starts, READMAIL as OPERATOR reads the message, SYSJOB's STATUS
+shows NETSER and MAILER running.  A rebuild on the system installed from the
+rebuilt userland gives the same files again.
+
+### Two things the build depends on
+
+* **EXEC 1.54 numbers itself from the system's EXEC.**  Its first START
+  SSAVEs it as `EXEC.SAV;<15400 + n>`, where n is 0 unless the newest
+  `<SYSTEM>EXEC.SAV` has a 154xx version already; then n is that patch number
+  + 1, and n is kept in the EXEC (PATVER; the herald says `EXEC 1.54.1`)
+  (`XMAIN.MAC` EXEC05-EXEC07).  The seed was made while the system EXEC was
+  1.51; on an installed System C it is 1.54, and a plain START gives
+  `EXEC.SAV;15401` with `1.54.1` (seen in a trial run).  So `BUILD.CMD`
+  copies the system's EXEC to `<SYSTEM>EXEC.SAV;15500` for the START (155 is
+  not 154) and deletes and expunges the copy afterwards; RENAME would be
+  simpler but is refused while the file is in use.  If the build stops in
+  between, the system EXEC is that copy of 1.54, which does no harm;
+  delete it by hand.
+* **FAIL is loaded by LOADER 55(64).**  The seed's FAIL 12 was loaded on 1.29
+  by its LOADER 55(64).  With LOADER 57 the code and data (20-36656) are the
+  same, but 258 words differ: `.JBCOR` (LOADER 57 counts the symbol table
+  in), the module entries at the end of the symbol table (1.29's LOADER puts
+  a nameless entry after FAIL's program name and gives JOBDAT the length
+  word; LOADER 57 adds a `.COMM.` entry instead), and the unused rest of the
+  last page.  IMSSS's `FLOAD.SAV` (version word 55(64)) loads it identically
+  to the seed.
+
+## What was changed in the sources, and why
+
+All of it is in `src/userland.diff`, with the reasons:
+
+| File | Change | Why |
+|---|---|---|
+| EXEC 1.54 (all nine modules) | `.DIRECTIVE XSRCVN %Xn` and `%Xn==%Xn` commented out | BBN's MACRO feature; DEC MACRO 53A does not know it |
+| `PAT.MAC` (PA1050) | `KI10==0` | was 1 for SUMEX's KI10; selects the KA10's APR bits for the simulated APRENB and `.JBCNI` |
+| `SNDMSG.MAC` | `SUMEX=0` | `SUMEX=1` brings in Datamedia code that uses the SUMEX/IMSSS JSYS DELCH, not in 1.34 |
+| `STALLX.FAI` (= `stallm.fai`) | three changes | FAIL 12 stops on a too long line, `SETACA` with a plain AC number, and FORWARD at the outermost level |
+
+Our own files: `src/USTHDR.MAC` (`UNIVERSAL STENEX`, put before STENEX.MAC),
+`src/HDR12.FAI` (FAIL 12's switches: TENEX, KA10, no PSTIN, no IMSSS
+JSYSes), `src/JOBDAT.MAC` (the `.JBxxx` symbols FAIL's EXTERNs need; loaded
+first, as on 1.29).
+
+Background: `findings/18-system-c-userland.md` and
+`findings/14-fail-and-netser.md` in the research workspace.
