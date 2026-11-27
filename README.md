@@ -1,0 +1,28 @@
+# TENEX zoo (working name)
+
+TENEX monitors of the 1970s running on an emulated KA10 with BBN pager,
+built from public sources only.
+
+State: **round 1**.  System C installs and runs from the monitor in `seed/`;
+rebuilding that monitor on the running system is the next step.
+
+    ./setup.sh                 submodules, simulator, host tools
+    system-c/run.sh install    fresh packs, about a minute; ends at ! as OPERATOR
+    system-c/run.sh            boot the installed system
+
+| Directory | |
+|---|---|
+| `system-c/` | BBN TENEX 1.34.0, BBN-SYSTEM-C (ARPANET host 241, Dec 1975): SA-10 with five 3330-1 packs, DC10 lines, real-time clock.  `src/` has the parameter file, the edits to BBN's sources and the link list. |
+| `userland/` | what goes into `<SYSTEM>` and `<SUBSYS>` (`mktape.sh` lists every file and its origin), host table |
+| `seed/` | binaries this project produced on TENEX from the sources in `ext/tenex`; the build starts from them: the System C monitor, EXEC 1.54, SYSJOB, NETSER, TELNET, FTP, mail programs, PA1050, FAIL 12 |
+| `lib/` | host-side helpers, patches to the host tools |
+| `ext/tenex` | PDP-10/tenex: monitor sources 1.33, 1.34, EXEC, utilities |
+| `ext/imsss` | PDP-10/imsss: the IMSSS TENEX 1.31 tape (MACRO 53A, DDT, PIP ...) |
+| `ext/build-tenex` | larsbrinkhoff/build-tenex: DECtape bootstrap, EXEC 1.51, DLUSER, DUMPER, LOADER, TECO |
+| `ext/ka10-simh` | aap/ka10-simh, branch `fable/imp`: the simulator |
+| `ext/tools` | larsbrinkhoff/pdp10-its-disassembler: tendmp, mini-dumper, cat36 |
+
+Users after an install: OPERATOR/OPERATOR, GUEST/SECRET, account 1.  The
+console is the operator's terminal; control-C gets the EXEC.  More terminals:
+`telnet localhost 12347`.  Shut down as OPERATOR: `ENABLE OPERATOR`, `QUIT`,
+`H`, `.`; then control-\ and `q` in the simulator.

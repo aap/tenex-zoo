@@ -1,0 +1,45 @@
+#!/bin/sh
+# BBN TENEX 1.34, System C (BBN-SYSTEM-C, ARPANET host 241): KA10 with BBN
+# pager, SA-10 channel adapter with five 3330-1 packs, DC10 scanner, TM10
+# magtape, DECtape, BBN real-time clock, IMP interface.
+#   run.sh install   fresh packs, refresh, users, EXEC and the userland; ends at !
+#   run.sh           boot on the installed packs from the packs themselves
+#   run.sh dectape   the same with the swappable monitor from the boot DECtape
+#   run.sh eddt      fresh packs, load the monitor, stop in EDDT (SYSLOD$G is next)
+# "net" as a further argument connects the IMP interface (IMP 49, host 3).
+# MON=dir takes the monitor from there instead of ../seed/system-c.
+# PORTOFFSET=n moves the TCP and UDP ports.  Terminal lines: telnet localhost 12347+n.
+cd "$(dirname "$0")" || exit 1
+NET=; MODE=
+for a in "$@"; do case "$a" in net) NET=1;; *) MODE=$a;; esac; done
+SIM=../ext/ka10-simh/BIN/pdp10-ka
+[ -x $SIM ] || { echo "run ../setup.sh first"; exit 1; }
+O=${PORTOFFSET:-0}
+BOOTDIR=${MON:-../seed/system-c} SYSTAPE=media/boot.dta USERTAPE=media/userland.tap
+DCPORT=$((12347+O)) DBUGSW=${DBUGSW:-1}
+export BOOTDIR SYSTAPE USERTAPE DCPORT DBUGSW
+[ -e $SYSTAPE ] && [ -e $USERTAPE ] || ./mkmedia.sh || exit 1
+if [ -n "$NET" ]; then
+    printf 'set imp ncp\nset imp nodhcp\nattach -u imp %s\n' $((23052+O)):localhost:$((23051+O)) > media/net.do
+else
+    : > media/net.do
+fi
+: > media/debug.do
+[ -n "$SADEBUG" ] && printf 'set sa debug=CMD;STATUS;BMX;EXP;CONO\nset sad debug=CMD;DETAIL;EXP\nset debug -n sa10-debug.log\n' > media/debug.do
+case "$MODE" in
+    install|eddt) for i in 0 1 2 3 4; do : > media/pack$i.3330; done; : > printer.txt ;;
+    *) [ -s media/pack4.3330 ] || { echo "not installed: run.sh install"; exit 1; } ;;
+esac
+# Something must hold terminal line 0 of the DC10; what the system prints
+# there (the operator's log) goes to line0.log.
+setsid sh -c "sleep 3; tail -f /dev/null | nc 127.0.0.1 $DCPORT > line0.log 2>&1" &
+HELPER=$!
+cleanup() { pkill -s $HELPER 2>/dev/null; kill $HELPER 2>/dev/null; }
+trap cleanup EXIT INT TERM HUP
+case "$MODE" in
+    install) $SIM install.do ;;
+    eddt)    $SIM boot.do ;;
+    dectape) $SIM restart.do ;;
+    "")      $SIM diskboot.do ;;
+    *)       echo "run.sh [install|dectape|eddt] [net]"; exit 1 ;;
+esac

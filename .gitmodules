@@ -1,0 +1,16 @@
+[submodule "ext/tools"]
+	path = ext/tools
+	url = https://github.com/larsbrinkhoff/pdp10-its-disassembler
+[submodule "ext/build-tenex"]
+	path = ext/build-tenex
+	url = https://github.com/larsbrinkhoff/build-tenex
+[submodule "ext/imsss"]
+	path = ext/imsss
+	url = https://github.com/PDP-10/imsss
+[submodule "ext/tenex"]
+	path = ext/tenex
+	url = https://github.com/PDP-10/tenex
+[submodule "ext/ka10-simh"]
+	path = ext/ka10-simh
+	url = https://github.com/aap/ka10-simh
+	branch = fable/imp

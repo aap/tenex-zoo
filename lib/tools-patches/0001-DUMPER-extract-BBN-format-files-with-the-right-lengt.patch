@@ -1,0 +1,110 @@
+From 406df8260f668ec64fda3a7a7243afc9bed04c82 Mon Sep 17 00:00:00 2001
+From: aap <aap@localhost>
+Date: Thu, 26 Nov 2026 12:11:39 +0100
+Subject: [PATCH] DUMPER: extract BBN format files with the right length and
+ holes.
+
+In the BBN (mini-dumper) format a file's size is only in its trailer.
+Extraction limited each file by file_bytes, which at that point still
+held the size of the previous file, so binary files came out too long
+or cut short.  The page number in each data record was ignored as
+well, so a file with holes was closed up.
+
+Collect the pages of a file by page number and write them when the
+trailer arrives.
+
+Co-Authored-By: Claude Fable 5.2 <noreply@anthropic.com>
+---
+ dumper.c | 56 +++++++++++++++++++++++++++++++++++++++++++++++++++++++-
+ 1 file changed, 55 insertions(+), 1 deletion(-)
+
+diff --git a/dumper.c b/dumper.c
+index fc4ff68..1aa1434 100644
+--- a/dumper.c
++++ b/dumper.c
+@@ -67,6 +67,14 @@ static int word_bytes;
+ static word_t file_bytes;
+ static word_t file_octets;
+ 
++/* In the BBN format the length of a file is only known from its
++   trailer, and the pages of a file with holes are not consecutive, so
++   the pages are collected here and written out when the trailer comes. */
++static word_t *pages;
++static int pages_size;   /* Allocated, in pages. */
++static int pages_used;   /* Highest page number seen, plus one. */
++static void write_pages (void);
++
+ /*
+ Format:
+ 0 - BBN format.
+@@ -485,7 +493,11 @@ read_file (int offset)
+   if (offset != 0206)
+     {
+       if (format == 0)
+-	print_info (stderr, block + offset);
++	{
++	  print_info (stderr, block + offset);
++	  if (output != NULL)
++	    write_pages ();
++	}
+ 
+       if (output != NULL)
+ 	close_file ();
+@@ -510,12 +522,54 @@ read_file (int offset)
+     }
+ }
+ 
++/* Write the collected pages, as many words as the trailer says the
++   file has; a file with a byte count of zero is written out to its
++   last page. */
++static void
++write_pages (void)
++{
++  word_t i, n = (word_t)pages_used * 512;
++
++  if (word_bytes > 0 && file_bytes > 0)
++    {
++      word_t words = (file_bytes + word_bytes - 1) / word_bytes;
++      if (words < n)
++	n = words;
++    }
++  for (i = 0; i < n; i++)
++    write_word (output, pages[i]);
++  pages_used = 0;
++}
++
+ static void
+ read_data (void)
+ {
+   int i;
+   if (output == NULL)
+     return;
++  if (format == 0)
++    {
++      int page = right (block[3]);
++      if (page >= pages_size)
++	{
++	  int size = 2 * page + 16;
++	  pages = realloc (pages, (size_t)size * 512 * sizeof (word_t));
++	  if (pages == NULL)
++	    {
++	      fprintf (stderr, "Out of memory.\n");
++	      exit (1);
++	    }
++	  pages_size = size;
++	}
++      if (page >= pages_used)
++	{
++	  memset (pages + (size_t)pages_used * 512, 0,
++		  (size_t)(page + 1 - pages_used) * 512 * sizeof (word_t));
++	  pages_used = page + 1;
++	}
++      memcpy (pages + (size_t)page * 512, data, 512 * sizeof (word_t));
++      return;
++    }
+   for (i = 0; i < 512 && file_bytes >= 0; i++, file_bytes -= word_bytes)
+     write_word (output, data[i]);
+ }
+-- 
+2.56.1
+

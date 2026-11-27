@@ -1,0 +1,36 @@
+From cab2b8b3f030ba109d9d2ba7b748b4dd58b5d75a Mon Sep 17 00:00:00 2001
+From: aap <aap@localhost>
+Date: Thu, 26 Nov 2026 20:09:41 +0100
+Subject: [PATCH] tendmp: clamp the core size field of a DECtape directory
+ entry.
+
+The DEC DECtape directory has six bits (bits 18-23 of the extension word)
+for the number of 1K blocks of core a save file needs, minus one.  For a
+program of more than 64K the value spilled into the low bit of the
+extension: MINCOP.SAV (127K) and PALX.SAV went onto the tape as MINCOP.SAW
+and PALX.SAW.  TENEX 1.29 did not mind; TENEX 1.34's DECTAP compares the
+whole extension and does not find the file.
+
+Co-Authored-By: Claude Opus 5.5 <noreply@anthropic.com>
+---
+ tendmp.c | 4 ++++
+ 1 file changed, 4 insertions(+)
+
+diff --git a/tendmp.c b/tendmp.c
+index 615633b..2e87e95 100644
+--- a/tendmp.c
++++ b/tendmp.c
+@@ -530,6 +530,10 @@ create_file (char *name)
+   fn2 &= 0777777000000LL;
+   if (csave_type (f, fn2))
+     core = (core_size (f) + 1023) / 1024 - 1;
++  /* The directory has six bits for it; a program of more than 64K must
++     not spill into the extension (MINCOP.SAV became MINCOP.SAW). */
++  if (core > 077)
++    core = 077;
+   fn2 |= core << 12;
+   i = allocate_dir (fn1, fn2);
+   read_file (f, i);
+-- 
+2.56.1
+
