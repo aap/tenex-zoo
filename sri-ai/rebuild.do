@@ -33,18 +33,14 @@ expect "TYPE N IF NO MORE:" send "N"; continue
 ; the build: RUNFIL types REBUILD.CMD at an EXEC of its own
 expect "DONE.%CTYNL%!" send "RUNFIL\r"; continue
 expect "COMMANDS FROM FILE:" send "REBUILD.CMD\r"; continue
-; out: DUMPER, not enabled, dumps the connected directory, <MON>.  Then it
-; prints its listing on LPT:.  The emulated LP10 drops a DATAO that follows a
-; CONO without the done bit (kx10_lp.c), and SRI's LINEPR starts every
-; buffer after the first so (LPTST1): the printer stops after two buffers
-; and DUMPER, with the CTY, hangs for good.  So the printer is detached
-; first: off line, LPT: is "busy", as on System C (no LPT: at all); two
-; control-C, and ../lib/dumphalt.do (see there) gets the EXEC back and halts.
+; out: DUMPER, not enabled, dumps the connected directory, <MON>, prints
+; its listing on LPT: (printer.txt) and returns to the EXEC;
+; ../lib/dumpdone.do then halts the system.
 expect "FINISHED.%CTYNL%!" send "DISABLE\r"; continue
-expect "DISABLE%CTYNL%@" detach lpt; detach mta0; attach -q mta0 %OUTTAPE%; send "DUMPER\r"; continue
+expect "DISABLE%CTYNL%@" detach mta0; attach -q mta0 %OUTTAPE%; send "DUMPER\r"; continue
 expect "DUMP, LOAD, CHECK, OR SINGLE?" send "D"; continue
 expect "TYPE IDENTIFICATION INFO:" send "SRI-AI REBUILD\r"; continue
 expect "TYPE MAG TAPE UNIT NUMBER:" send "0"; continue
-expect "TOTAL PAGES DUMPED =" send after=30M "\003\003"; do ../lib/dumphalt.do; continue
+expect "TOTAL PAGES DUMPED =" do ../lib/dumpdone.do; continue
 do simh/diskboot.do
 continue

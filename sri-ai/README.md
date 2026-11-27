@@ -65,8 +65,8 @@ line end as `%CTYNL%` (set in `run.sh`).
    `MACRO` (MACRO 53A) with the four assemblies of `src/asmuni.cmd`, control-C,
    `RESET`, a second `MACRO` with the 39 of `src/asm.cmd` (assaic.cmd's order),
    control-C, `RESET`, `LOADER` (LOADER 57) with `src/lodk.cmd`, `SSAVE 0 677
-   CMON.SAV`, `START` (POSTLD), `SSAVE 0 677 CMON.SAV`.  Then the printer is
-   detached (below), DUMPER dumps `<MON>` to `work/media/out.tap`, and TENEX
+   CMON.SAV`, `START` (POSTLD), `SSAVE 0 677 CMON.SAV`.  Then
+   DUMPER dumps `<MON>` to `work/media/out.tap`, and TENEX
    is halted.  The console is in `work/rebuild.log`.
 3. Reads the tape on the host into `work/out/`.
 4. Makes `work/monitor/`: `cmon.sav`, `tenex.sav` (resident, 20-174777),
@@ -88,12 +88,10 @@ UNIVERSAL VERSION SKEW, REASSEMBLE UNIVERSAL FILEDE`; made after STENEX and
 PROLOG in the same run it is fine (found by bisection when SRI-AI was first
 built; the cause in MACRO was not traced, there is no MACRO 53 source).
 
-The printer: the emulated LP10 ignores a DATAO that follows a CONO without
-the done bit, and SRI's LINEPR starts every buffer after the first that way
-(`LPTST1`), so a long listing stops after two buffers and the job hangs, with
-the CTY.  DUMPER's listing is long; `rebuild.do` detaches the printer before
-the dump, LPT: is then off line ("busy", as on System C, which has none), and
-two control-C get the EXEC back (`../lib/dumphalt.do`).
+The printer: SRI-AI has a line printer (`printer.txt`), and DUMPER prints
+its listing there after a dump.  A control-C typed while it prints left the
+system dead in one run, so `rebuild.do` waits for DUMPER to come back by
+itself (`../lib/dumpdone.do`).
 
 ## What was changed in SRI's sources, and why
 
