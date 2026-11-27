@@ -37,3 +37,7 @@ console is the operator's terminal; control-C gets the EXEC.  More terminals:
 `telnet localhost 12347` (SRI-AI: 12348).  SRI-AI asks for the date at every
 start; the do-files answer with today in 1975.  Shut down as OPERATOR:
 `ENABLE OPERATOR`, `QUIT`, `H`, `.`; then control-\ and `q` in the simulator.
+
+`doc/GUIDE.md` is a first session on the systems, every step shown as keys to
+type and what the screen then shows; `doc/notes/` has the reports written
+while they were brought up.

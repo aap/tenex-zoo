@@ -123,8 +123,8 @@ SRI's RESMA0, `/-H` before EDDT keeps EDDT in the resident monitor.
 Not done (as in the first bring-up): IIT (JSYS 630) is inert and JOBACT
 stays zero (the six tables are storage only); no `<SYSTEM>UACHK.FILE`,
 CHECKDSK, PIE-SLICE-GROUP.DATA or AUTOJOBS; READMAIL answers a plain RETURN
-with `? Need a date` (not traced; `D` and a date works); the network is
-assembled in but not tried against an IMP here.
+with `? Need a date` (not traced; `D` and a date works); the network
+works (`../net/README.md`: TELNET to and from System C).
 
 ## Files
 

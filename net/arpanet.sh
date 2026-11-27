@@ -3,7 +3,7 @@
 # IMP 2 with SRI-AI, and the line between the IMPs (windows imp49, imp2,
 # system-c, sri-ai).  The systems must be installed (run.sh install); one
 # that is not is left out.  Control-B n goes to the next window, control-B d
-# detaches.  SRI-AI has no clock and asks for date and time in its window.
+# detaches.
 #   arpanet.sh stop    shuts everything down: in each system's window it logs
 #       in as OPERATOR (if nobody is), halts TENEX (QUIT, H, .) and leaves the
 #       simulator, then stops the IMPs.  It types into the consoles, so leave
