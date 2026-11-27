@@ -9,7 +9,7 @@ expect "\n" sleep 1; send "SYSLOD\033G"; continue
 expect "CLOBBER THE DISC BY RE-INITIALIZING?" send "Y"; continue
 ; The RTI clock gives the date, so no job is started on the CTY to ask for it;
 ; control-C starts one.  With no EXEC on the disk yet it lands in the mini-exec.
-expect "TENEX IN OPERATION" sleep 3; send "\003"; continue
+expect "TENEX IN OPERATION" send after=50M "\003"; continue
 expect "\n." send "I"; continue
 expect "NIT BIT TABLE" send "."; continue
 ; file name, confirmation, control-Z ends the (empty) bad spot list

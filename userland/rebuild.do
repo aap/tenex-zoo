@@ -13,7 +13,7 @@ send delay=1M
 set console log=%LOG%
 do simh/hardware.do
 attach -r mta0 %SRCTAPE%
-expect "TENEX IN OPERATION" sleep 3; send "\003"; continue
+expect "TENEX IN OPERATION" send after=50M "\003"; continue
 expect "\n@" send "LOGIN OPERATOR OPERATOR 1\r"; continue
 expect "\n@" send "ENABLE OPERATOR\r"; continue
 ; ^ECREATE: [NEW] (or [OLD] on a second run), the superpassword, then the

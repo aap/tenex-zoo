@@ -27,7 +27,9 @@ expect "BBN-TENEXB" send after=10M "\025\003"; continue
 expect "^C%CTYNL%@" send "FTP\r"; continue
 expect "User process 1.22.0" send after=10M "\003"; continue
 expect "^C%CTYNL%@" send "LOGOUT\r"; continue
-expect "LOGOUT%CTYNL%" send after=20M "\003"; continue
+; (after the end of LOGOUT's message: a control-C that comes while the job
+; is still logging out is lost)
+expect " USED " send after=30M "\003"; continue
 expect "EXEC 1.54%CTYNL%@" send "LOGIN OPERATOR OPERATOR 1\r"; continue
 expect "[YOU HAVE NEW MAIL]" send after=10M "READMAIL\r"; continue
 ; a RETURN prints the new mail (System C).  On SRI-AI it says "? Need a
