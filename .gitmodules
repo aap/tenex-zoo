@@ -1,6 +1,7 @@
 [submodule "ext/tools"]
 	path = ext/tools
 	url = https://github.com/larsbrinkhoff/pdp10-its-disassembler
+	ignore = dirty
 [submodule "ext/build-tenex"]
 	path = ext/build-tenex
 	url = https://github.com/larsbrinkhoff/build-tenex
