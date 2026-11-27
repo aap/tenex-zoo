@@ -15,3 +15,7 @@
 	path = ext/ka10-simh
 	url = https://github.com/aap/ka10-simh
 	branch = fable/imp
+[submodule "ext/open-simh"]
+	path = ext/open-simh
+	url = https://github.com/open-simh/simh
+	ignore = dirty
