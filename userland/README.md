@@ -31,11 +31,17 @@ makes them again).  Sources from `ext/tenex`; tools MACRO 53A (IMSSS), LOADER
 Text files of our own: `hosts.txt` (a stand-in host table: the systems of
 the emulated net; becomes `<SYSTEM>HOST-NAME/DESCRIPTOR-FILE.TXT`, which the
 1.33 and 1.34 monitors read at start-up), `sysjob.run` (`RUN <SYSTEM>NETSER`,
-`RUN <SYSTEM>FTPSRV`, `RUN <SUBSYS>MAILER`).  The host table is BBN's and
-SRI's of 1975 (RFC 667): BBN-TENEX 241 (361 octal, System C; also
-BBN-SYSTEM-C and BBNC), BBN-TENEXA 197 (305), BBN-TENEXB 49 (61),
-BBN-TENEXD 114 (162), SRI-AI 66 (102).  Only System C and SRI-AI are on the
-emulated net.
+`RUN <SYSTEM>FTPSRV`, `RUN <SUBSYS>MAILER`).  The host table does not try to be
+one moment of the ARPANET; it gives each system the address it is remembered
+by: BBN-TENEX 241 (361 octal, System C in 1975; also BBN-SYSTEM-C and BBNC),
+SRI-AI 66 (102), BBN-TENEXD 114 (162), and BBN's two systems of 1972 on
+IMP 5, BBN-TENEXA 69 (105) and BBN-TENEXB 133 (205), which moved to 197 and
+49 in December 1974 (RFC 667).  Only System C and SRI-AI are on the emulated
+net so far.
+Every entry carries the NEW flag (new Telnet protocol), also the two 1972
+systems, which only spoke the old one: with entries that lack it, connections
+between System C and SRI-AI fail (`host is disconnected`, `RFNM OVERDUE`).
+Why is not known yet.
 
 FTPSRV runs in job 0 under SYSJOB, next to NETSER: it needs WHEEL to
 listen on the absolute socket 3 and does EPCAP for all its capabilities

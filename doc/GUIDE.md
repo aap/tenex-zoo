@@ -1148,7 +1148,7 @@ Screen:
 
 You are now on SRI-AI, on network terminal TTY20.  The host names are
 those of `userland/hosts.txt`: from SRI-AI, System C is `bbn-tenex` (or
-`bbnc`, `bbn-system-c`); BBN's other TENEXes of 1975, `bbn-tenexa`,
+`bbnc`, `bbn-system-c`); BBN's other TENEXes, `bbn-tenexa`,
 `bbn-tenexb` and `bbn-tenexd`, are in the table too, but not part of this
 repository.
 
