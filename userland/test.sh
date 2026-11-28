@@ -1,11 +1,11 @@
 #!/bin/sh
 # test.sh: smoke test of the installed userland (test.do), on the installed,
 # halted System C, or SRI-AI with SYSTEM=sri-ai: boots it, as GUEST sends mail
-# with SNDMSG, lists the host table in TELNET, starts FTP; as OPERATOR reads
-# the mail with READMAIL and asks SYSJOB for STATUS (NETSER and MAILER should
-# be running); halts TENEX.  Prints PASS/FAIL lines.  Console: work/test.log
-# (work/test-sri-ai.log); line 0: ../$SYSTEM/line0.log.  PORTOFFSET as for
-# run.sh; TIMEOUT=seconds (600).
+# with SNDMSG, lists the host table in TELNET, starts FTP, has INTERLISP add,
+# define a function and call it; as OPERATOR reads the mail with READMAIL and
+# asks SYSJOB for STATUS (NETSER and MAILER should be running); halts TENEX.
+# Prints PASS/FAIL lines.  Console: work/test.log (work/test-sri-ai.log); line
+# 0: ../$SYSTEM/line0.log.  PORTOFFSET as for run.sh; TIMEOUT=seconds (600).
 cd "$(dirname "$0")" || exit 1
 SYSTEM=${SYSTEM:-system-c}
 case "$SYSTEM" in
@@ -50,6 +50,13 @@ check SNDMSG        "$T" '^OPERATOR -- ok$'
 check TELNET        "$T" '^User Telnet 3\.5 14-Jun-74\.'
 check TELNET-HOSTS  "$T" '^BBN-TENEXB$'
 check FTP           "$T" "^$FTPHOST FTP User process 1\\.22\\.0\$"
+# INTERLISP: from the EXEC's LISP to the EXEC prompt after (LOGOUT)
+LI=$(echo "$T" | sed -n '/^@LISP$/,/^_*(LOGOUT)$/p')
+check LISP          "$LI" '^INTERLISP-10  21-JAN-76 '
+check LISP-PLUS     "$LI" '^5$'
+check LISP-DEFINEQ  "$LI" '^(SQUARE)$'
+check LISP-CALL     "$LI" '^144$'
+check LISP-LOGOUT   "$(echo "$T" | sed -n '/^_*(LOGOUT)$/{n;p;}')" '^@'
 check READMAIL      "$(echo "$T" | sed -n '/^@READMAIL/,$p')" '^MAIL FROM THE REBUILT USERLAND\.$'
 check SYSJOB-NETSER "$L0" '^ *[0-9]* NETSER .* AT '
 check SYSJOB-MAILER "$L0" '^ *[0-9]* MAILER .* AT '

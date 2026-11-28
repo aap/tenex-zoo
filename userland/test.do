@@ -1,11 +1,12 @@
 ; Smoke test of the installed userland (userland/test.sh; run.sh test): boot
 ; from the packs; as GUEST: SNDMSG to OPERATOR, TELNET lists the host table
-; ("connection.to ?"), FTP starts; LOGOUT; as OPERATOR: READMAIL reads the
-; message, SYSJOB is asked for STATUS (its answer goes to line 0, the
-; operator's log, line0.log); halt TENEX and leave the simulator.  The EXEC
-; is EXEC 1.54 throughout.  Run from system-c/ or sri-ai/: simh/testlogin.do
-; there brings the system from the boot to GUEST's login, %CTYNL% (run.sh) is
-; the CTY's line end, and %RMANSWER% (test.sh) the answer to READMAIL.
+; ("connection.to ?"), FTP starts, INTERLISP adds, defines a function and
+; calls it; LOGOUT; as OPERATOR: READMAIL reads the message, SYSJOB is asked
+; for STATUS (its answer goes to line 0, the operator's log, line0.log); halt
+; TENEX and leave the simulator.  The EXEC is EXEC 1.54 throughout.  Run
+; from system-c/ or sri-ai/: simh/testlogin.do there brings the system from
+; the boot to GUEST's login, %CTYNL% (run.sh) is the CTY's line end, and
+; %RMANSWER% (test.sh) the answer to READMAIL.
 ;
 ; All expect rules are armed at once (see rebuild.do); every string here is
 ; either unique in the run or the next of its kind, in order.
@@ -26,7 +27,15 @@ expect "BBN-TENEXB" send after=10M "\025\003"; continue
 ; the first control-C to come back is TELNET's, the second FTP's
 expect "^C%CTYNL%@" send "FTP\r"; continue
 expect "User process 1.22.0" send after=10M "\003"; continue
-expect "^C%CTYNL%@" send "LOGOUT\r"; continue
+expect "^C%CTYNL%@" send "LISP\r"; continue
+; INTERLISP prompts with "_" on a new line (its first "_" of the run).  The
+; reader takes a list at its closing parenthesis, so no RETURN after it (it
+; would be read as the start of the next line).  (LOGOUT) goes back to the EXEC.
+expect "%CTYNL%_" send "(PLUS 2 3)"; continue
+expect "%CTYNL%5%CTYNL%_" send "(DEFINEQ (SQUARE (X) (TIMES X X)))"; continue
+expect "%CTYNL%(SQUARE)%CTYNL%_" send "(SQUARE 12)"; continue
+expect "%CTYNL%144%CTYNL%_" send "(LOGOUT)"; continue
+expect "(LOGOUT)%CTYNL%@" send "LOGOUT\r"; continue
 ; (after the end of LOGOUT's message: a control-C that comes while the job
 ; is still logging out is lost)
 expect " USED " send after=30M "\003"; continue

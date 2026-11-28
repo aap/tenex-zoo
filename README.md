@@ -23,8 +23,8 @@ userland both use.
 |---|---|
 | `system-c/` | BBN TENEX 1.34.0, BBN-SYSTEM-C (ARPANET host 241, Dec 1975): SA-10 with five 3330-1 packs, DC10 lines, real-time clock.  `src/` has the edits to BBN's sources (`sysc.diff`, with the parameter file), the assembly and link lists; `rebuild.sh` rebuilds the monitor on the system. |
 | `sri-ai/` | SRI-AIC TENEX 1.33.23, SRI-AI (ARPANET host 66, May 1975): RP10 with eight RP02 packs, DC10 lines, no clock with the date (the do-files type it), no drum, PDP-15 or TV.  `src/` has the edits to SRI's sources (`sri.diff`, with the parameter file), the new files, the assembly and link lists; `rebuild.sh` rebuilds the monitor on the system. |
-| `userland/` | what goes into `<SYSTEM>` and `<SUBSYS>` (`mktape.sh` lists every file and its origin), host table; `rebuild.sh` rebuilds the seed's userland files on System C (`README.md`); `USERLAND=userland/work/bin system-c/run.sh install` installs with the result |
-| `seed/` | binaries this project produced on TENEX from the sources in `ext/tenex`; the build starts from them: the System C and SRI-AI monitors, EXEC 1.54, SYSJOB, NETSER, TELNET, FTP, mail programs, PA1050, FAIL 12 |
+| `userland/` | what goes into `<SYSTEM>`, `<SUBSYS>` and `<LISP>` (`mktape.sh` lists every file and its origin), host table; `rebuild.sh` rebuilds the seed's userland files on System C (`README.md`); `USERLAND=userland/work/bin system-c/run.sh install` installs with the result |
+| `seed/` | binaries this project produced on TENEX from the sources in `ext/tenex`; the build starts from them: the System C and SRI-AI monitors, EXEC 1.54, SYSJOB, NETSER, TELNET, FTP, mail programs, PA1050, FAIL 12, INTERLISP's BOOT |
 | `lib/` | host-side helpers (`ssave2sav.py`, `cmp36.py`), patches to the host tools, do-files both systems use (`dumphalt.do`, `halted.do`) |
 | `ext/tenex` | PDP-10/tenex: monitor sources 1.33 (SRI-AIC), 1.34, EXEC, utilities |
 | `ext/imsss` | PDP-10/imsss: the IMSSS TENEX 1.31 tape (MACRO 53A, DDT, PIP ...) |
@@ -35,7 +35,8 @@ userland both use.
 Users after an install: OPERATOR/OPERATOR, GUEST/SECRET, account 1.  The
 console is the operator's terminal; control-C gets the EXEC.  More terminals:
 `telnet localhost 12347` (SRI-AI: 12348).  SRI-AI asks for the date at every
-start; the do-files answer with today in 1975.  Shut down as OPERATOR:
+start; the do-files answer with today in 1975.  `LISP` at the EXEC is
+INTERLISP-10 of January 1976.  Shut down as OPERATOR:
 `ENABLE OPERATOR`, `QUIT`, `H`, `.`; then control-\ and `q` in the simulator.
 
 `doc/GUIDE.md` is a first session on the systems, every step shown as keys to

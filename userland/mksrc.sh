@@ -32,7 +32,8 @@ lf $E/cusps/readmail.mac $W/src/READMA.MAC &&
 lf $E/cusps/mailer.mac   $W/src/MAILER.MAC &&
 lf $E/cusps/netser.fai   $W/src/NETSER.FAI &&
 lf $E/cusps/stallm.fai   $W/src/STALLX.FAI &&
-lf $E/cusps/fail.fai     $W/src/FAIL.FAI || exit 1
+lf $E/cusps/fail.fai     $W/src/FAIL.FAI &&
+lf $E/other/lisp/unknown/boot.mac $W/src/BOOT.MAC || exit 1
 # 2. the edits, and our own small files
 ( cd $W/src && patch -p1 -s --no-backup-if-mismatch ) < src/userland.diff ||
     { echo "src/userland.diff does not apply"; exit 1; }
@@ -65,6 +66,7 @@ ESC=$(printf '\033')
   echo 'READMA_READMA'
   echo 'MAILER_MAILER'
   echo 'JOBDAT_JOBDAT'
+  echo 'BOOT_BOOT'
   printf '\036B\n'; echo RESET
   # FAIL 12: NETSER, and FAIL itself
   echo FAIL
@@ -106,6 +108,12 @@ ESC=$(printf '\033')
       echo "SSAVE 0 777 ${p#*:}.SAV"; echo
       echo RESET
   done
+  # BOOT, INTERLISP's bootstrap (<LISP>BOOT.SAV; BOOT.MAC: "GOTTEN INTO
+  # PAGE 777"): START moves it to page 777, asks "SAVE TO FILE:" and SSAVEs
+  # that one page there
+  echo LOADER; echo "BOOT$ESC"
+  echo START; echo BOOT.SAV
+  echo RESET
   # NETSER and FAIL: plain (unshared) save files, as they were made for the
   # seed.  FAIL is loaded as the seed's FAIL 12 was, on TENEX 1.29: with
   # LOADER 55(64) (here FLOAD.SAV of the IMSSS tape, whose version word says

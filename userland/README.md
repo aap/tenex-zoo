@@ -1,7 +1,7 @@
 # The System C userland
 
-What an install (`../system-c/run.sh install`) puts into `<SYSTEM>` and
-`<SUBSYS>`, where each file comes from, and how System C rebuilds the
+What an install (`../system-c/run.sh install`) puts into `<SYSTEM>`,
+`<SUBSYS>` and `<LISP>`, where each file comes from, and how System C rebuilds the
 files of its own making from source, on itself.
 
 ## What is in it, and where it comes from
@@ -24,6 +24,7 @@ makes them again).  Sources from `ext/tenex`; tools MACRO 53A (IMSSS), LOADER
 | `sndmsg.sav`, `readmail.sav`, `mailer.sav` | `<SUBSYS>` | `cusps/sndmsg.mac` (May 1975), `readmail.mac` (Apr 1975), `mailer.mac` (network mail daemon, Dec 1974) |
 | `pa1050.sav` | `<SUBSYS>PA1050.SAV` | PA1050 133, `cusps/pat.mac.10` (= `build-tenex/install/sources/pat.mac`, May 1975) |
 | `stenex.unv`, `stenex.rel` | `<SUBSYS>` | `134-tenex/STENEX.MAC` (16 Jun 1975) as `UNIVERSAL STENEX`, for `SEARCH STENEX` |
+| `lispboot.sav` | `<LISP>BOOT.SAV` | `other/lisp/unknown/boot.mac` (`<LISP>BOOT.MAC;7`, Lewis, 5 Jul 1974), INTERLISP's bootstrap (see INTERLISP below) |
 | `fail12.sav` | `<SUBSYS>FAIL.SAV` | FAIL 12, `cusps/fail.fai` (REG 12/27/76).  First made on BBN TENEX 1.29 in the research workspace, from Lars Brinkhoff's FAIL 10(7) binary with one word patched, via FAIL 10; rebuilt here by itself |
 
 Text files of our own: `hosts.txt` (a stand-in host table: the systems of
@@ -40,7 +41,8 @@ DUMPER.
 **3. The IMSSS TENEX 1.31 tape** (`ext/imsss/files`), binaries that run
 unchanged on 1.34: `<SUBSYS>MACRO.SAV` (MACRO 53A(1152), `xmacro.sav.1`),
 LINK10, UDDT, SDDT, IDDT, SRCCOM, RUNOFF, SOS, PIP, CREF, DELVER, COPYM,
-FILES; `<SYSTEM>ERROR.MNEMONICS` (boot DECtape).  The rebuild also uses
+FILES, `<SUBSYS>LISP.SAV` (`lisp.sav.5`, INTERLISP-10 of 21 Jan 1976);
+`<SYSTEM>ERROR.MNEMONICS` (boot DECtape).  The rebuild also uses
 `fload.sav.1`, whose version word says LOADER 55(64) (see FAIL below); it is
 not installed.
 
@@ -63,14 +65,14 @@ not installed.
    `BUILD.CMD`.
 2. `../system-c/run.sh userland` (`rebuild.do`): boots from the packs,
    makes `<USERLAND>` (emptied on a later run), loads the tape, `RUNFIL
-   BUILD.CMD`: one MACRO 53A with 13 assemblies, one FAIL with NETSER and
-   FAIL, then for each program LOADER and SAVE/SSAVE (the EXEC and PA1050
-   save themselves when started; SYSJOB and SNDMSG are started once first),
+   BUILD.CMD`: one MACRO 53A with 14 assemblies, one FAIL with NETSER and
+   FAIL, then for each program LOADER and SAVE/SSAVE (the EXEC, PA1050 and
+   BOOT save themselves when started; SYSJOB and SNDMSG are started once first),
    and the new FAIL assembles itself again.  DUMPER dumps `<USERLAND>` to
    `work/media/out.tap`, TENEX is halted (`../lib/dumphalt.do`).  Console:
    `work/build.log`.
-3. Reads the tape into `work/out/`, makes `work/bin/` with the twelve
-   files under the seed's names, checks the log (13 MACRO assemblies without
+3. Reads the tape into `work/out/`, makes `work/bin/` with the thirteen
+   files under the seed's names, checks the log (14 MACRO assemblies without
    errors, 3 FAIL assemblies without messages, nothing undefined), checks that
    FAIL13.REL = FAIL12.REL, and compares with `../seed/userland`.
 
@@ -79,7 +81,7 @@ By hand, after a run: `LOGIN OPERATOR OPERATOR 1`, `CONNECT USERLAND`,
 
 ### Result
 
-Eleven files are identical to the seed, word for word.  `fail12.sav` has
+Twelve files are identical to the seed, word for word.  `fail12.sav` has
 the same core image and entry word; the seed file goes on for 449 zero words
 after its entry word, to 36 whole pages, as the other plain save files made
 on 1.29 and carried out by DECtape do (the 1.29 NETSER.SAV is 6 whole pages);
@@ -87,7 +89,8 @@ SAVE on System C and DUMPER give the exact length.
 
 The rebuilt userland installs, and `test.sh` passes on it: the EXEC 1.54
 herald, SNDMSG GUEST -> OPERATOR (`OPERATOR -- ok`), TELNET lists the host
-table, FTP starts, READMAIL as OPERATOR reads the message, SYSJOB's STATUS
+table, FTP starts, INTERLISP (as GUEST) gives 5 for `(PLUS 2 3)`, defines
+`SQUARE` and gives 144 for `(SQUARE 12)`, `(LOGOUT)` returns to the EXEC, READMAIL as OPERATOR reads the message, SYSJOB's STATUS
 shows NETSER and MAILER running.  A rebuild on the system installed from the
 rebuilt userland gives the same files again.
 
@@ -113,6 +116,24 @@ rebuilt userland gives the same files again.
   word; LOADER 57 adds a `.COMM.` entry instead), and the unused rest of the
   last page.  IMSSS's `FLOAD.SAV` (version word 55(64)) loads it identically
   to the seed.
+
+## INTERLISP
+
+`LISP` at the EXEC runs `<SUBSYS>LISP.SAV`, INTERLISP-10 of 21 January 1976
+from the IMSSS tape, unchanged.  It is a MAKESYS: its page 0 is a stub that
+gets `<LISP>BOOT.SAV` by that absolute name and starts it; BOOT maps the
+MAKESYS (and for a SYSOUT, the SYSOUT over its MAKESYS) page by page and
+starts LISP.  So only BOOT is in `<LISP>`.  That is how it was set up at the
+time: the file was `<SUBSYS>LISP.SAV;5` at IMSSS, its MAKEMYLISP default is
+`<SUBSYS>LISP.SAV`, and BOOT.MAC names the job after the file when it is in
+`<SUBSYS>` (or `<HACKS>`) and "LISP" otherwise.  `<LISP>` is made by DLUSER
+(`../system-c/mkmedia.sh`, `../sri-ai/mkmedia.sh`) with directory
+protection 777777: every user's LISP reads BOOT.SAV from it (with the usual
+777760, GUEST gets "directory access does not permit opening files").  The
+prompt is `_`; `(LOGOUT)` goes back to the EXEC.
+
+`(SYSOUT 'X)` writes the whole LISP as `X.SAV`; `RUN X.SAV` at the EXEC or
+`(SYSIN 'X.SAV)` in LISP brings it back.
 
 ## What was changed in the sources, and why
 

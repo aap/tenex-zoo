@@ -7,7 +7,7 @@
 #      made, sources loaded with DUMPER, RUNFIL BUILD.CMD (MACRO 53A, FAIL 12,
 #      LOADER 57, SSAVE/SAVE), <USERLAND> dumped to work/media/out.tap, halt
 #   3. the tape read on the host (cat36, mini-dumper) -> work/out/
-#   4. work/bin/: the twelve files of ../seed/userland, under the same names
+#   4. work/bin/: the thirteen files of ../seed/userland, under the same names
 #   5. the build log checked, the files compared with ../seed/userland
 # The console of the run is in work/build.log.  TIMEOUT=seconds (default
 # 1800) stops a run that hangs.  PORTOFFSET as for run.sh.
@@ -63,7 +63,7 @@ step "userland files"
 FILES="exec154.sav:EXEC.SAV sysjob.sav:SYSJOB.SAV netser.sav:NETSER.SAV
  telnet.sav:TELNET.SAV ftp.sav:FTP.SAV sndmsg.sav:SNDMSG.SAV readmail.sav:READMAIL.SAV
  mailer.sav:MAILER.SAV pa1050.sav:PA1050.SAV stenex.unv:STENEX.UNV stenex.rel:STENEX.REL
- fail12.sav:FAIL12.SAV"
+ fail12.sav:FAIL12.SAV lispboot.sav:BOOT.SAV"
 B=$W/bin.new; rm -rf $B; mkdir -p $B
 for p in $FILES; do
     s=$(newest "$(echo ${p#*:} | tr A-Z a-z)")
@@ -78,8 +78,8 @@ LOGT=$(tr -d '\r' < $W/build.log | sed -n '/^COMMANDS FROM FILE:/,/^FINISHED\./p
 ok=1
 n=$(echo "$LOGT" | grep -ac '^NO ERRORS DETECTED')
 e=$(echo "$LOGT" | grep -a 'ERRORS* DETECTED' | grep -avc '^NO ERRORS')
-echo "MACRO: $n assemblies without errors, $e with errors (13 expected)"
-[ "$n" = 13 ] && [ "$e" = 0 ] || ok=
+echo "MACRO: $n assemblies without errors, $e with errors (14 expected)"
+[ "$n" = 14 ] && [ "$e" = 0 ] || ok=
 # FAIL prints its error lines between the file names and PROGRAM BREAK
 f=$(echo "$LOGT" | grep -ac "^PROGRAM BREAK .*'")
 fe=$(echo "$LOGT" | sed -n '/^\*[A-Z0-9]*_[A-Z0-9.,]*FAI$/,/^PROGRAM BREAK/p' |
