@@ -38,10 +38,13 @@ SRI-AI 66 (102), BBN-TENEXD 114 (162), and BBN's two systems of 1972 on
 IMP 5, BBN-TENEXA 69 (105) and BBN-TENEXB 133 (205), which moved to 197 and
 49 in December 1974 (RFC 667).  Only System C and SRI-AI are on the emulated
 net so far.
-Every entry carries the NEW flag (new Telnet protocol), also the two 1972
-systems, which only spoke the old one: with entries that lack it, connections
-between System C and SRI-AI fail (`host is disconnected`, `RFNM OVERDUE`).
-Why is not known yet.
+Every entry carries the NEW flag, also the two 1972 systems.  NEW is not
+about Telnet: it marks a host whose NCP knows the newer control commands
+(HOSTS.MAC, the NWPBT bit).  When the IMP sends an interface reset, the
+monitor declares every host without the flag dead and kills its connections
+(IMPDV.MAC, IMPE10 and HSTDED); with entries lacking it, connections
+between System C and SRI-AI failed here (`host is disconnected`, `RFNM
+OVERDUE`).  That reading of the code fits the symptom but has not been traced.
 
 FTPSRV runs in job 0 under SYSJOB, next to NETSER: it needs WHEEL to
 listen on the absolute socket 3 and does EPCAP for all its capabilities

@@ -34,10 +34,12 @@ echo "$MON" > media/boot-mon
 echo "media/boot.dta: $MON"
 # The userland tape does not depend on the monitor; it is made from $USERLAND
 # (default ../seed/userland), and remade when that directory or a file in it
-# changed (media/userland-dir: the directory and a checksum of its files).
+# changed, or the text files ../userland/mktape.sh adds from ../userland (the
+# host table, SYSJOB.RUN) or mktape.sh itself (media/userland-dir: the
+# directory and a checksum of its files and those).
 U=$(cd ../seed/userland && pwd)
 [ -n "$USERLAND" ] && { U=$(cd "$USERLAND" 2>/dev/null && pwd) || { echo "no such directory: USERLAND"; exit 1; }; }
-id="$U $(cat "$U"/* | cksum)"
+id="$U $(cat "$U"/* ../userland/hosts.txt ../userland/sysjob.run ../userland/mktape.sh | cksum)"
 if [ ! -e media/userland.tap ] || [ "$(cat media/userland-dir 2>/dev/null)" != "$id" ]; then
     USERLAND=$U ../userland/mktape.sh media/userland.tap || exit 1
     echo "$id" > media/userland-dir
