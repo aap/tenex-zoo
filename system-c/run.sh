@@ -9,6 +9,7 @@
 #   run.sh rebuild   boot from the packs and rebuild the monitor (rebuild.sh)
 #   run.sh userland  boot from the packs and rebuild the userland (../userland/rebuild.sh)
 #   run.sh test      boot from the packs and smoke-test the userland (../userland/test.sh)
+#   run.sh nettest   with net: boot from the packs, FTP and mail with SRI-AI (../net/test.sh)
 # "net" as a further argument connects the IMP interface (IMP 49, host 3).
 # MON=dir takes the monitor from there instead of ../seed/system-c (install,
 # eddt); the other modes take the one the packs were installed from
@@ -65,6 +66,7 @@ case "$MODE" in
     rebuild) $SIM rebuild.do ;;
     userland) $SIM ../userland/rebuild.do ;;
     test)    $SIM ../userland/test.do ;;
+    nettest) $SIM ../net/test.do ;;
     "")      $SIM diskboot.do ;;
-    *)       echo "run.sh [install|dectape|eddt|rebuild|userland|test] [net]"; exit 1 ;;
+    *)       echo "run.sh [install|dectape|eddt|rebuild|userland|test|nettest] [net]"; exit 1 ;;
 esac

@@ -17,9 +17,14 @@ done
 ( cd ext/ka10-simh && make pdp10-ka >/dev/null 2>&1; [ -x BIN/pdp10-ka ] ) ||
     { echo "simulator not built: ext/ka10-simh"; exit 1; }
 # The IMP simulator: Open SIMH's H316 with net/h316-udp.patch (UDP errors are
-# not fatal, the IMP's ready line is repeated), applied to the working tree.
+# not fatal, the IMP's ready line is repeated) and net/h316-eom.patch (the
+# host interface flags the end of a message with its last word), applied to
+# the working tree; rebuilt when a patch was applied.
 git submodule update --init ext/open-simh || exit 1
 ( cd ext/open-simh &&
-  { git apply --reverse --check ../../net/h316-udp.patch 2>/dev/null || git apply ../../net/h316-udp.patch; } &&
-  make h316 >/dev/null 2>&1; [ -x BIN/h316 ] ) || echo "IMP simulator not built (ext/open-simh): the systems run, but without network"
+  for p in ../../net/h316-udp.patch ../../net/h316-eom.patch; do
+      git apply --reverse --check "$p" 2>/dev/null || { git apply "$p" && rm -f BIN/h316; } || exit 1
+  done &&
+  { [ -x BIN/h316 ] || make h316 >/dev/null 2>&1; } && [ -x BIN/h316 ] ) ||
+    echo "IMP simulator not built (ext/open-simh): the systems run, but without network"
 echo "ready: system-c/run.sh install"

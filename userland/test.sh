@@ -3,7 +3,8 @@
 # halted System C, or SRI-AI with SYSTEM=sri-ai: boots it, as GUEST sends mail
 # with SNDMSG, lists the host table in TELNET, starts FTP, has INTERLISP add,
 # define a function and call it; as OPERATOR reads the mail with READMAIL and
-# asks SYSJOB for STATUS (NETSER and MAILER should be running); halts TENEX.
+# asks SYSJOB for STATUS (NETSER, FTPSRV and MAILER should be running);
+# halts TENEX.
 # Prints PASS/FAIL lines.  Console: work/test.log (work/test-sri-ai.log); line
 # 0: ../$SYSTEM/line0.log.  PORTOFFSET as for run.sh; TIMEOUT=seconds (600).
 cd "$(dirname "$0")" || exit 1
@@ -59,6 +60,7 @@ check LISP-CALL     "$LI" '^144$'
 check LISP-LOGOUT   "$(echo "$T" | sed -n '/^_*(LOGOUT)$/{n;p;}')" '^@'
 check READMAIL      "$(echo "$T" | sed -n '/^@READMAIL/,$p')" '^MAIL FROM THE REBUILT USERLAND\.$'
 check SYSJOB-NETSER "$L0" '^ *[0-9]* NETSER .* AT '
+check SYSJOB-FTPSRV "$L0" '^ *[0-9]* FTPSRV .* AT '
 check SYSJOB-MAILER "$L0" '^ *[0-9]* MAILER .* AT '
 check HALT          "$T" 'HALT TENEX\.'
 [ -n "$ok" ]

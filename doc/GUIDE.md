@@ -79,7 +79,9 @@ before you leave it.
 
 To check an installation, halt it and run `userland/test.sh` (or
 `SYSTEM=sri-ai userland/test.sh`): it boots the system, sends and reads
-mail, starts TELNET and FTP, and prints a `PASS` line for each.
+mail, starts TELNET and FTP, and prints a `PASS` line for each.  With both
+systems installed and halted, `net/test.sh` tests FTP and mail between them
+(section 9).
 
 Only one simulator may use a system's packs at a time.  `PORTOFFSET=n` in
 front of any of the commands in this guide moves all TCP and UDP ports by
@@ -1146,8 +1148,9 @@ Screen:
 
 You are now on SRI-AI, on network terminal TTY20.  The host names are
 those of `userland/hosts.txt`: from SRI-AI, System C is `bbn-tenex` (or
-`bbnc`, `bbn-system-c`); `bbn-tenexa` and `bbn-tenexb` are in the table
-too, but not part of this repository.
+`bbnc`, `bbn-system-c`); BBN's other TENEXes of 1975, `bbn-tenexa`,
+`bbn-tenexb` and `bbn-tenexd`, are in the table too, but not part of this
+repository.
 
 Leaving: log out on the far side and **wait for its logout message**,
 then `^Z` (TELNET's escape character) gives TELNET's `#`; `disconnect`
@@ -1175,28 +1178,149 @@ while; it went away by itself after a minute or two.  The other direction
 works the same: on SRI-AI `telnet⏎` `bbn-tenex⏎` gives
 `#BBN-TENEX is complete.#` and System C's herald.
 
-### FTP: does not work
+### FTP
 
-FTP starts (`BBN-TENEX FTP User process 1.22.0`, `HELP` then `E` prints an
-example session), but neither system has an FTP server: NETSER only
-answers TELNET, and the source of the TENEX FTP server (FTPSRV) is not in
-the archive.  `sri-ai⏎` at FTP's `*` (its way to connect) is echoed and
-then nothing happens; after more than a minute there was still no answer.
-`^C` twice gets the EXEC back.
+Each system runs BBN's FTP server, FTPSRV 1.43 of May 1975, built here
+from its source (`userland/README.md`); SYSJOB starts it at every boot.
+FTP is the user side.  On System C, logged in as GUEST, with a file
+`HELLO.TXT` (made with `COPY TTY: HELLO.TXT`, section 3): connect by typing
+the host name at FTP's `*`, log in on the other side, send the file there,
+get it back under another name, list the directory there, and leave.  The
+password is not echoed; `SEND` and `DIR` want a RETURN for `[Confirm]`,
+`GET` one for `[New file]`.
 
-### Mail between the systems: does not work
+Type: `ftp⏎` `sri-ai⏎` `login guest secret 1⏎` `send hello.txt⏎` `⏎`
+`hello.txt⏎` `get hello.txt⏎` `back.txt⏎` `⏎` `dir⏎` `tty:⏎` `⏎` `bye⏎`
+`quit⏎`
 
-SNDMSG accepts `guest@sri-ai`, tries for about two minutes and then queues
-the message:
+Screen (from a system where GUEST had made `HELLO.TXT` twice before):
 
-    To (? for help): GUEST@SRI-AI
-    ...
-    GUEST at SRI-AI -- queued --timed-out
+    @FTP
+    BBN-TENEX FTP User process 1.22.0
+    *SRI-AI
+     Connection opened
+     Assuming 36-bit connections, Paged transfers.
+
+    *< SRI-AI FTP Server 1.43.0.0 - at FRI 28-NOV-75 04:15-PST
+    *LOGIN GUEST  1
+    *< Login completed.
+    *SEND HELLO.TXT [Confirm]
+
+     to remote-file HELLO.TXT
+    < Store of <GUEST>HELLO.TXT;3;P777752;A1 started.
+    < Transfer completed.
+
+    512. bytes transferred, run time = 0. MS,
+     Elapsed time = 1750. MS, Rate = 10532. Baud.
+
+    *GET HELLO.TXT
+     to local-file BACK.TXT [New version]
+    < Retrieve of <GUEST>HELLO.TXT;3 started.
+    < Transfer completed.
+
+    512. bytes transferred, run time = 0. MS,
+     Elapsed time = 1700. MS, Rate = 10842. Baud.
+    *DIR
+
+    to local-file: TTY: [Confirm]
+    < List started.
+    <GUEST>
+    HELLO.TXT;3,2,1
+    < Transfer completed.
+    *BYE
+    *QUIT
     @
 
-It stays in your directory as `[--UNSENT-MAIL--].GUEST@SRI-AI`.  MAILER
-delivers network mail through the FTP server of the other host, so it
-cannot deliver it either.
+Lines with `<` are the server's replies.  Between two TENEXes FTP assumes
+paged transfers of 36-bit words, whole pages (512 bytes counted for a
+one-page file); `ascii⏎` at `*` would switch to 8-bit text (not tried for
+this guide), `help⏎` and then `c` lists all commands.  `type back.txt⏎`
+at the EXEC shows what came back.  (On System C, `copy back.txt tty:` after
+this session did not finish, before and after `reset`; `^C` ended it, and
+`type` worked.)  The other direction works the same: on SRI-AI `ftp⏎`
+`bbn-tenex⏎` gives `< BBN-TENEX FTP Server 1.43.0.0 - at THU 27-NOV-75
+22:15-EST`, and SRI-AI's EXEC wants a RETURN for the `[Confirm]` of `copy
+back.txt tty:`.
+
+If FTP answers `Can't connect to server because  host is disconnected`,
+the network is not up yet (after a start of everything together it took up
+to three minutes): type the host name again a little later.  Right after
+`bye`, a new connection from the same job once failed with `... because
+Can't open TELNET send connection`; the next attempt, half a minute later,
+worked.
+
+### Mail between the systems
+
+`SNDMSG` takes `user@host` as a receiver and hands the message to the
+other system's FTP server at once:
+
+Type: `sndmsg⏎` `guest@sri-ai⏎` `⏎` `network mail⏎` `mail from system c to sri-ai.⏎` `^Z` `⏎`
+
+Screen:
+
+    @SNDMSG
+
+    To (? for help): GUEST@SRI-AI
+
+    cc (? for help): 
+
+    Subject: NETWORK MAIL
+
+    Message (? for help):
+    MAIL FROM SYSTEM C TO SRI-AI.
+    ^Z
+
+    Q,S,?,carriage-return: 
+
+    GUEST at SRI-AI -- ok
+    @
+
+GUEST on SRI-AI then gets ` [YOU HAVE NEW MAIL]` at the next login.  There
+READMAIL answers a RETURN with `? Need a date` (section 11); `d` and a date
+first, then a RETURN, show the mail since that date.
+
+Type (on SRI-AI, as GUEST): `readmail⏎` `d` `1/1/75⏎` `⏎`
+
+Screen, after a run of `net/test.sh` (the first of its two messages; the
+second looked the same):
+
+    @READMAIL
+    READMAIL 
+    TYPE ? FOR HELP
+    *Date: 1/1/75
+    *
+    Mail from BBN-TENEX rcvd at 28-NOV-75 0435-PST
+    Date: 27 NOV 1975 2233-EST
+    From: GUEST at BBN-TENEX
+    Subject: NETTEST
+    To:   GUEST at SRI-AI
+
+    NETWORK MAIL FROM BBN-TENEX.
+    -------
+    @
+
+The first line is the server's.  Mail from SRI-AI to `guest@bbn-tenex`
+arrives the same way; on System C a RETURN at READMAIL's `*` shows it
+(`Mail from SRI-AI rcvd at ...`, `From: GUEST at SRI-AI`).  A user the
+other system does not have is refused at once:
+
+    To (? for help): NOBODY@SRI-AI
+    ...
+    NOBODY at SRI-AI -- can't -- No such mailbox at this site.
+    @
+
+SNDMSG keeps a refused message in your directory, as
+`/UNDELIVERABLE-MAIL/.NOBODY@host` (a directory listing shows the `@` as
+`^V@`).
+
+When the other system cannot be reached, SNDMSG tries for about two
+minutes, then says `GUEST at SRI-AI -- queued --timed-out` and leaves the
+message in your directory as `[--UNSENT-MAIL--].GUEST@SRI-AI`; MAILER,
+which SYSJOB starts on both systems, sends such files through the same
+server later (not tried for this guide).
+
+`net/test.sh` does all of this on both systems at once and checks the
+result (`net/README.md`).
 
 ## 10. Rebuilding
 
@@ -1309,9 +1433,10 @@ Differences you will notice:
   terminals are TTY20 and up (System C: TTY11 and up).
 * **Disk**: an RP10 with eight RP02 packs.
 
-READMAIL with RETURN printed the new mail here as on System C
-(`sri-ai/README.md` reports `? Need a date` for it; that was not seen in
-this session).
+READMAIL answers a RETURN with `? Need a date` (as `sri-ai/README.md`
+says): `d` and a date such as `1/1/75`, then a RETURN, show the mail since
+then (section 9 has an example).  In an earlier session a RETURN alone had
+shown it.
 
 ## 12. Things that will surprise you
 
@@ -1334,7 +1459,8 @@ this session).
 * DUMPER ends a dump at `[LPT: Busy-` on System C: `^C`.
 * In TELNET, wait for the remote logout to finish before `^Z`, and give a
   connection attempt time (minutes, right after the network came up).
-* FTP and network mail do not work (no FTP server).
+* FTP and network mail need the network up: right after a start that can
+  take minutes (`host is disconnected`: try again later).
 * Error 600146 prints as `MESSAGE NOT FOUND FOR ERROR 600146`: the
   system's error message file is older than the 1.34 monitor.
 * Files from the install tape and from host-made tapes are dated 2026,

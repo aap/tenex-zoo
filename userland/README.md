@@ -22,6 +22,7 @@ makes them again).  Sources from `ext/tenex`; tools MACRO 53A (IMSSS), LOADER
 | `telnet.sav` | `<SUBSYS>TELNET.SAV` | `cusps/telnet.mac`, User Telnet 3.5 14-Jun-74 |
 | `ftp.sav` | `<SUBSYS>FTP.SAV` | `cusps/ftp.mac`, FTP 1.22.0 (Clements, Jun 1975) |
 | `sndmsg.sav`, `readmail.sav`, `mailer.sav` | `<SUBSYS>` | `cusps/sndmsg.mac` (May 1975), `readmail.mac` (Apr 1975), `mailer.mac` (network mail daemon, Dec 1974) |
+| `ftpsrv.sav` | `<SYSTEM>FTPSRV.SAV` | FTP server 1.43: `cusps/ftspar.mac`, `ftstop.mac`, `ftsufk.mac`, `ftscom.mac`, `ftsmal.mac` (Clements and Sussman, BBN, Jul 1974 to May 1975; one SUMEX edit of Jul 1975), built as `cusps/ftpsrv.runfil` says.  Serves FTP and network mail (MAIL); SYSJOB starts it |
 | `pa1050.sav` | `<SUBSYS>PA1050.SAV` | PA1050 133, `cusps/pat.mac.10` (= `build-tenex/install/sources/pat.mac`, May 1975) |
 | `stenex.unv`, `stenex.rel` | `<SUBSYS>` | `134-tenex/STENEX.MAC` (16 Jun 1975) as `UNIVERSAL STENEX`, for `SEARCH STENEX` |
 | `lispboot.sav` | `<LISP>BOOT.SAV` | `other/lisp/unknown/boot.mac` (`<LISP>BOOT.MAC;7`, Lewis, 5 Jul 1974), INTERLISP's bootstrap (see INTERLISP below) |
@@ -29,8 +30,22 @@ makes them again).  Sources from `ext/tenex`; tools MACRO 53A (IMSSS), LOADER
 
 Text files of our own: `hosts.txt` (a stand-in host table: the systems of
 the emulated net; becomes `<SYSTEM>HOST-NAME/DESCRIPTOR-FILE.TXT`, which the
-1.34 monitor reads at start-up), `sysjob.run` (`RUN <SYSTEM>NETSER`, `RUN
-<SUBSYS>MAILER`).
+1.33 and 1.34 monitors read at start-up), `sysjob.run` (`RUN <SYSTEM>NETSER`,
+`RUN <SYSTEM>FTPSRV`, `RUN <SUBSYS>MAILER`).  The host table is BBN's and
+SRI's of 1975 (RFC 667): BBN-TENEX 241 (361 octal, System C; also
+BBN-SYSTEM-C and BBNC), BBN-TENEXA 197 (305), BBN-TENEXB 49 (61),
+BBN-TENEXD 114 (162), SRI-AI 66 (102).  Only System C and SRI-AI are on the
+emulated net.
+
+FTPSRV runs in job 0 under SYSJOB, next to NETSER: it needs WHEEL to
+listen on the absolute socket 3 and does EPCAP for all its capabilities
+(`ftstop.mac` GO), and SYSJOB's forks get the job's capabilities.  It is
+saved without page 770 (`SSAVE 0 677`), because DDT there makes it a
+debugging server on socket 1003.  Its site switches (`ftstop.mac` SWVECT)
+have entries for exactly these two hosts: on System C it logs through EFACT
+into the system's FACT file and would keep mail statistics in an existing
+`<SYSTEM>MAIL.BLOG` (there is none), on SRI-AI it keeps the text log
+`<SYSTEM>FTPSRV.LOG`.
 
 **2. Lars Brinkhoff's build-tenex binaries** (`ext/build-tenex/install`,
 built for SUMEX-AIM TENEX 1.31): `<SUBSYS>` TECO, LOADER (LOADER 57),
@@ -65,14 +80,14 @@ not installed.
    `BUILD.CMD`.
 2. `../system-c/run.sh userland` (`rebuild.do`): boots from the packs,
    makes `<USERLAND>` (emptied on a later run), loads the tape, `RUNFIL
-   BUILD.CMD`: one MACRO 53A with 14 assemblies, one FAIL with NETSER and
+   BUILD.CMD`: one MACRO 53A with 19 assemblies, one FAIL with NETSER and
    FAIL, then for each program LOADER and SAVE/SSAVE (the EXEC, PA1050 and
    BOOT save themselves when started; SYSJOB and SNDMSG are started once first),
    and the new FAIL assembles itself again.  DUMPER dumps `<USERLAND>` to
    `work/media/out.tap`, TENEX is halted (`../lib/dumphalt.do`).  Console:
    `work/build.log`.
-3. Reads the tape into `work/out/`, makes `work/bin/` with the thirteen
-   files under the seed's names, checks the log (14 MACRO assemblies without
+3. Reads the tape into `work/out/`, makes `work/bin/` with the fourteen
+   files under the seed's names, checks the log (19 MACRO assemblies without
    errors, 3 FAIL assemblies without messages, nothing undefined), checks that
    FAIL13.REL = FAIL12.REL, and compares with `../seed/userland`.
 
@@ -81,7 +96,7 @@ By hand, after a run: `LOGIN OPERATOR OPERATOR 1`, `CONNECT USERLAND`,
 
 ### Result
 
-Twelve files are identical to the seed, word for word.  `fail12.sav` has
+Thirteen files are identical to the seed, word for word.  `fail12.sav` has
 the same core image and entry word; the seed file goes on for 449 zero words
 after its entry word, to 36 whole pages, as the other plain save files made
 on 1.29 and carried out by DECtape do (the 1.29 NETSER.SAV is 6 whole pages);
@@ -91,7 +106,8 @@ The rebuilt userland installs, and `test.sh` passes on it: the EXEC 1.54
 herald, SNDMSG GUEST -> OPERATOR (`OPERATOR -- ok`), TELNET lists the host
 table, FTP starts, INTERLISP (as GUEST) gives 5 for `(PLUS 2 3)`, defines
 `SQUARE` and gives 144 for `(SQUARE 12)`, `(LOGOUT)` returns to the EXEC, READMAIL as OPERATOR reads the message, SYSJOB's STATUS
-shows NETSER and MAILER running.  A rebuild on the system installed from the
+shows NETSER, FTPSRV and MAILER running.  `../net/test.sh` tests FTP and
+mail between the two systems (`../net/README.md`).  A rebuild on the system installed from the
 rebuilt userland gives the same files again.
 
 ### Two things the build depends on
@@ -145,6 +161,8 @@ All of it is in `src/userland.diff`, with the reasons:
 | `PAT.MAC` (PA1050) | `KI10==0` | was 1 for SUMEX's KI10; selects the KA10's APR bits for the simulated APRENB and `.JBCNI` |
 | `SNDMSG.MAC` | `SUMEX=0` | `SUMEX=1` brings in Datamedia code that uses the SUMEX/IMSSS JSYS DELCH, not in 1.34 |
 | `STALLX.FAI` (= `stallm.fai`) | three changes | FAIL 12 stops on a too long line, `SETACA` with a plain AC number, and FORWARD at the outermost level |
+
+The FTP server is assembled and loaded unchanged.
 
 Our own files: `src/USTHDR.MAC` (`UNIVERSAL STENEX`, put before STENEX.MAC),
 `src/HDR12.FAI` (FAIL 12's switches: TENEX, KA10, no PSTIN, no IMSSS

@@ -4,7 +4,7 @@
 # OUT.list says where each file comes from.  Sources:
 #   seed/userland     built on System C from ext/tenex (154-exec, cusps,
 #                     other/lisp); or $USERLAND, a directory with the same
-#                     thirteen files (for example userland/work/bin, what
+#                     fourteen files (for example userland/work/bin, what
 #                     userland/rebuild.sh made)
 #   ext/build-tenex   Lars Brinkhoff's builds for SUMEX-AIM TENEX 1.31
 #   ext/imsss         binaries of the IMSSS TENEX 1.31 tape that run unchanged
@@ -28,6 +28,7 @@ add $S/exec154.sav  SYSTEM EXEC154.SAV       # becomes <SYSTEM>EXEC.SAV;15400
 add $S/sysjob.sav   SYSTEM SYSJOB.SAV        # job 0 runs it; it runs what SYSJOB.RUN says
 add userland/sysjob.run SYSTEM SYSJOB.RUN
 add $S/netser.sav   SYSTEM NETSER.SAV
+add $S/ftpsrv.sav   SYSTEM FTPSRV.SAV        # FTP and mail server; SYSJOB.RUN starts it
 add userland/hosts.txt  SYSTEM HOSTS.TXT     # becomes HOST-NAME/DESCRIPTOR-FILE.TXT
 add $S/pa1050.sav   SUBSYS PA1050.SAV
 add $S/telnet.sav   SUBSYS TELNET.SAV

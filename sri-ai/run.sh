@@ -9,6 +9,8 @@
 #   run.sh rebuild   boot from the packs and rebuild the monitor (rebuild.sh)
 #   run.sh test      boot from the packs and smoke-test the userland
 #                    (SYSTEM=sri-ai ../userland/test.sh)
+#   run.sh nettest   with net: boot from the packs, FTP and mail with System C
+#                    (../net/test.sh)
 # "net" as a further argument connects the IMP interface (IMP 2, host 1).
 # MON=dir takes the monitor from there instead of ../seed/sri-ai (install,
 # eddt); the other modes take the one the packs were installed from
@@ -79,8 +81,9 @@ case "$MODE" in
     dectape) $SIM restart.do ;;
     rebuild) $SIM rebuild.do ;;
     test)    $SIM ../userland/test.do ;;
+    nettest) $SIM ../net/test.do ;;
     "")      $SIM diskboot.do ;;
-    *)       echo "run.sh [install|dectape|eddt|rebuild|test] [net]"; exit 1 ;;
+    *)       echo "run.sh [install|dectape|eddt|rebuild|test|nettest] [net]"; exit 1 ;;
 esac
 # TENEX's time now (for the next SRIDATE)
 if [ -n "$OWNDATE" ]; then echo $(( t + $(date +%s) - T0 )) > media/tenex-end; else rm -f media/tenex-end; fi

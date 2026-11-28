@@ -30,6 +30,9 @@ lf $E/cusps/ftp.mac      $W/src/FTP.MAC &&
 lf $E/cusps/sndmsg.mac   $W/src/SNDMSG.MAC &&
 lf $E/cusps/readmail.mac $W/src/READMA.MAC &&
 lf $E/cusps/mailer.mac   $W/src/MAILER.MAC &&
+for f in ftspar ftstop ftsufk ftscom ftsmal; do
+    lf $E/cusps/$f.mac $W/src/$(echo $f | tr a-z A-Z).MAC || exit 1
+done &&
 lf $E/cusps/netser.fai   $W/src/NETSER.FAI &&
 lf $E/cusps/stallm.fai   $W/src/STALLX.FAI &&
 lf $E/cusps/fail.fai     $W/src/FAIL.FAI &&
@@ -65,6 +68,9 @@ ESC=$(printf '\033')
   echo 'SNDMSG_SNDMSG'
   echo 'READMA_READMA'
   echo 'MAILER_MAILER'
+  # the FTP server (cusps/ftpsrv.runfil): FTSPAR is a universal the other
+  # four SEARCH, so it comes first
+  for f in FTSPAR FTSTOP FTSUFK FTSCOM FTSMAL; do echo "${f}_$f"; done
   echo 'JOBDAT_JOBDAT'
   echo 'BOOT_BOOT'
   printf '\036B\n'; echo RESET
@@ -108,6 +114,13 @@ ESC=$(printf '\033')
       echo "SSAVE 0 777 ${p#*:}.SAV"; echo
       echo RESET
   done
+  # FTPSRV (ftpsrv.runfil: LINK10 /NOINITIAL FTSPAR,FTSTOP,FTSUFK,FTSCOM,
+  # FTSMAL /G, SSAVE 0 677 FTPSRV): code below page 77, global storage from
+  # page 100, process storage from 200; nothing in page 770, where DDT would
+  # make it a debugging server on socket 1003 (ftstop.mac GO)
+  echo LOADER; echo "FTSPAR,FTSTOP,FTSUFK,FTSCOM,FTSMAL$ESC"
+  echo 'SSAVE 0 677 FTPSRV.SAV'; echo
+  echo RESET
   # BOOT, INTERLISP's bootstrap (<LISP>BOOT.SAV; BOOT.MAC: "GOTTEN INTO
   # PAGE 777"): START moves it to page 777, asks "SAVE TO FILE:" and SSAVEs
   # that one page there
