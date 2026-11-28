@@ -1,0 +1,772 @@
+SYSTEMS CONCEPTS SA-10 USER'S MANUAL  (Serial Numbers 107 and Above,
+revised March 1, 1975) -- programming chapters, plain text.
+
+Source: SA10_Users_Manual_197503.pdf
+PDF pages 3-19 (manual pages 1-10, A-1..A-6, B-1), plus an appendix of
+excerpts from the SA-10 Maintenance Manual bound into the same PDF (PDF
+pages 22-25, 31-32).
+
+How this text was made (see findings/17-sa10-and-3330.md, section F):
+running text = tesseract OCR of 150 dpi renderings, proof-read by hand
+against the page images; every register / word-format diagram was
+re-drawn by hand from 300 dpi renderings and checked bit by bit.  Page
+breaks are marked [p.N].  Notes in [brackets] are the transcriber's, not
+the manual's.  Known error in the original: the status-type code on p.6
+is contradicted by the Maintenance Manual p.4 and by all software that
+uses the SA-10 (see note at p.6).
+
+========================================================================
+[p.1]
+SA-10 USER'S MANUAL
+
+Introduction
+
+     The Systems Concepts SA-10 IBM-to-DEC Subsystem Adapter connects to
+a PDP-10 input-output bus and memory bus and to any peripheral devices
+which can be connected to a standard IBM System-360 selector channel,
+and it enables the PDP-10 to run these devices as if they were connected
+to a standard IBM System/360 selector channel.  One SA-10 simulates
+either two or four selector channels.  To run the SA-10, the PDP-10
+program compiles a channel program which contains commands to be sent to
+device controllers and pointers to data areas to be read or written.
+Then the PDP-10 starts up the SA-10 with commands sent over the
+input-output bus, whereupon the SA-10 proceeds to read the channel
+program and transfer data over the memory bus without further CPU
+intervention until the end of the channel program is reached, or an
+error occurs, or one of the instructions in the channel program requests
+that the CPU be interrupted.
+
+Channel Programs
+
+     There are three types of words in channel programs: device command
+words, data chain words, and transfers in channel.  The format of a
+transfer in channel is:
+
+                                   +-- for extended addressing option
+      0   1   2              13 14 15|16                          35
+    +---+---+---+-------------+------:-----------------------------+
+    | 0 | 1 | 0 |  (unused)   |      :         ADDRESS             |
+    +---+---+---+-------------+------:-----------------------------+
+    [the box drawn over bits 13-15 carries a dashed line at 16; with
+     the extended addressing option the address field is wider than
+     16-35.  On a KA10 only bits 18-35 matter.]
+
+     When the channel executes a transfer in channel, it transfers to
+the location specified in the address field and continues executing
+channel commands from there.  A device command word has the following
+format:
+
+      0   1   2   3   4   5   6   7  8          15 16         23 24    35
+    +---+---+---+---+---+---+---+---+-------------+-------------+-------+
+    |NMX| Z |H/X|CHN|BYT|INT|ILE| - |DEVICE CMD   |DEVICE ADDR  |  ---  |
+    +---+---+---+---+---+---+---+---+-------------+-------------+-------+
+      0  NO MEMORY XFER
+      1  [drawn as "Z"; used for packing mode on the SA10-B, see B-1]
+      2  HALT/EXECUTE
+      3  CHAIN
+      4  BYTE MODE
+      5  INTERRUPT
+      6  IGNORE LENGTH ERROR
+      7  [unused here; see A-5 (read backwards) and A-6 (byte offset)]
+
+     First bit 2 (the "halt/execute" bit) is examined to determine
+whether this command should be executed at all; if the bit is 0,
+[p.2]
+this is the end of the current channel program and the controller should
+halt, store status, and interrupt the CPU.  If this bit is a one, the
+channel proceeds.
+
+     Next the channel examines bit 4, the "byte mode" bit, to determine
+whether the data to be transferred (if any) will be entire thirty-six
+bit words, nine 8-bit bytes per two words, or thirty-two bit words with
+four eight-bit bytes per word.  In this second case, the "word count" in
+the data chain words that follow (if any) is actually a byte count.
+
+     The channel next examines bit 0 to see whether any data is to be
+transferred to or from memory in the course of executing this command.
+"Data" here includes arguments to seek commands, search commands, and so
+forth, in addition to "data" in the usual sense of information to
+actually be stored on or retrieved from the device.  If there is to be
+data transferred, bit 0 will be a 0 and one or more data chain words
+will follow this command to specify where the data is to come from or go
+to in memory.
+
+     The data transfer, if any, now happens.  The direction of the
+transfer is determined from the low bit of the command being sent to the
+device (0=read, 1=write).  Aside from this, the contents of the command
+do not directly affect channel operation.  If a length error occurs
+during the transfer, the channel examines bit 6 of the device command
+word, the "ignore wrong length" bit, to see whether it should ignore the
+error (the bit is 1) or complain about it (the bit is 0).  If it chooses
+to complain, it does so by storing status and interrupting.  If some
+other error occurs, the channel complains unconditionally.
+
+     At the conclusion of the data transfer, the channel examines bit 3
+of the device command word to see whether the command just executed was
+to be chained to another device command or not.  The channel sends this
+information along to the device, which may expect certain commands to
+have been preceeded by certain other commands in the same chain, or not
+to have been preceded by certain other commands in the same chain.
+Also, the channel uses this bit to decide whether to continue executing
+the channel program without delay (when command chaining is not
+specified) or to first
+[p.3]
+wait for the device to send a status byte which contains Device End,
+indicating that the device is completely finished with the operation
+started by the command just executed, and to further examine this
+status byte to see if it contains Status Modifier, in which case the
+channel is to skip over whatever command follows the one just executed.
+(Typically, the command just executed will be something like "search ID
+equal" on a 2314 disk, which will return "status modifier" if the ID of
+the record which is just beginning is the same as the ID sent from the
+memory of the processor, and the command which will be skipped in case
+will be a transfer in channel back to the "search ID equal" command.
+Thus, the channel would stay in a loop executing these two words until
+the ID of the record about to be read was the same as the ID of the
+record desired, whereupon the program would leave the loop and probably
+transfer the record.)
+
+     Last, the channel examines bit 5 of the device command word, the
+"interrupt" bit.  If it is on, the channel stores some status and
+interrupts the CPU.  The status which is stored will have the "program
+interrupt flag" bit set.
+
+     The format of data chain words, which are used in conjunction with
+device command words as described above, is as follows:
+[no diagram is printed here.  From the BMX example on A-3 and from the
+ software: bit 0 = last data chain word, bits 0-11 = 12-bit two's
+ complement count (so the "last" flag is the count's sign bit), address
+ in bits 12-35 of which a KA10 uses 18-35.  Early units had a 16-bit
+ count field, bits 0-15.]
+
+     The sign bit specifies whether further data chain words follow this
+one (1 means this is the last one).  The word count specifies the 2's
+complement of the number of words to be transferred (or, in byte mode,
+the 2's complement of the number of bytes to be transferred) and the
+address field specifies the address of the first word to be
+transferred.  If the address field is entirely zero and this data chain
+word pertains to a read operation (the data is being transferred into
+memory), the data should be ignored and the contents of memory should
+not be modified.  The word count field tells how much data to ignore.
+
+     Let us consider now an example of data transfer from a 2314 disk to
+memory.  In the simplest case, three commands must be sent to the disk
+controller: a seek to position the head assembly to the correct cylinder
+and select the correct head, a search to find the correct portion of the
+track (this command must be repeatedly executed until the right sector
+comes along), and a read data to transfer the data from the disk to
+memory.  The first two of these commands require data to be sent to the
+disk controller.  For the seek command,
+[p.4]
+the controller uses the information in the data sent out to tell the
+disk where the head assembly should be and to specify which head should
+be listened to.  For the search, the controller compares the information
+coming from memory with the information coming from the disk to see if
+the disk is in the correct portion of its rotation.  A simple channel
+program to execute these commands would contain eight words:
+
+Device command word: memory transfer, execute, command chain, byte mode,
+"seek" command code, desired device address.
+
+Data chain word: no further data chain words, 6 bytes to be transferred
+(i.e. word count =-6), address of the 6 bytes to be sent.
+
+Device command word: memory transfer, execute, command chain, byte mode,
+"search ID equal" command code, desired device address.
+
+Data chain word: no further data chain words, 5 bytes to be transferred,
+address of the 5 bytes to be sent.
+
+Transfer in channel back to the above device command word.
+
+Device command word: memory transfer, execute, no command chain, word
+mode, "read data" command code, desired device address.
+
+Data chain word: no further data chain words, expected size in words of
+the record, first address where record should be put.
+
+Device command word: halt.
+
+The program must also ahead of time put the data to be supplied for the
+seek and search commands into the places specified in the channel
+program.
+
+Status
+
+     As used in connection with IBM-compatible peripherals, a status
+byte is a piece of information about the state of a device transmitted
+from the device to the channel when the channel initiates communication
+to the device to send it a command, when the channel finishes
+communicating with a device after the command has been sent, or when the
+device decides on its own that something interesting has happened.  In
+the last case, the channel is not obligated to accept the status byte
+from the device if it doesn't want to.  In the SA-10, the channel will
+accept a status byte which the device transmits on its own initiative
+only when it is idle, and this sort of status is referred to as
+asynchronous status.
+
+     The first type of status is called initial selection status
+[p.5]
+and the second is called ending status.  The bits of the status byte
+have names which are independent of what type of status the byte is, but
+the exact meaning of a bit is dependent upon not only what other bits in
+the status byte are on but also upon when the status byte is generated.
+The names of the status bits, reading from left to right, are
+Attention*, Status Modifier, Control Unit End*, Busy*, Channel End,
+Device End, Unit Check*, and Unit Exception*.  The bits with asterisks
+denote conditions which are of potential interest to the PDP-10
+program, and whenever a status byte with any of those bits on is
+presented to the channel, the channel stores the status byte in memory
+and stops processing the channel program.  Any asynchronous status
+presented to the channel will be stored in memory.  Initial selection
+status, if all is well, should either be entirely zero or have Channel
+End on and Busy off.  In the second case, the command just sent to the
+device was an immediate command which requred no data transfer and
+which has already been completely executed, and this initial selection
+status is treated as if it had been ending status.  Other values of
+initial selection status indicate conditions which the program should
+know about and are stored in memory.  Ending status will be stored if it
+has interesting bits on, or if the channel detected some error during
+the execution of the command, or if the device command word in the
+channel program had the Interrupt bit on, or if the next device command
+word in the channel program says to halt.  In certain circumstances,
+upon transmitting a piece of status information to the channel, the
+device forgets the information.  Therefore, means must exist to ensure
+that status information does not get forgotten once it is stored in
+memory.  Associated with each channel in the SA-10 is a status flag
+which is set whenever the channel stores status information in memory
+and which the channel expects the program to clear once it has examined
+the status and decided what to do about it.  When the channel stores
+status, it first checks to see that the status flag is currently off.
+If it is on, it waits for it to go off.  It then stores two words:
+[p.6]
+  WORD 1
+      0   1   2   3   4   5   6   7  8          15 16         23 24    35
+    +-------+---+---+---+---+---+---+-------------+-------------+-------+
+    | TYPE  |SEL|BIP|CTL| 0 |LEN|PCI|DEVICE STATUS|DEVICE ADDR  |       |
+    +-------+---+---+---+---+---+---+-------------+-------------+-------+
+      0-1  STATUS TYPE: 0=INIT. SEL. 1=ENDING 2=ASYNCHRONOUS 3=DUMMY
+           [SIC.  Maintenance Manual p.4 gives the stored code as
+            0=Ending, 1=Initial selection, 2=Asynchronous, 3=Dummy, and
+            the BBN diagnostic SA10D.MAC, the IMSSS driver and TENEX
+            1.34 DSKPAK all expect 0 for normal ending status.  Use the
+            Maintenance Manual's code.]
+      2    SELECT ERROR
+      3    BUS IN PARITY ERROR
+      4    CONTROL ERROR
+      5    always 0
+      6    LENGTH ERROR
+      7    PROGRAM INTERRUPT FLAG
+      8-15  device status byte (ATN SM CUE BSY CE DE UC UE = 200..001)
+      16-23 device address
+
+  WORD 2
+      0                      11 12 13 14 15|16                         35
+    +-------------------------+--+-----+---:---------------------------+
+    |        WORD COUNT       |- |     :   :     COMMAND ADDRESS       |
+    +-------------------------+--+-----+---:---------------------------+
+                                  [13-15: for extended addressing option]
+    [left label of the drawing reads "2" in the scan; the field is the
+     12-bit count field of the data chain word, bits 0-11]
+
+at the base address plus four times the channel number plus one and plus
+two.  After storing the status, the channel will wait for the program to
+clear the status flag before returning to its normal idle state unless
+this status was stored as a result of the Interrupt bit being on in a
+device command word in a channel program, in which case after storing
+the status the channel continues executing the channel program.
+
+     Also associated with each channel is a priority interrupt enable
+flag, a go flag, and a status request flag.  A channel will request an
+interrupt on the channel which is assigned to the SA-10 as a whole
+whenever its priority interrupt enable flag and status flag are both on
+and under no other circumstances.  All four of the flags associated with
+each channel can be directly set or cleared by the PDP-10 program, so it
+would seem that if the PDP-10 program wants to cause a channel to
+request an interrupt, it need merely turn on the status flag and priority
+interrupt enable flag for that channel, and this will in fact cause an
+interrupt.  However, this also creates timing problems because the
+status flag will be on without the channel having stored any status
+information in memory (except it's possible that the channel did store
+status just about the same time that the program turned on the status
+flag).  To avoid this, the program should never turn on the status flag
+(though it is expected to clear it after examining the status that was
+stored).  Instead, there is a status request flag which the program can
+turn on.  If the channel is idle when the status request flag is turned
+on, the channel will generate some dummy status, store it in memory, and
+turn on the status flag and thereby cause an interrupt (if it is enabled
+and the SA-10 has a channel).  The channel itself clears
+[p.7]
+the status request flag whenever it stores status in memory.  If the
+channel is running at the time the status request flag is turned on,
+sooner or later it is going to store some sort of status in memory of
+its own accord, thereby causing the interrupt which the program desired
+when it turned on the status request flag.
+
+     As for the other information in the status stored in memory, the
+Select Error bit means that no device responded to an attempt to select
+the device address given in the Device Address field; the Device Status
+field is meaningless.  The Bus In Parity Error bit means that some byte
+of information transmitted to the channel by the device had bad parity.
+The Control Error bit means that some unexpected sequence of control
+signals which the channel could not deal with was received.  The Length
+Error bit signifies that the amount of data which the channel program
+told the channel to transfer was either more or less than the amount the
+device expected.  The Program Interrupt bit indicates that this status
+was stored as the result of the Interrupt bit having been on in a device
+command word in the channel program; furthermore, the status will be
+error-free ending status.  The Device Status and Device Address fields
+give the most recent values of these numbers, which should be considered
+in the light of the previously described bits.  The Word Count field
+gives the present value of the word count and the Command Address points
+to the device command word in the channel program which follows the one
+which caused the error.  There may be one or more data chain words
+between the bad device command word and the one the Command Address
+field points at.  If there is only one, the information in the Word
+Count field of the stored status and the Word Count and Address fields
+of the data chain word can be used to determine what word of memory was
+about to be transferred at the time the status was stored.
+
+I/O Bus Commands to the Channel
+
+     The only instructions used in normal operation of the SA-10
+[p.8]
+are CONO and CONI (CONSO, CONSZ).  The format of the CONO is:
+
+      18  19  20 ...... 25  26  27   29  30  31  32  33     35
+    +---+---+-------------+---+--------+---+--------+---------+
+    |RST|CME|             |CLK|FUNCTION|S/C|CHAN SEL|   PIA   |
+    +---+---+-------------+---+--------+---+--------+---------+
+      18     RESET SA-10
+      19     CLEAR MEMORY ERRORS
+      26     CLOCK CONTROL
+      27-29  FUNCTION:  0 NO-OP
+                        1 [blank]
+                        2 [blank in this drawing; "halt I/O", see A-6]
+                        3 RESET CHANNEL
+                        4 GO FLAG
+                        5 STATUS REQUEST FLAG
+                        6 STATUS FLAG
+                        7 INTERRUPT ENABLE
+      30     SET/CLEAR (1 = set) [also clock start/stop/step with 26]
+      31-32  CHANNEL SELECT
+      33-35  PIA
+
+     When the go flag is turned on, if the channel is idle, it picks up
+the contents of the base address plus the channel number times four and
+executes it.  This word will typically be a transfer in channel to the
+real channel program, which will be elsewhere.  Once the channel has
+started running, it will continue until that channel or the entire SA-10
+is reset, or until an error occurs, or until it hits a halt in the
+channel program.  Once having stored status, the channel will do no
+further processing until the program clears the status flag.  If the
+program sets the go flag before clearing the status flag, the channel
+will begin executing the new channel program in preference to storing
+status in response to the status request flag, which in turn will be
+done in preference to accepting and storing asynchronous status from
+some device.  When a device reports that is is unhappy, in many cases the
+program must issue a sense command to find out why before issuing any
+other commands to that device, and it is a programming convenience to be
+able to set up a channel program to read back a device's sense data and
+to execute that program before the channel does anything else.  To do
+this, do not clear the status flag until after examining the status
+which has been stored, and if you decide to issue a sense command, set
+up that channel program and turn on the go flag and then clear the
+status flag.
+
+     The operation of status and status request flags is described more
+fully under Status.  The program should never turn on the status flag
+and it never has to turn off the status request flag.
+
+     The priority interrupt enable flag must be on for a particular
+channel to be able to request an interrupt.  (Of course, the SA-10 must
+also be assigned to some channel and the interrupt system and that
+interrupt channel must be turned on.)
+
+     A particular channel in the SA-10 may be reset, in which case it
+will stop doing whatever it is doing (if anything), send out a System
+[p.9]
+Reset signal to all the devices which are connected to it, and then be
+in its normal idle, wherein it waits for its go flag or status flag to
+be turned on or for some device to present asynchronous status.
+
+     Also, the entire SA-10 may be reset, which is equivalent to
+resetting each of its channels, clearing the memory error flags, and
+starting the SA-10 clock.
+
+     If the clock control bit is on, bit 30 is also examined.  If it is
+on, the SA-10 clock is started if it is not running.  If bit 30 is off
+and the clock is running, it is stopped.  If bit 30 is off and the clock
+is stopped, one clock pulse is generated.  The clock must be running for
+normal operation of the SA-10.
+
+     The clear memory error bit clears the non-existent memory flag and
+the parity error flag and has no other effect.
+
+     The format of the halfword read by CONI, CONSO, AND CONSZ is:
+
+      18  19  20  21  22  23  24  25  26  27  28  29  30  31  32  33  35
+    +---+---+---+---+---+---+---+---+---+---+---+---+---+---+---+------+
+    |PIR|PAR|NXM|IE0|IE1|IE2|IE3|GO0|GO1|GO2|GO3|SF0|SF1|SF2|SF3| PIA  |
+    +---+---+---+---+---+---+---+---+---+---+---+---+---+---+---+------+
+      18     PRIORITY INTERRUPT REQUEST
+      19     PARITY ERROR
+      20     NON-EXISTENT MEMORY
+      21-24  INTERRUPT ENABLE, channels 0-3
+      25-28  GO FLAG, channels 0-3
+      29-32  STATUS FLAG, channels 0-3
+      33-35  PIA
+    [The installation notes say CONI 274 "should give a one in bit 17 if
+     the unit is properly connected".]
+
+     The priority interrupt request bit means that the SA-10 is
+requesting an interrupt for some reason, (assuming the SA-10 is assigned
+to an active priority interrupt channel): either the non-existent memory
+flag, or the parity error flag, or some channel's status flag and
+priority interrupt enable flag are on.
+
+     The non-existent memory flag and parity error flag mean,
+respectively, that some channel attempted to reference non-existent
+memory and that a word was read from memory with bad parity.  If either
+of these bits is on, the SA-10 will perform no further memory cycles
+until they are cleared.  Any channel which subsequently tries to access
+memory (and also the channel which originated the erring reference, if
+it was a read) will hang until the memory error flags are cleared.  The
+channel which originated the erring reference can be determined as
+described under Diagnostic Features.
+
+     The priority interrupt enable, go and status flags for each channel
+are all directly available in the conditions.  The low three
+[p.10]
+bits give the number of the priority interrupt channel to which the
+SA-10 is assigned.
+
+Diagnostic Features
+
+     Various registers and busses in the SA-10 can be read with DATAI.
+The things which can be read are divided into six groups; which of these
+groups will be read is selected by a CONO before the DATAI:
+
+      CONO bits 30-32 = SELECT DIAGNOSTIC READ FUNCTION (0-5)
+
+     The formats of the words read in by DATAI is:
+
+      function  bits 16-17      18 ...                             35
+      0:        CHAN NUMBER  |  CBUS (18-25)  | MICRO-P.C. (26-35)
+      1:        MEMORY ADDRESS (16-35)
+      2:        MU0  MU1     |  MEMORY BUFFER LEFT HALF
+      3:        --   PARITY  |  MEMORY BUFFER RIGHT HALF
+      4:        CLK RUN  MEM BUSY | SAME AS FOR CONI
+      5:        [a row of maintenance signals: ... WRITE, MUX, MEM...,
+                 AD-..., IO-..., RE-..., PRA ..., MA, MA; not legible
+                 enough to transcribe and not needed]
+
+     Words 0 and 5 will read back as garbage while the SA-10 clock is
+running, but words 1 through 4 can be read at any time.  If the SA-10
+performs a reference to non-existent memory or detects a word with bad
+parity in memory, the number of the channel originating the memory
+reference is in the memory user bits, MU0 and MU1, the address is in the
+Memory Address, and the word read or about to be stored is in the
+memory buffer.  The parity bit shows the bit read from memory on a read
+but is always zero on a write.  The significance of the other
+information read in by DATAI is explained in the SA-10 Maintenance
+Manual.
+
+     DATAO is used to set the contents of the SA-10's micro-instruction
+register.  This instruction must not be executed while the SA-10 clock
+is running.  For an explanation of the format of SA-10
+micro-instructions, refer to the SA-10 Maintenance Manual.
+
+========================================================================
+[p.A-1]
+SA10-A ADDITIONS
+
+Block Multiplexor Mode
+
+     The Block Multiplexor Mode provides the ability to overlap data
+transfers and device waiting periods, such as seeks and rotational
+delays, in a nearly optimal manner with little program overhead.
+
+     In this mode the CPU maintains a separate command list for each
+device.  When the channel encounters a wait condition when processing a
+command, such as a seek requiring arm motion, the channel saves the
+address of the next command and enters a wait loop.  When a device
+completes execution of a function, the corresponding command list is
+reactivated at the saved address.  The CPU is interrupted only when the
+entire list has been processed or if an error occurs.
+
+     The CPU can specify the Block Multiplexor Mode for each channel by
+setting bit 0 in the corresponding base address word.  This word now
+points to a device list instead of a command list.  The device list
+contains one entry for each device, in one of the formats shown below.
+
+      0          7  8  11 12 13 14 15|16                   35
+    +-------------+------+-----+-----:--------------------+
+    | Device Addr | 1101 |  x  |     : Command Addr       |  Start Device
+    | Device Addr | 1110 |  x  |     : Command Addr       |  Waiting On Device
+    | Device Addr | 1111 |  x  |     : Command Addr       |  Terminated Device
+    |      x      | 0000 |  x  |     :       x            |  End Of List
+    +-------------+------+-----+-----:--------------------+
+                               [14-15: for Extended Addressing Option]
+
+     The CPU enters a "Start Device" word in the device list and sets
+the GO flag.  The channel responds when idle by scanning the device list
+for a start entry.  When one is found, command
+[p.A-2]
+execution begins at the address specified.  If a chained command is
+executed for which a channel end is received without a device end, the
+device list entry is rewritten to the "wait" state with the command
+address field pointing to the next command to be executed.  The search
+of the device list is resumed (since the GO flag may have been set more
+than once) until another "start" or the end of list is found.  When
+asynchronous status is received while in the idle loop, if it contains
+an error or no device end it is stored and reported as usual.
+Otherwise the device list is searched for a word in the "wait" state
+with a matching device address field.  If found, command processing is
+resumed, otherwise the status is stored and reported.
+
+     If an error or halt is encountered while processing commands, the
+device list entry is set to the "terminated" state.
+
+     In addition, if the high order (sign) bit is on in the halt
+command, the channel will not wait for the status flag to be cleared
+before proceeding to the idle loop.  This permits processing commands
+for another device concurrently with interrupt service.
+
+Example
+
+     Assume two 3330-type disk drives, device addresses 30 and 31.  It
+is desired to read a record from device 30, cylinder 1, head 3, record 2
+into INBUF, and write OUTBUF onto device 31, cylinder 5, head 6, record
+4.  The CPU sets up data as shown below and sets GO.
+[p.A-3]
+BASE:   BYTE (12)6000(24)DEVLST          ;POINTER TO DEVLST IN BLOCK MUX. MODE
+STW1:                                    ;STATUS WORD 1 STORED HERE
+STW2:                                    ;STATUS WORD 2
+STW3:                                    ;USED BY CHANNEL
+
+DEVLST: BYTE (8)30(4)15(24)D30LST        ;START, POINTER TO DEV 30 COMMANDS
+        BYTE (8)31(4)15(24)D31LST        ;START, POINTER TO DEV 31 COMMANDS
+        0                                ;END OF LIST MARKER
+
+D30LST: BYTE (8)70,7,30                  ;SEEK
+        BYTE (12)-6(24)SEEK30            ;POINTER TO SIX BYTE SEEK ARG
+        BYTE (8)70,43,30                 ;SET SECTOR
+        BYTE (12)-1(24)SECT30            ;POINTER TO SECTOR
+D30LUP: BYTE (8)70,61,30                 ;SEARCH ID EQUAL
+        BYTE (12)-5(24)SRCH30            ;POINTER TO FIVE BYTE SEARCH ARG
+        BYTE (12)2000(24)D30LUP          ;LOOP IF WRONG RECORD
+        BYTE (8)40,6,30                  ;READ DATA (WORD MODE)
+        BYTE (12)-RECLEN(24)INBUF        ;POINTER TO BUFFER
+D30HLT: BYTE (8)200                      ;HALT WITHOUT HANGING
+SEEK30: BYTE (8)0,0,0,1,0,3
+SECT30: BYTE (8)40
+SRCH30: BYTE (8)0,1,0,3,2
+INBUF:  BLOCK RECLEN
+
+D31LST: BYTE (8)70,7,31                  ;SEEK
+        BYTE (12)-6(24)SEEK31            ;POINTER TO SIX BYTE SEEK ARG
+        BYTE (8)70,43,31                 ;SET SECTOR
+        BYTE (12)-1(24)SECT31            ;POINTER TO SECTOR
+D31LUP: BYTE (8)70,61,31                 ;SEARCH ID EQUAL
+        BYTE (12)-5(24)SRCH31            ;POINTER TO FIVE BYTE SEARCH ARG
+        BYTE (12)2000(24)D31LUP          ;LOOP IF WRONG RECORD
+        BYTE (8)40,5,31                  ;WRITE DATA (WORD MODE)
+        BYTE (12)-RECLEN(24)OUTBUF       ;POINTER TO BUFFER
+D31HLT: BYTE (8)200                      ;HALT WITHOUT HANGING
+SEEK31: BYTE (8)0,0,0,5,0,6
+SECT31: BYTE (8)140
+SRCH31: BYTE (8)0,5,0,6,4
+OUTBUF: BLOCK RECLEN
+
+[The OCR separated labels, code and comments on this page; the listing
+ above is reassembled from the three columns and checked against the
+ image.  The D30LUP/D31LUP labels sit on the search command, as the
+ TIC "LOOP IF WRONG RECORD" requires.]
+[p.A-4]
+[A drawing of the same example: BASE -> DEVLST; status words; device 30
+ and 31 command lists with their argument blocks (cylinder/head, sector
+ number, cylinder/head/record#) and data buffers; "0 MARKS END OF LIST".
+ No information beyond A-3.]
+[p.A-5]
+     When the GO flag is set the channel finds the "Start" for device 30
+and performs the seek.  When Channel End occurs, DEVLST is altered to
+BYTE (8)30(4)16(24)D30LST+2 and the scan resumes, finding the "Start"
+for device 31.  That seek is then issued, and on Channel End DEVLST+1 is
+altered to BYTE (8)31(4)16(24)D31LST+2.  The channel finds the zero at
+DEVLST+2 and idles.  When Device End is received from device 31, the
+matching wait is found at DEVLST+1 and the set sector is issued.  On
+Channel End DEVLST+1 is set to BYTE (8)31(4)16(24)D31LST+4.  When the
+seek completes on device 30, its set sector is similarly given.  If
+device 30 reaches its rotational target first, search, read, and halt
+are done and status is stored.  The channel then waits for device 31 to
+reach the desired position.
+
+Read Backwards
+
+     This command acts like a read, except that bytes are stored in
+memory in reverse order, from right to left, decrementing the address
+after each transfer.  In BYTE mode, the low two bits of the specified
+byte count (for each data chain word) are used to position the first
+byte so that the last byte is stored in bits 0-7.  Bits to the right of
+the first byte are zeroed.  In WORD mode, bit 7 of the command is used
+to indicate a record containing an odd number of words, and causes the
+right half of the first byte read to be discarded.
+
+Improved Error Recovery
+
+     Certain error conditions, such as an uncorrectable read error on a
+3330, are retried automatically.  The channel keeps a pointer to the
+first word of the last command, and resumes execution at that address
+upon controller request.  If the error is recovered in this manner, the
+program will receive no indication anything was wrong except through the
+error counts maintained by the controller.
+[p.A-6]
+     Some controller faults, such as an uncorrectable control store
+error, result in an inability to complete a signaling sequence.  The
+channel responds by issuing a selective reset and reporting a control
+check to the CPU.  If a memory error occurs, the program can cause a
+selective reset, along with the control check indication, by giving a
+"reset" CONO with bit 30 set.  A HALT I/O instruction may be simulated
+by giving a "reset" CONO with bit 29 off and bit 30 set.  This function
+stores no status of its own.
+
+Miscellaneous
+
+     If bit 7 is set on a BYTE mode control or write command, the first
+byte is taken from positions 16-23.  This permits the same data to be
+used as an argument to a seek command and a subsequent search ID
+command.
+
+========================================================================
+[p.B-1]
+SA10-B ADDITIONS
+
+     Two additional data transfer modes are provided, making a total of
+four.  The mode of a transfer is determined by bits 1 and 4 of the
+device command word governing the transfer:
+
+        Bit 1   Bit 4   Mode
+          0       0     WORD
+          0       1     BYTE
+          1       0     NATURAL
+          1       1     TAPE COMPATIBILITY
+
+     Two memory words are broken into data bytes when writing, or formed
+from data bytes when reading, as shown below according to the mode.
+(Byte 0 is the first; in a partial byte, bit 0 is the leftmost.)
+
+  Mode      First memory word                Second memory word
+            0-7  8-15 16-23 24-31 32-35      0-7  8-15 16-23 24-31 32-35
+  WORD      B0   B1   B2    B3    B4<0-3>    B5   B6   B7    B8    B4<4-7>
+  BYTE      B0   B1   B2    B3    xxx        B4   B5   B6    B7    xxx
+
+            0-7  8-15 16-23 24-31 32-35      0-3     4-11 12-19 20-27 28-35
+  NATURAL   B0   B1   B2    B3    B4<0-3>    B4<4-7> B5   B6    B7    B8
+
+            0-7  8-15 16-23 24-31 32-35      0-7  8-15 16-23 24-31 32-35
+  TAPE C.   B0   B1   B2    B3    B4<4-7>    B5   B6   B7    B8    B9<4-7>
+
+  [B4<0-3> = the left (high-order) four bits of byte 4.  In TAPE C. mode
+   each word is five bytes, the fifth carrying bits 32-35 in its low
+   four bits (TM10 "core dump" compatible).  BYTE mode: bits 32-35 are
+   not transferred (xxx).]
+
+========================================================================
+APPENDIX: excerpts from the SA-10 MAINTENANCE MANUAL (same PDF, pages
+22-25 and 31-32; maintenance-manual pages 1-4, 10-11).  Only the parts
+that bear on programming are transcribed.
+
+[MM p.1] One SA-10 can simulate four IBM selector channels; the SA-10 is
+also available in a two channel version.  At the heart of the SA-10 is
+a microprocessor with a 16 bit instruction word and 763 [sic?] words of
+read-only memory (ROM).  Each subchannel has associated with it a ROM
+instruction address register (IAR), and the microprocessor alternates
+between them.  ... the standard algorithm runs them in an eight-clock
+cycle as follows: 0,1,0,2,0,1,0,3, giving the first two subchannels a
+higher data rate capability.  For a definition of the outboard
+interface, refer to IBM publication GA22-6974-1, "IBM System/360 and
+System/370 Interface -- Channel to Control Unit, Original Equipment
+Manufacturers Information".
+
+[MM p.2] A0-A3: four 24 bit registers used for manipulating memory
+addresses and word counts ... The first three registers are sometimes
+referred to as WC (word count), CA (current address), and PC (channel
+program counter); the fourth register saves the PC for retry purposes.
+MA: a 22 bit sink for addresses to PDP-10 memory.  BUF: a FIFO used to
+buffer data to and from the I/O control unit; the capacity is 16 bytes.
+TDS: two digits of temporary storage that can form the right half of
+the byte whose left half is bits 32-35 of an R register ... used to
+halve the data byte that crosses the word boundary of a 36 bit PDP-10
+word.
+
+[MM p.3] CHANNEL FLAGS.  Four bits per channel are visible both to the
+microcode and to the PDP-10.
+        000 GO FLAG (also called BUSY)
+        001 STATUS REQUEST FLAG
+        010 STATUS FLAG
+        011 INTERRUPT ENABLE
+OPERATION STATUS BITS, as seen by the ON and OFF instructions:
+        000 STATUS TYPE bit 0      001 STATUS TYPE bit 1
+        010 SELECT ERROR           011 BYTE MODE (four bytes per word)
+        100 CONTROL ERROR          101 not used
+        110 LENGTH ERROR           111 PROGRAM INTERRUPT
+where the two TYPE bits are decoded as follows:
+        00 Dummy   01 Asynchronous   10 Initial selection   11 Ending
+None of the above bits do anything in the channel except BYTE MODE.
+Warning: when the operation status bits are gated onto the CBUS to be
+used as a source, they appear somewhat differently.  The first two bits
+are inverted and BYTE MODE has been replaced by another signal.
+        C0 NOT STATUS TYPE bit 0   C1 NOT STATUS TYPE bit 1
+        C2 SELECT ERROR            C3 BUS IN PARITY ERROR
+        C4 CONTROL ERROR           C5 0
+        C6 LENGTH ERROR            C7 PROGRAM INTERRUPT
+[MM p.4] the status code, in its complemented form, now becomes:
+        00 Ending   01 Initial selection   10 Asynchronous   11 Dummy
+This CBUS format of the status bits is the one used when the channel
+stores a status byte in PDP-10 memory.
+[transcriber: this is the code the software uses; p.6 of the User's
+ Manual has 0 and 1 the other way round.]
+CHANNEL FLAGS as a CBUS source: C0 GO (BUSY), C1 STATUS REQUEST,
+C2 STATUS FLAG, C3 not used, C4 WORD COUNT OK (no overflow), C5 TIMER
+(25.6 usec), C6-C7 not used.
+
+[MM p.10] Once a block transfer is initiated, the transmission of bytes
+is controlled by SERVICE IN requests from the control unit ... The SA-10
+is equipped to handle the High-Speed Transfer Feature where DATA IN
+requests alternate with SERVICE IN.  If a control unit with the IO Error
+Alert Feature sends DISCONNECT IN because it is bewildered, the PANIC
+bit is set in the subchannel, causing a jump to microcode location 0004
+(for that channel only).  MEMORY: ... a 36 bit data register (MB), a 22
+bit address register (MA), parity circuitry ... The memory interface
+can only be doing one memory cycle at a time.
+
+[MM p.11] IO BUS.  DATAO is used to load the CR register for diagnostic
+purposes, and should be issued only when the clock is off ... DATAI
+reads the diagnostic bus back to the PDP-10 ... The inputs to the
+diagnostic bus must have been specified by a previous CONO, which
+information is saved in the CON register ...  CONO has several
+functions.  If bit 18 is on, the SA-10 is reset (see RESETS, below).  If
+bit 26 is on, bit 30 is interpreted as a clock control function. ... A
+flag write sequence (bit 27 on) is also shown.  A subchannel reset (bit
+27 off, 28 on) is similar.  The PI channel number is stored as part of
+the CON register.  If bit 19 is on and there has been a memory error,
+MC-CONTIN will be set, allowing the memory interface to continue and
+reset the error flags.  CONI is very straightforward; it merely enables
+the cable drivers where the information bits are already gated.
+RESETS.  The most drastic flavor of reset is the term RSTA which is
+caused by SA-10 power up, PDP-10 general reset, or a CONO with bit 18
+true.  RSTA sets the RESET flip-flop which is guaranteed to stay true
+through one complete 1600ns major cycle.  RESET forces CLEN true and
+jams a GOTO 0 into CR.  A CONO with bit 27 false and bit 28 true is
+synchronized by SCH-RST-RQ and SCH-RST, waits for the right channel
+number to come around on the NXT-SCA lines, then jams a GOTO into CR.
+The bottom two bits of the GOTO are bits 29 and 30 of the CONO.  As
+mentioned above, a DISCONNECT IN from a control unit causes a GOTO 0004.
+[transcriber: so CONO functions 2 and 3 (bit 27 = 0, bit 28 = 1) are
+ four microcode entry points selected by bits 29-30: 2/clear, 2/set
+ (= HALT I/O per A-6), 3/clear, 3/set (= reset channel; with bit 30,
+ selective reset + control check per A-6).  "Reset channel" on p.8 is
+ function 3.]
+
+[MM p.1 "763 words" is as OCR'd and not checked against the image.]

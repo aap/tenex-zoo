@@ -1,0 +1,666 @@
+=== Thomas_JSYS_traps_1975 page 1 ===
+
+      JSYS Traps—A TENEX mechanism for
+      encapsulation of user processes*
+
+      by ROBERT H. THOMAS
+      Bolt Beranek and Newman Inc.
+      Cambridge, Massachusetts
+
+
+INTRODUCTION                                                does this in a way that removes the logical distinction
+                                                            between resources which are “local” and those which are
+The JSYS Trap mechanism is an extension to the TENEX         “remote”. This applies to both the user at the “command
+operating system¹,² which enables a process** to define and  language” level and his programs at the “executing
+control the virtual machine seen by other processes. Using  process” level.
+the mechanism, a process can control the execution envi-       An important part of the RSEXEC environment is a
+ronment of other processes by providing them with a vir-     distributed, multi-Host file system which allows files to be
+tual machine that enlarges, restricts or completely          referenced without requiring Host specification. That is, a
+redefines the “standard” virtual machine provided by         process need not be aware of the location within the net-
+TENEX.                                                      work of files it uses in order to access them. Whenever a
+  The controlling process does this by declaring that it    process attempts an operation involving a non-local file,
+wishes to “monitor” (trap) selected system calls (JSYS’s)     the operation is dispatched across the network to a
+when executed by other (inferior) processes. When a moni-    cooperating process running on the appropriate remote
+tored process attempts to execute one of the calls specified Host. As a result, existing “subsystems”, such as text edi-
+it is suspended and the monitoring process is notified.     tors, assemblers and compilers, need not be rewritten to
+After gaining control, the monitoring process may take      operate in the multi-Host environment.
+whatever action it finds necessary. For example, it may        We initially conceived of RSEXEC as an evolutionary
+choose to perform the call itself on behalf of the trapped  system whose development would require considerable ex-
+process. Alternatively, it may allow the trapped process to perimentation. Consequently, we decided that, at least
+perform the call itself, or it may first modify the call    initially, the RSEXEC environment would not be imple-
+parameters and then allow the trapped process to resume     mented as part of the normal TENEX operating system.
+normal execution of the system call.                        Rather it would be provided by “ordinary user” processes
+  Mechanisms similar to JSYS traps have been proposed       which would act on behalf of processes attempting to ac-
+in the context of TENEX and elsewhere.³,⁴ The motivating     cess non-local resources. To provide the environment in
+forces that transformed the JSYS trap mechanism from        this way it is necessary that ordinary user processes be
+an idea to a design and implementation for TENEX were       able to intercept system calls made by other processes
+the requirements placed on TENEX by the Resource            before the operating system itself acts upon them. JSYS
+Sharing Executive (RSEXEC) system.⁵ The RSEXEC               traps were implemented to provide such an encapsulation
+system is being developed as part of a research project in  mechanism.
+distributed computation.                                      Although the JSYS trap mechanism was strongly moti-
+  One of the goals of RSEXEC is to enable the various       vated by the RSEXEC application, it represents an im-
+TENEX Host computers† on the ARPA Computer Net-             portant and powerful addition to the TENEX operating
+work⁶,⁷ to function together as a single, multi-host TENEX   system which is useful in a general manner in applications
+system. RSEXEC provides an environment within which         requiring a controlled execution environment. This paper
+the resources available to a user are enlarged to include   describes the trapping mechanism and records design and
+those beyond the boundaries of his local TENEX Host. It     implementation decisions that were made in adding it to
+                                                            the existing TENEX operating system. In doing so, the
+___________                                                 paper describes some aspects of TENEX not previously
+                                                            reported.
+* This work was supported by the Advanced Research Projects Agency of
+the Department of Defense under Contract No. DAHC15-71-C-0088.   The next section is a brief sketch of the TENEX virtual
+** Almost any of the common definitions for the term process is adequate machine. Following that, the JSYS trap mechanism is
+for the needs of this section. TENEX supports the concept of a tree struc- described in more detail. First, it is described in terms of
+tured process hierarchy described more fully in subsequent sections. the properties we wanted it to exhibit and the constraints
+With the exception of when it interacts with other processes, a TENEX that consistency with the existing TENEX virtual ma-
+process proceeds asynchronously as if executing on its own machine. chine placed upon it. Next, we describe the user’s view of
+† There were thirteen TEXEX Hosts on the ARPANET as of October
+1974.
+
+                                                       351
+
+=== Thomas_JSYS_traps_1975 page 2 ===
+
+352      National Computer Conference, 1975
+__________________________________________________________________________________________________________________
+
+
+JSYS traps. Finally, we view its implementation. The        process communication:
+paper concludes by comparing the trapping mechanism
+with similar features in other operating systems.            1. Communication by direct process control whereby
+                                                                one process modifies the state of another.
+                                                                The state of a process includes its execution status
+                                                                (i.e., running, suspended by another process, blocked
+THE TENEX VIRTUAL MACHINE                                       for input/output, etc.), program counter (PC), active
+                                                                registers (ACs) and the contents of its address space.
+                                                                A process can modify the PC and ACs of other
+  TENEX is a time-shared operating system developed by           processes and can start, stop and destroy them. The
+BBN to run on the DEC PDP-10 processor augmented                 capability for direct process control is defined by the
+with paging hardware. TENEX provides a multi-process             process hierarchy; processes may directly control
+job structure with software program interrupt capabilities,     only their inferiors.
+advanced file handling features and an interactive and        2. Communication by pseudo-interrupt whereby one
+carefully human-engineered command language. At                 process transmits an interrupt signal to another.
+present (October 1974) there are fourteen TENEX                  The signalling process specifies the target process
+systems. This section focuses on the system call and multi-     and an interrupt channel. To receive the signal
+process facilities of the TENEX virtual machine. Readers        properly, the receiving process must have previously
+interested in other aspects of TENEX are referred to the        “armed” the specified interrupt channel by activat-
+literature.¹,²,⁸,⁹,¹⁰                                           ing it, assigning it a priority, and specifying a routine
+  A user process running under TENEX executes on a vir-         to be executed whenever a signal for the channel oc-
+tual machine similar to a PDP-10 processor¹¹ with 256 K          curs. The identity of the signalling process is not
+words of virtual memory. The direct input/output instruc-       conveyed as part of the interrupt signal. In addition
+tions of the PDP-10 are not available to user processes.         to other processes, a process may receive pseudo-
+Rather, the virtual machine provides input/output               interrupt signals from devices such as terminals and
+facilities which are considerably more powerful and so-         as a result of its own execution (e.g., arithmetic
+phisticated.                                                    register overflow).
+  All of the virtual machine facilities* are accessed via a  3. Communication through shared memory whereby
+system call machine instruction, JSYS,** which was add-          communicating processes read and write from the
+ed to the PDP-10 processor for TENEX. The JSYS                   same memory.
+instruction accomplishes a transfer of control from a user      The paging hardware partitions memory into pages
+process to the monitor routine that implements a                of 512 words each. Each process sees a linearly ad-
+particular system call in a single instruction time. The        dressable virtual memory of 512 pages which is de-
+hardware interprets the address field of the JSYS instruc-       fined by a memory map with an entry for each page.
+tion as an index into a transfer vector called the JSYS dis-     Each map entry describes a page in the process ad-
+patch vector. The JSYS dispatch vector occupies exactly 1       dress space: an indication of whether the page exists,
+page (512 words) in the monitor address space.***                its physical location (i.e., current location in core or
+TENEX users have come to regard the different system            secondary storage) and the type of access the process
+calls supported by the JSYS instruction as separate             has to the page. Processes can arrange to share por-
+instructions. Thus, one speaks of the “Byte In” JSYS and         tions of their address spaces by system calls that
+the “Open File” JSYS, etc. This convention is used               manipulate memory maps. For example, process A
+throughout the remainder of this paper.                         can share page 3 of its address space with page 5 of
+  When a user logs into TENEX a job consisting of a             process B; any change to the shared page made by
+single process is created for him. By using appropriate         either process will be seen by both.
+system calls that process may create other processes which
+themselves may create further processes, etc. TENEX
+provides a separate virtual machine with its own address      The multi-process features play an important role in
+space for each such process. Each process has exactly one   standard TENEX operation. The process created for the
+immediate superior (its creator) and may have any           user at login time runs the TENEX command language in-
+number of immediate inferiors (processes it has created).   terpreter (EXEC). When a user invokes a subsystem (e.g.,
+Thus the process hierarchy is tree-structured; the root of text editor) or a program of his own, the EXEC creates a
+the tree being the process created at login time.          process, whose initial virtual memory contains the
+  TENEX currently provides three mechanisms for inter-     program. After starting it, the EXEC blocks until the
+                                                           process terminates (see Figure 1). One interesting
+___________                                                subsystem is IDDT, an interactive, “invisible” debugger,¹²
+* With the exception of the pager trapping facilities that implement the which runs in a process inferior to the EXEC and superior
+virtual memory and which are invisible to user processes.   to the process(es) being debugged. IDDT uses TENEX
+** pronounced JAY-sys                                      facilities for memory sharing and direct process control to
+*** For addresses greater than 511, the address is interpreted as an index enable a user to monitor (examine registers, address space,
+into the user process address space and the process is dispatched to a
+routine in its own address space.
+
+=== Thomas_JSYS_traps_1975 page 3 ===
+
+                                                                                                      JSYS Traps      353
+
+
+etc.) and control (start, stop, place “breakpoints”, modify         3. The traps set for a process should be inherited by its
+address space, etc.) the execution of a process in a manner           inferiors. That is, when a process is created, it should
+that is transparent to the process.                                  be subject to the same traps as its creator. Addi-
+                                                                     tionally, when traps are set for a process, they should
+                                                                     also be set for all existing processes inferior to it. This
+DESIGN CONSIDERATIONS                                                ability to set traps indirectly allows a process to con-
+                                                                     trol the virtual machine seen by all its inferiors
+  Our goal was to add to TENEX a facility enabling one                without requiring that it know the details of the infe-
+process to control the execution environment of another.             riors’ process structure. In addition, it prevents a
+The mechanism we chose was one in which the process be-              trapped process from using inferior processes to exe-
+ing controlled is suspended whenever it attempts to exe-             cute (trapped) system calls on its behalf in order to
+cute JSYS’s (system calls) previously specified by the con-           bypass the trapping mechanism.
+trolling process to which control is then passed. The major       4. A trapping process should be able to allow a process
+constraint in designing the trapping mechanism was that it           that has been suspended as a result of executing a
+be done within the context of the existing operating                 trapped JSYS to resume “normal” execution of the
+system. Specifically, the mechanism had to be compatible              JSYS that caused the trap. This is useful in situa-
+with the TENEX virtual machine and its implementation                tions in which one process is monitoring another. For
+could not require radical departure from the approach                example, a process which may not be completely
+taken to the rest of TENEX. Of course, its implementation             trustworthy could be encapsulated by a monitoring
+should not require excessive per process storage, should in-         process which would trap operations that are
+volve minimal overhead to processes not using it, and                potential security violations in order to prevent it
+should not be excessively costly to those that do use it.             from writing “private” data to a “public” or non-
+  The following summarizes the major considerations that             secure “area”. The monitoring process would allow
+influenced definition of the JSYS trap mechanism:                     the inferior to resume execution of such an operation
+                                                                     only after checking the call parameters to ascertain
+  1. The capability of a process for setting JSYS traps               that the operation is “safe”.
+     should be limited to processes inferior to it in order      5. Control should propagate up the process hierarchy
+     to provide a measure of protection that is consistent           from controlling process to controlling process. When
+     with the TENEX process hierarchy.                               a process attempting to execute a particular JSYS is
+  2. A process setting traps for another should be able to           suspended, control should be passed to the nearest
+     specify an arbitrary subset of JSYS’s to be trapped              superior in the hierarchy that requested to trap that
+     rather than being required to specify only all or no            JSYS. If that process resumes the suspended process
+     JSYS’s. This enables the inferior process to execute            without changing its PC and execution status, control
+     efficiently, incurring the overhead of being trapped            should pass to the next superior in the hierarchy han-
+     only for those system calls the superior is interested          dling that JSYS. Should each controlling process in
+     in intercepting. In addition, it provides a measure of           the hierarchy resume the trapped process without
+     convenience for the trapping process; it need be                resetting its PC, “normal” execution of the JSYS
+     programmed only to handle those JSYS’s it is                     should be resumed. This insures that each process in
+     interested in. Furthermore, to allow for generality             the hierarchy wishing to trap the JSYS has a chance
+     and flexibility a process should be able to dy-                  to handle it. Additionally, it prevents a process from
+     namically remove traps it has set. It should not, of            bypassing the trapping mechanism by creating infe-
+     course, be able to remove traps set by other                     riors and then trapping and immediately resuming
+     processes.                                                      their calls executed on its behalf.
+                                                                 6. The trapping mechanism should be transparent to
+                                                                     the trapped process. In particular, the execution of a
+                                                                     given JSYS should appear to be the “same” to the
+[FIGURE: Process trees during login, edit, finish edit, debug program P, and run program P.]
+                                                                     executing process whether or not the JSYS is trapped
+                                                                     by a superior process. This permits existing programs
+                                                                     to run in a trapping environment without requiring
+                                                                     that they be rewritten.
+                                                                 7. To allow for flexibility and generality, a process
+                                                                     should be able to use JSYS traps to control its
+                                                                     various inferior processes differently. That is, it
+                                                                     should be able to specify a different set of JSYS’s to
+                                                                     be trapped for each inferior.
+ Figure 1—The process structure for a user job changes throughout the
+ course of a TENEX session. The TENEX EXEC (command language
+interpreter), which resides in the top process in the job process hierarchy,  The transfer of control from the trapped process to the
+   creates and manages other processes as the user’s requests dictate  trapping process involves suspension of the former and no-
+
+=== Thomas_JSYS_traps_1975 page 4 ===
+
+354      National Computer Conference, 1975
+
+
+[FIGURE: Three circles labelled A, B, and C connected vertically.]     mentation complexity required to support the capability
+                                                                     was unjustified.
+
+
+                                                                     USERS VIEW OF THE TRAPPING MECHANISM
+
+
+                                                                       The trapping mechanism was made available to user
+                                                                     processes by augmenting the virtual machine with several
+                                                                     new JSYS’s (system calls). The basic calls are sum-
+                                                                     marized below in an informal notation that conveys their
+                                                                     meaning while avoiding the details of TENEX program-
+                                                                     ming. Values returned by a call are indicated on the left
+                                                                     side of an “=” sign.
+                                                                       To set or remove JSYS traps the following calls are
+                                                                     used.
+Figure 2—Process A may not directly set traps for Process C. However,
+     process C inherits any traps set by process A for process B                   set-traps (proc, trap-spec)
+                                                                                  remove-traps (proc, trap-spec)
+
+tification of the latter. We chose to have notification of the        Proc is the process ID of an immediately inferior process
+trapping process occur via a pseudo-interrupt signal. Two             and trap-spec is the address of a table specifying the
+other approaches suggested themselves:                               JSYS’s for which traps are to be set or removed. A process
+                                                                     can declare the channel on which it wishes to receive
+  1. The trapping process could use a periodic polling               pseudo-interrupt signals resulting from JSYS traps by the
+     procedure to look for processes suspended as the                 call:
+     result of traps it had set; or
+  2. The trapping process could execute a system call                                  set-trap-channel (chn)
+     causing it to block until the “next” trap occurred.
+                                                                     where chn is a channel number for the interrupt channel.
+  The first alternative was rejected immediately on effi-              The call to determine the source of a trap pseudo-inter-
+ciency grounds because it requires a “busy wait” by the               rupt is:
+trapping process. The second was judged to be less flexible
+than the pseudo-interrupt approach because it requires the                            proc, call=trap-data ()
+trapped process to relinquish control and therefore to
+remain idle while awaiting the next trap. If this effect is          Proc is the ID of the process that was suspended attempt-
+desired, a user can achieve it in a straightforward way us-           ing to execute the JSYS call. Before such a pseudo-inter-
+ing existing system calls in conjunction with the trap               rupt can occur, the trapping process must have previously
+pseudo-interrupt. Furthermore, since the implementation              set a trap for the call JSYS in proc and declared a channel
+would be virtually identical for both the pseudo-interrupt           for trap interrupts. To respond to a trap, the trapping
+and blocking approaches, we selected the more flexible               process may use any of the operations normally available
+pseudo-interrupt approach.                                           for direct process control: it can read the parameters sup-
+  As an implementation consideration, we restricted the              plied by the trapped process, set the value (if any) to be
+ability of a process to set traps beyond that suggested in           returned to the trapped process, change its PC, modify its
+consideration (1) above. A process can directly set and              address space, change its execution status, etc. After the
+remove traps only for processes that are immediately infe-           trap has been handled, the trapped process may be
+rior to it. To allow a process to set traps for non-immediate         allowed to resume execution using the call:
+inferiors would not violate the TENEX process hierarchy.
+However, it would require a considerably more complex                              resume-trapped-proc (proc)
+implementation, particularly in terms of maintaining the
+data base required to describe the trapping situation (see           where proc is the process to be resumed.
+“Implementation” Section below). Because traps are                     A process may use the call
+inherited by inferiors in the process hierarchy (considera-
+tion (3) above) this is not a severe restriction. For                                      t=test-trap ()
+example, for the situation in Figure 2, process A may
+directly set traps for process B but not for process C;              where the value returned is either true or false, to de-
+however, any traps set for B are inherited by C. This                termine whether traps have been set for it by a superior
+restriction also prevents a process from trapping its own            process. Since all JSYS’s including those for managing
+execution of JSYS’s. While there are situations in which             traps may be trapped by superiors, this call need not vio-
+this would be useful, we felt that the additional imple-             late the transparency property (6 above) desired for the
+                                                                     trapping mechanism: A process could prevent inferiors
+                                                                     from determining whether they are being trapped by trap-
+                                                                     ping their execution of test-trap and always returning the
+                                                                     value false.
+
+=== Thomas_JSYS_traps_1975 page 5 ===
+
+                                                                                                                   JSYS Traps      355
+
+
+  An example should clarify how the trapping mechanism                          [FIGURE: RSEXEC traps a file operation by process P, communicates
+can be used. Consider the simple task of generating a fre-                       with a remote service process across a network, and resumes P.]
+quency histogram of system calls made by an arbitrary
+program. A process Q can do this by creating another
+process P to run the program and then trapping and re-
+cording the JSYS’s P executes. The following annotated
+program fragment describes Q:
+
+     .
+     .
+     .
+  (enable pseudo-interrupt-system)
+  set-trap-channel(n)               //Assign n as channel for trap
+                                    //pseudo-interrupts.
+  P=create-proc(file)                //Create P initializing its address
+                                    //space to the program stored as
+                                    //file
+  set-traps(P,ALL)                   //Set traps for ALL JSYS’s
+                                    //executed by P.
+  start-proc(P)                      //Start program execution by P.
+  wait-proc(P)                       //Wait until P terminates.
+  output(Histogram)                  //Output the Histogram array.
+     .
+     .                                                                          Figure 3—RSEXEC uses the JSYS trap mechanism to support uniform
+     .                                                                          access by a user program (process P) to local and remote files. Access to
+PSI-Handler-n:                      //JSYS trap interrupt handling               remote files is accomplished by interacting with a remote service process
+                                    //routine
+  R,i=trap-data()                    //Read trap data.
+  Histogram(i)=Histogram(i)+1        //Account for JSYS in Histogram             built a simple process to trap and examine all operations
+                                    //array.                                    that could possibly result in closing the file. He then ran
+  resume-trapped-proc(R)             //Allow P to resume normal                  the malfunctioning service process as an inferior to the
+                                    //execution of JSYS i.                      trapping process and was able to intercept the operation
+  break                             //Break from the trap interrupt.            that caused the malfunction the first time it occurred (ap-
+                                                                                proximately ten hours after the program was placed in
+  Use of the trapping mechanism in this example is rela-                        execution). We plan to add this debugging technique to the
+tively simple: process Q merely resumes P after recording                        repertoire of IDDT, the invisible debugger, such that a user
+the trap. In the distributed file system application                            can cause a program being debugged to “break” on certain
+described earlier, the process running RSEXEC uses trap-                         system calls. This technique would enable the user to gain
+ping to extend the TENEX virtual machine to support ac-                          control on, for example, all file output operations without
+cess to files remote from the local TENEX Host. It traps                         requiring that he remember and specify the program loca-
+file operations made by processes inferior to it (e.g., text                     tion of each. When the program breaks he could inspect
+editors, compilers, etc.). Whenever a file operation is                          the parameters, perhaps request IDDT to execute the call
+initiated that requires access to a remote file, RSEXEC                          and inspect the result, and then allow his program to
+sends a request across the network to a cooperating                              proceed to the next breakpoint.
+“service” process at the proper Host instructing it to exe-                        A somewhat different use of the trap mechanism would
+cute the operation on behalf of the inferior process (See                       enable a user to use programs written by others with the
+Figure 3). Operations that can be handled locally are                            assurance that doing so would not compromise the se-
+passed directly to the local operating system by RSEXEC.                         curity of his data. For example, he could encapsulate such
+After the operation has been performed RSEXEC resumes                            programs in a controlled environment which selectively in-
+the inferior process, by properly incrementing its PC and                        hibits output operations by trapping them and allowing
+providing return parameters (if any). Because the trap-                          only those directed to “legitimate” destinations to
+ping activity is transparent, the inferior process can uni-                      continue. He could even intercept and prevent use of more
+formly access all files, both local and remote, without                          subtle techniques for leaking information such as those
+regard for their location within the network.                                   recently noted by Lampson.¹³
+  Other applications for the trapping mechanism readily
+suggest themselves. JSYS traps have proven to be a power-
+ful debugging aid. For example, a complex program, which
+was believed to have been debugged and which is run                              IMPLEMENTATION
+continuously on TENEX as a service “demon” process,
+began to malfunction by closing a critical data file for no                        The implementation of the JSYS trap mechanism is
+apparent reason on the order of once a day. After unsuc-                         described in this section with the focus on approach rather
+cessfully studying program listings and using conventional                       than detail. The result is a simplified sketch of the imple-
+debugging techniques for several days, the programmer                           mentation. First, it is necessary to present as background
+
+=== Thomas_JSYS_traps_1975 page 6 ===
+
+356      National Computer Conference, 1975
+
+
+                                                                    area are mapped via a resident monitor page map;
+                                                                    references to the job and process private areas are mapped
+[FIGURE: A JSYS X instruction in user address space transfers         via a page map for the process private area.
+through the JSYS dispatch vector to X in monitor address space.]       Implementation of the trapping mechanism specified in
+                                                                    the previous section was feasible for TENEX because only
+                                                                    a finite number of system calls (512) are possible* and all
+                                                                    system calls “pass through” a single point in the system:
+                                                                    the JSYS dispatch vector.
+                                                                      To implement JSYS traps, the dispatch vector, formerly
+                                                                    a page shared by all processes in the system, was made
+                                                                    process private. Trapped processes have a modified dis-
+                                                                    patch vector. Entries corresponding to trapped JSYS’s
+                                                                    point to a “trap and interrupt” routine and those for un-
+                                                                    trapped JSYS’s point to the standard monitor routines for
+                                                                    those calls. We saw two ways to make the dispatch vector
+   Figure 4—The JSYS instruction uses the JSYS dispatch vector to    private:
+       accomplish a transfer from user to monitor address space
+                                                                      1. Make a minor (hardware) modification to the JSYS
+                                                                         instruction so that it uses as its dispatch vector, a
+some facts about the JSYS instruction and the structure of               page in the process private area rather than one in
+TENEX.                                                                   the public area.
+  A TENEX process has two address spaces: A user ad-                   2. Leave the JSYS instruction unmodified. When a
+dress space where the process executes the instructions of               trapped process is running, set up the monitor map
+the user program; and, a monitor address space that is in-               entry for the JSYS dispatch vector to point to a page
+visible to the user program where the process executes                   in the per process area (the modified dispatch vector)
+monitor routines in response to system calls initiated by                and cause the pager to map references to the resident
+execution in the user address space. Transfer from user to               monitor (see above).
+monitor address space is accomplished by execution of a
+JSYS instruction with an effective address of less than 512          The primary advantage of the second approach is that it
+(see Figure 4). The processor enters “monitor mode” and              allows the trapping software to run on the existing
+uses the effective address as an index into the JSYS dis-            hardware at all TENEX installations. Its disadvantages
+patch vector to fetch two pointers; it stores the user              are two: slightly slower execution for trapped processes
+process PC and processor flags through one of the pointers          resulting from mapping each reference to the resident
+and resumes execution in monitor address space at the lo-           monitor; and severe constraints on the software for
+cation specified by the other.                                      (planned) dual processor configurations resulting from
+  Like the user address space, the monitor space for a              limitations of both the paging device and PDP-10
+process is a paged, 256K word linearly addressable space.            processor. The current implementation provides for both
+Unlike the user space, the monitor space is partitioned             alternatives, allowing each installation to choose one at
+into several areas (see Figure 5). These areas are:                  “system generation time”.
+
+  1. a process private area that holds process state in-
+     formation (PC, ACS, user address space map, etc.);
+  2. a job private area, shared by all processes in a job,
+     used for job wide data (the structure of the job               [FIGURE: TENEX monitor address space from 0 to 777777₈,
+     process hierarchy, data about files open by processes          divided into resident and swappable “public” regions,
+     in the job, etc.);                                             per job regions, and per process regions.]
+  3. a “public” area, shared by every process in the
+     system, that contains monitor routines and various
+     system wide data bases.
+
+The public area is further subdivided into in core resident
+and swappable regions. Both the process and job private
+areas are swappable.
+  The hardware paging device is aware of the organization
+of the monitor address space and, depending upon the
+area being referenced, takes different actions to complete               Figure 5—Schematic of the TENEX monitor address space
+a memory reference. References to the resident area are
+generally direct and bypass the page mapping operation              * The TENEX operating system, of course, can (and does) support more
+although the pager can be instructed to “map the resident           than 512 system operations. This is accomplished by multiplexing
+monitor” (see below); references to the public swappable             similar operations on a given JSYS by using call parameters to indicate
+                                                                    the desired operation.
+
+=== Thomas_JSYS_traps_1975 page 7 ===
+
+                                                                                                            JSYS Traps      357
+______________________________________________________________________________________________________________________________
+
+  The “trap and interrupt” routine executed when a JSYS             [FIGURE: Process hierarchy A–F with IM, TTBL, and JDVEC.]
+is trapped, suspends the trapped process and interrupts
+the proper process in the hierarchy. Should the suspended
+process be resumed without modification to its PC, the
+routine continues by searching the hierarchy for addi-
+tional processes to interrupt. The situation in Figure 6
+illustrates that the immediate monitor of a trapped
+process (i.e., the nearest superior process trapping its
+JSYS’s) is not necessarily the correct process to interrupt.
+Consider the proper sequence of events for execution of
+JSYS’s 1,2,3 and 4 by process E, assuming that all
+processes respond to the trap interrupt merely by resum-
+ing E:
+
+  JSYS 1: trap to A
+    (note bypass of immediate monitor D and inter-
+    mediate monitor C)
+  JSYS 2: trap to D, then trap to C, then trap to A
+    (all monitors in hierarchy receive interrupt)
+  JSYS 3: trap to C, then trap to A
+    (note bypass of immediate monitor D)
+  JSYS 4: trap to D, then trap to A
+    (note bypass of intermediate monitor C)
+                                                                    Figure 7—When a process attempts to execute a trapped JSYS, a “trap
+                                                                    and interrupt” routine makes use of the modified JSYS dispatch vector
+The point here is that the immediate monitor may not                (JDVEC), the name of the immediate monitor of the process (IM) and a
+have set the trap for the particular JSYS executed. The              list of JSYS’s being trapped by the process (TTBL) to determine which
+modified dispatch vector (JDVEC) is sufficient to initiate                              process to interrupt
+trap action but is insufficient, by itself, to specify the
+proper process(es) to be notified. To enable the “trap and
+interrupt” routine to complete the trap action properly,             The situation in Figure 6 is redrawn in Figure 7 to
+additional information is associated with each process:              illustrate how JDVEC, IM and TTBL are used when a
+                                                                    process executes a trapped JSYS. Assume process E
+  1. The name of the process which is its immediate                  initiates JSYS 3 and, as before, assume that all processes
+     monitor (IM);                                                  receiving trap interrupts respond by resuming E. The
+  2. A list of the JSYS’s for which its immediate monitor            following sequence of events occurs (refer to Figure 7):
+     has set traps (TTBL).
+                                                                      1. E is dispatched through its JDVEC to the “trap and
+                                                                         interrupt” routine.
+                                                                      2. IM of E is process D; D is not trapping E’s execution
+[FIGURE: Process hierarchy A–B–C–D–E, with F below A;                       of JSYS 3 (from E’s TTBL); bypass D.]
+A trapping 1,2,3,4 and 3, C trapping 2,3, D trapping 2,4.
+                                                                      3. IM of D is C; C is trapping JSYS 3; interrupt C and
+                                                                         suspend E;
+                                                                      4. C resumes E;
+                                                                      5. IM of C is A; A is trapping JSYS 3; interrupt A and
+                                                                         suspend E;
+                                                                      6. A resumes E;
+                                                                      7. IM of A is null; dispatch E to standard monitor
+                                                                         routine for JSYS.
+
+                                                                      Setting and removing traps for a process is accom-
+                                                                    plished by a recursive routine that “walks” over the
+                                                                    process hierarchy appropriately updating JDVEC, IM and
+                                                                    TTBL for the process and its inferiors. Reconsider the
+                                                                    situation of Figure 7; the effect of
+
+                                                                                   set-traps (C, JSYS-2-and-5)
+
+Figure 6—The immediate monitor of a trapped process is not necessarily
+  the correct process to handle a JSYS trap. For example, execution of
+   JSYS 1 by process E should initiate a trap to process A, bypassing    executed by process B is shown in Figure 8. Removing
+                 intermediate monitors D and C                      traps is the trickier of the operations, as care must be
+
+=== Thomas_JSYS_traps_1975 page 8 ===
+
+358       National Computer Conference, 1975
+______________________________________________________________________________________________________________________________
+
+[FIGURE: Process hierarchy A–F showing changed IM, JDVEC, and TTBL.]  To reduce this overhead, the implementation minimizes
+                                                                    the number of dispatch vectors the system must maintain
+                                                                    by sharing them among processes whenever possible.* All
+                                                                    untrapped processes share the same modified dispatch
+                                                                    vector which is a page in the resident region. Furthermore,
+                                                                    the routine that sets and removes traps is careful to insure
+                                                                    that a process and all of its inferiors having the same im-
+                                                                    mediate monitor share the same dispatch vector. Figure 9
+                                                                    shows how dispatch vector sharing relations change as
+                                                                    traps are set and removed.
+                                                                      As we have described the implementation, a process
+                                                                    whose execution of certain JSYS’s is trapped can execute
+                                                                    untrapped JSYS’s without incurring overhead due to the
+                                                                    trapping mechanism. Because the overhead resulting from
+                                                                    execution of a trapped JSYS strongly depends upon the
+                                                                    situation,** it is impossible to give a single, simple
+                                                                    measure of how expensive trapping is. However, a com-
+                                                                    parison of the times required for a process to execute a
+                                                                    given (nontrapped) JSYS and to execute the same JSYS
+                                                                    for a well-defined, “best case” trapping situation
+                                                                    represents a useful measure of the trapping overhead.
+                                                                      The time required to execute JSYS X is:
+
+ Figure 8—Note the changes in IM, JDVEC, and TTBL for processes C,      2 μsec  (=time to accomplish transfer from user to
+  D, and E resulting from process B setting traps for JSYS’s 2 and 5 for          monitor space; usually insignificant)
+                         process C                                    +CPU time to execute system routines that implement
+                                                                        call X
+
+taken to restore to JDVEC the normal dispatches for only             The time required when JSYS X is trapped by only a
+those JSYS’s no longer trapped by any process in the
+hierarchy. The following cases (refer to Figure 7) illustrate
+the nature of the problem:
+                                                                    [FIGURE: Three process hierarchies showing dispatch-vector sharing.]
+  1. remove-traps (B, JSYS-1) executed by A:
+     Restore the normal dispatch for JSYS 1 to JDVEC of
+     B,C,D,E;
+     Remove JSYS 1 from TTBL of B and C
+  2. remove-traps (B, JSYS-2) executed by A:
+     Restore the normal dispatch for JSYS 2 to JDVEC
+     for B and C;
+     C and D trap JSYS 2, hence do not modify JDVEC
+     of D and E;
+     Remove JSYS 2 from TTBL of B and C
+  3. remove-traps (E, JSYS-2) executed by D:
+     E’s execution of JSYS 2 is trapped by A and C,
+     hence do not modify JDVEC C of E;
+     Remove JSYS 2 from TTBL of E.
+
+  Moving the JSYS dispatch vector from a resident page
+shared by all processes to a swappable page in the process
+private region adds to system memory management                     Figure 9—To minimize the number of JSYS dispatch vectors that must
+overhead by:                                                          be maintained, TENEX ensures that processes share dispatch vectors
+                                                                                            whenever possible
+
+  a. increasing paging activity—modified dispatch vec-               __________
+     tors must be swapped into core as the corresponding            * Two processes can be made to share a page by setting the correspond-
+     trapped processes execute; and                                 ing map entries in their memory maps to point to the same physical page
+  b. placing increased demand for storage on the swap-               of memory.
+     ping medium to hold the numerous dispatch vectors.             ** i.e., the number of superior processes trapping the JSYS, the actions
+                                                                    they take in response to the trap interrupt, and “unrelated” factors such
+                                                                    as how heavily loaded the system is when the trap occurs.
+
+=== Thomas_JSYS_traps_1975 page 9 ===
+
+                                                                                                            JSYS Traps      359
+
+
+single process that eventually returns control to the trap-          subroutines. The “linkage” to an “external” subroutine,
+ped process is:                                                     such as one implementing a MULTICS “system function”
+                                                                    is not established until the routine is called for the first
+  2 μsec   (insignificant here)                                      time during program execution. At the first call a “fault”
+  +CPU time to execute system routines that implement               occurs that activates a dynamic linking procedure. As a
+    call X                                                          result, various “system” and “user” file directories are
+  +1.7 msec   (=CPU time required to pass control from               searched for the routine. When (if) the routine is found,
+    trapped to trapping process and back; determined by             the linkage is made such that subsequent calls of the
+    counting instructions making “best case” assump-                 routine do not cause a “fault” and then normal execution
+    tions)                                                          of the subroutine call is resumed. Dynamic linking is moti-
+  +CPU time trapping process uses in response to trap                vated largely by the desire to support and encourage
+  +2 process wakeups*                                               modular programming.
+                                                                      The dynamic linking mechanism of MULTICS can be
+It is clear that the (percentage) overhead incurred by trap-         used to substitute “non-standard” routines for the “stan-
+ping JSYS X is a strong function of the complexity of                dard system” routines by placing such routines in the file
+JSYS X. Measurements made for the “Byte IN” JSYS (a                   directories that are searched and (or) by specifying al-
+moderately “quick” call that reads the “next” byte from               ternative directory “search paths”. Use of dynamic link-
+an open file) for the situation in which the trapping                ing in this way could approximate some capabilities JSYS
+process immediately resumes the trapped process shows               traps offer. However, there are significant differences that
+the untrapped operation to be 3 to 10 times faster than the           should be noted. First, the “set-up” procedure is different
+trapped one.** By using highly tuned, tightly coded                  and, in practice, would probably deter use of linking in
+routines rather than the existing, “general purpose” moni-           this way. The set up involves storing a file for each call to
+tor routines to transfer control among the processes, we             be intercepted in an appropriate “user” file directory. The
+estimate that the 1.7 msec figure could be halved. This               MULTICS system provides many ways of accomplishing
+would result in halving the overhead in trapping the “Byte           a given function. As a result, in order to provide an execu-
+IN” operation. Our experience with the trapping                      tion environment for a given program it is necessary to
+mechanism has shown that the delay resulting from the               know which of the many possible routines the program
+two process wakeups is the most significant component of             uses for each of the functions to be controlled. This,
+the overhead. This component is largely due to the current           together with the potential for file naming conflicts, sug-
+TENEX scheduling algorithms which treat the two                     gests that implementation of software to provide a con-
+processes as independent, whereas, in reality, they operate          trolled environment within which arbitrary users may run
+in a tightly coupled, coroutine-like fashion. We feel that a         programs of their choice would be decidedly non-trivial.
+significant reduction in trapping overhead would result by            Secondly, the linking activity takes place within the
+modifying the TENEX scheduler to support coroutine-like              context of a single process. The multiple process nature of
+transfer of control between processes whereby one process           the trapping mechanism makes hierarchies of execution
+could relinquish the processor (i.e., its remaining CPU              environments relatively easy to implement. Consider, as
+quantum) and its memory resources (used to hold its                  an example, the situation of a debugging environment
+working set) to another process without invoking the                 (such as IDDT provides) existing within a multi-host file
+“normal” processor and memory management operations.                 system environment (such as RSEXEC provides); system
+                                                                    calls would be interpreted first by the process implement-
+                                                                    ing the debugging environment and then by the process
+DISCUSSION                                                          implementing the file system environment. It is difficult
+                                                                    to see how dynamic linking could be used to implement
+  The features we are familiar with in other systems that            such a hierarchy of execution environments. Finally, the
+most closely approximate the JSYS trap mechanism are                linking mechanism is designed to serve as a subroutine
+“dynamic linking” in MULTICS¹⁴,¹⁵ and “facility calls” in             linkage mechanism. The kind of “controlling” actions a
+the operating system being developed by Project SUE.¹⁶,¹⁷            “substitute” routine can take are constrained to be
+The intended uses of these features are somewhat dif-               consistent with the subroutine discipline. Furthermore,
+ferent from those of JSYS traps and of each other; thus              once a link is established it generally exists for the dura-
+the capabilities they provide, while similar in some                tion of the computation. In this sense, JSYS traps are
+respects, exhibit significant differences.                           more “dynamic” in that they may be set and removed
+  In MULTICS all “system calls” are made by invoking                 repeatedly.
+                                                                      Project SUE at the University of Toronto is developing
+___________                                                         an operating system in which system resources and
+* Time for TENEX to “notice” that the trapping process has been inter- services are provided by dedicated “system” processes.
+rupted, should be awakened and given the CPU and, later, that the     The “facility call” concept was developed to meet the in-
+trapped process has been resumed and should be awakened.            terprocess communication requirements presented by
+** The large variance is due to the fact that it is sometimes necessary to
+read a file page from secondary storage into the monitor file buffer to
+complete the read operation.                                        such a system organization. To request a service a process
+
+=== Thomas_JSYS_traps_1975 page 10 ===
+
+360      National Computer Conference, 1975
+
+
+issues a facility call. As a result it is blocked until the          R. S. Tomlinson and J. D. Burchfiel who constructively
+process responsible for the service completes the request.          commented on the JSYS trap design and on the imple-
+Thus, the virtual machine seen by a process is defined by            mentation approach; D. C. Allen and R. S. Tomlinson
+the processes which respond to the facility calls it makes.          whose knowledge of the TENEX monitor was invaluable
+Because facility calls can be used by all processes for in-          during the debugging phase; and R. E. Schantz, T. A.
+terprocess communication the distinction between “user”              Standish, and W. R. Sutherland who constructively com-
+and “system” processes is a weak one. That is, a so called            mented on the presentation of this paper.
+“user” process could provide service for another user
+process in much the same way a TENEX process can use
+JSYS traps to provide services for another process that are          REFERENCES
+not directly supported by the operating system. Unlike
+JSYS traps, facility calls (as described in References 16
+and 17) cannot be used to redefine existing system calls.             1. Bobrow, D. G., J. D. Burchfiel, D. L. Murphy and R. S. Tomlinson,
+Therefore the approach one would take to provide a con-                 “TENEX, a Paged Time-Sharing System for the PDP-10,” Com-
+trolled execution environment would be somewhat dif-                    munications of the ACM 15, 3, pp. 135-143, March 1972.
+ferent than that using JSYS traps. It would involve                   2. Murphy, D. L., “Storage Organization and Management in
+reprogramming the processes that provide the functions to               TENEX,” AFIPS Conference Proceedings, Vol. 41, 1972 AFIPS
+be controlled. The extent to which this is feasible would               Press, Montvale, New Jersey, pp. 23-32.
+depend upon where the functions of interest are provided:             3. Thomas, R. H., A Model for Process Representation and Synthesis,
+at a low level by “standard” system processes, or at a high              Ph.D. Thesis, Department of Electrical Engineering, M.I.T., June
+level by user processes. As noted earlier, a requirement of             1971. (Also available as Project MAC Technical Report TR-87.)
+the JSYS trap mechanism was that it enable all standard               4. Bernstein, A. J. and P. Siegel, Hardware for Level Structure Operat-
+system functions to be intercepted without modifying the               ing Systems, Technical Report 21, State University of New York at
+way the operating system itself provides them. Because                 Stony Brook, Department of Computer Science, October 1973.
+there is no obvious analogy in facility calls to the way a            5. Thomas, R. H., “A Resource Sharing Executive for the ARPANET,”
+trap for a particular JSYS can be passed from process to                AFIPS Conference Proceedings, Vol. 42, 1973, AFIPS Press, Mont-
+process, hierarchies of controlled environments would be                vale, New Jersey, pp. 155-163.
+difficult to implement.                                              6. Roberts, L. G. and B. D. Wessler, “Computer Network Development
+                                                                       to Achieve Resource Sharing,” AFIPS Conference Proceedings, Vol.
+                                                                       36, 1970, pp. 543-549.
+CONCLUDING REMARKS                                                   7. Heart, F. E., R. E. Kahn, S. M. Ornstein, W. R. Crowther and D. C.
+                                                                       Walden, “The Interface Message Processor for the ARPA Computer
+Our experience with using the trapping mechanism has, to                Network,” AFIPS Conference Proceedings, Vol. 36, 1970.
+date, been somewhat limited. However, we feel that it                 8. TENEX JSYS Manual—A Manual of TENEX Monitor Calls,
+represents an extremely powerful operating system                      BBN—Computer Science Division, BBN, Cambridge, Massachusetts,
+facility. Although we have discussed trapping in the                   September 1973.
+context of its realization in the TENEX operating system,             9. Myer, T. H., J. R. Barnaby and W. W. Plummer, TENEX Executive
+we feel that the trapping concept is a general one which is             Language Manual for Users, BBN Computer Science Division, BBN,
+consistent with a variety of operating system philosophies              Cambridge, Massachusetts, April 1973.
+and should appear in some form in every “general pur-                10. TENEX User’s Guide, BBN Computer Science Division, BBN,
+pose” operating system. We recommend that system                       Cambridge, Massachusetts, January 1973.
+designers seriously consider providing similar, user ac-             11. Digital Equipment Corporation, PDP-10 Reference Handbook,
+cessible mechanisms for program encapsulation in future                December 1971.
+operating systems.                                                  12. Plummer, W. W., IDDT User Manual, BBN Computer Science Divi-
+                                                                       sion, BBN, Cambridge, Massachusetts, 1973.
+                                                                    13. Lampson, B. W., “A Note on the Confinement Problem,” Communi-
+ACKNOWLEDGMENTS                                                        cations of the ACM, 16, 10, October 1973, pp. 613-615.
+                                                                    14. Organick, E. I., The MULTICS System: An Examination of its
+The author wishes to thank a number of colleagues for                  Structure, M.I.T. Press, 1972.
+their contributions to the work presented above, especially          15. Vyssotsky, V. A., F. J. Corbato and R. M. Graham, “Structure of the
+                                                                       MULTICS Supervisor,” AFIPS Conference Proceedings, Vol. 27,
+                                                                       1965.
+                                                                    16. Sevcik, J. W., J. W. Atwood, M. S. Grushcow, R. C. Holt, J. J. Horn-
+                                                                       ing, and D. Tsichritzis, “Project SUE as a Learning Experience,”
+                                                                       AFIPS Conference Proceedings, Vol. 41, 1972, pp. 331-338.
+                                                                    17. Holt, R. C. and M. S. Gruschow, “A Short Discussion of Interprocess
+                                                                       Communication in the SUE/360/370 Operating System,” Proceed-
+                                                                       ings ACM SIGPLAN/SIGOPS Interface Meeting, April 1973.

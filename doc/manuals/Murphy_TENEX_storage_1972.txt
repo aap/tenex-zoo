@@ -1,0 +1,575 @@
+=== Murphy_TENEX_storage_1972 page 1 ===
+
+     Storage organization and management in TENEX
+
+
+     by DANIEL L. MURPHY
+
+     Bolt Beranek and Newman Inc.
+     Cambridge, Massachusetts
+
+
+INTRODUCTION                                             which were judged desirable. Among these were a multi-
+                                                         process job structure with software program interrupt
+In early 1969, BBN began an effort aimed at developing    capabilities, an interactive and well human-engineered
+a new time-shared operating system.* It was felt at the  command language, and advanced file handling capa-
+time that none of the commercially available systems     bilities.
+could meet the needs of the research planned and in        Reports of some of the other operating system de-
+progress at BBN. The foremost requirement of the          velopment in progress at the time suggested that con-
+desired operating system was that it support a directly  siderable advantages were obtained by generalizing the
+addressed process memory in which large list-pro-        concept of file storage and integrating process memory
+cessing computations could be performed. The cost of     with it. Earlier systems had taken the view that files
+core storage prohibited the acquisition of sufficient    were sequential streams of bytes or words, perhaps
+memory for even one such process, and the problems of    with a facility for limited random accessing built on
+swapping such very large processes in a time-sharing     top.
+environment made that solution technically infeasible      In these earlier systems, process memory was viewed
+as well.                                                 as the equivalent of the physical core memory that a
+  Paging was therefore the logical alternative, and our  program would see when running stand-alone on a
+study and experience with list processing systems¹,²     dedicated processor. Time- and core-sharing facilities
+led us to believe that using a demand-paged virtual       provided a means for several independent processes
+memory system for such computations was a feasible       to use core and processor concurrently, but the basic
+approach.                                                concepts still required, for example, a file to be “read
+  With demand paged process virtual memory added         in” byte-by-byte or block-by-block into process mem-
+to our requirements, we found no existing system which   ory.
+could adequately meet our needs. Our approach was          The file-process memory integration achieved by
+to take an existing system which was otherwise ap-       MULTICS⁴,⁵ provided an entirely different view of
+propriate and add the necessary hardware to support      these concepts, and opened up many new possibilities
+paging. The system chosen was the DEC PDP-10,³            for improved throughput, enhanced ease of pro-
+which, although not paged, was available with a time-    gramming, etc. The MULTICS segmentation concepts
+shared operating system and substantial support soft-   however, would have required substantial modifica-
+ware.                                                    tion of the address computation logic of the processor
+  Consideration was given to modifying the existing      and in other ways seemed to require a level of effort
+PDP-10 operating system to support demand paging,        inappropriate to the scale of system we could support.
+but that approach was rejected because of the sub-       Therefore, we began to examine the ways by which
+stantial amount of work which would be required,         some of these same goals could be achieved in a system
+because of the inherent constraints imbedded in the      which had only paging hardware.
+architecture of any large system, and because develop-     It was known from that outset that our system would
+ment of a new operating system would allow the in-       contain multi-level storage components. A high speed,
+clusion of a great many other features and facilities    rapid access drum would obviously be needed as the
+__________                                               swapping facility to support demand paging, and a
+                                                         larger and slower disk storage device (at least 50 million
+* The work reported here was supported in part by the Advanced
+Research Projects Agency of the DOD, and in part by BBN.  words) was planned for permanent storage. We were
+
+
+                                                     23
+
+=== Murphy_TENEX_storage_1972 page 2 ===
+
+24     Fall Joint Computer Conference, 1972
+_____________________________________________________________________________________________________________
+
+
+already using a system, the XDS-940⁶ which provided       version) are strings of up to 39 characters. All per-
+a means of “naming” process storage, and swapping         manent storage resides in files, so the first step in
+on the basis of the named elements in a process memory.  identifying any particular element of storage is to
+Although the file system was not integrated into this    specify the path name.
+process memory naming scheme, certain basic con-           It would be both cumbersome and inefficient to
+cepts, e.g., a process memory map into which named       require that the file name be used for each operation
+elements could be placed, were present.                  on a file, even though TENEX provides default con-
+  Thus, having determined that we would build a new      ventions which usually allow the user to specify only
+monitor system to achieve certain specific objectives,   the name portion of the path. We therefore provide a
+we decided to adopt a more advanced architecture and     means of associating the full path name with a small
+obtain many other useful features. In particular, we     integer called a Job File Number (JFN) which will
+realized that very little if any additional complexity   serve to identify the file over some limited period of
+was necessary in the design of the paging hardware in    time.
+order to provide the base on which a monitor with          The JFN is an important concept in TENEX and
+integrated file and process memory could be built.       deserves some further explanation. The first step in
+  The system which resulted from this development       doing any operation on a file is to execute a monitor
+effort is called TENEX, and this paper describes the     call giving as an argument the string representing the
+facilities for naming memory and dealing with named      path name of the desired file.
+memory which were developed and implemented in            Various conditions and default options are specified
+TENEX. Implementation details of the system are          at that time. If the path name correctly identifies a
+given, including the operation of the three levels of    single file, the monitor will return a JFN, and the
+storage, and the flow of data between them.              association of that JFN with the file will remain in
+                                                         effect until the user program explicitly “releases” the
+                                                         JFN (or the job is logged out). JFN’s are 18-bit num-
+NAMED MEMORY                                             bers arbitrarily selected by the system, commonly but
+                                                         not necessarily assigned sequentially upward from 0.
+                                                         The domain of a JFN is the job in which it was as-
+TENEX terms and conventions                              signed; therefore it may potentially be used by any
+                                                         process in the job (subject to various protection mech-
+  The discussion which follows will require knowledge   anisms). The system will always know what JFN’s are
+of a few of the terms and conventions used in TENEX.     in use in each job and so can assign at any time one
+The operating system provides a job structure which      known to be unique. It is possible for the same file to be
+may contain multiple processes. By a job, we mean a      associated with two or more JFN’s within the same
+set of active resources normally under control of a     job (and with JFN’s in other jobs), and this often
+single user. That set may in principle be empty, but     happens when two processes are performing concurrent
+in practice will always contain at least one process.   operations on the same file.
+  In TENEX, each process is provided with an inde-         Once the initial association of JFN and file has been
+pendent process address space, and is capable of per-   established, the JFN is used for all ensuing operations
+forming computation in parallel with other processes.   on the file, including sequential reading and writing,
+That is, TENEX processes are independent virtual         opening, closing, etc. The 18-bit JFN is a PDP-10
+machines with all necessary storage for holding the      half-word, and so is conveniently manipulated by the
+state of a computation. Various means are, of course,    system and user programs. Because the monitor system
+provided for allowing communication and control          chooses JFN’s to be indexes into system tables holding
+between processes.
+
+
+File storage naming
+
+                                                         [FIGURE: FILE NAME points to an 18-bit JFN; PAGE IDENTIFIER consists of JFN and PN.]
+  The first and most obvious memory “name” in
+TENEX is the file name. A powerful and versatile
+directory and file naming facility is provided in which
+a particular file is identified by a fixed-depth path which
+includes device, directory name, file name, extension,
+and version.
+  The identifiers in each field (except for device and                           Figure 1
+
+=== Murphy_TENEX_storage_1972 page 3 ===
+
+                                                               Storage Organization and Management in TENEX     25
+
+
+information about the relevant file, the lookup time
+on individual file function calls is very short and re-              [FIGURE: Two file pages mapped into a process map]
+quires only a range test to reject invalid arguments.
+  Having once identified a particular file and obtained
+a JFN, a process need only identify the element within
+the file and the naming process will be complete. On a
+word-oriented machine such as the PDP-10, the most
+basic element in a file is obviously the word, but since we
+are operating in a paged environment, we will want to
+identify pages. Therefore, our complete identifier is
+constructed from the JFN of a file, and the page
+number (PN) within that file, as shown in Figure 1.
+The paging facilities will allow us then to reference any
+word within that page as described below.
+
+                                                                                 Figure 3—File-to-process mapping
+File-to-process mapping
+
+                                                                    process address space represented by a map into which
+  With the naming of our file memory specified, we                  page identifiers can be put. Figure 3 shows this graph-
+next explain how this may be integrated with the                    ically. The process address space contains pages from
+address space of processes. As stated earlier, each                 two files, indicated by identifiers in the process map
+TENEX process has an independent virtual memory                     which act as pointers to the file pages.
+of 256K words, a size fixed by the 18-bit addressing
+capability of the processor. With the TENEX page
+size of 512 words, each process virtual memory there-                  There is some additional information in the map
+fore consists of 512 pages. But these pages are not fixed            slots not included in these page identifiers, and that
+storage. Rather, each page of the process virtual                    is the access permission. The TENEX paging hard-
+memory is actually a window through which one can                   ware provides independent read, write, and execute
+look at a page of “real” storage.                                   access control on each page, so when a process places
+  To specify the contents (possibly null) of these                  a file page identifier in its map, it must specify which
+windows, TENEX provides a virtual memory map,                        of these accesses (each represented by a bit) is allowed.
+with one entry for each page of the virtual memory.                 The system may further restrict the access according
+Each map location is identified by a map handle which               to arguments given when the file was opened, which
+consists of two items, the process handle (provided by               in turn are limited to combinations permitted by the
+the system when the process was created), and the page              general protection mechanisms associated with file
+number of the desired slot (Figure 2). It is important               names. Thus the access actually permitted to a mapped
+to understand that the map handle identifies a map                  page is the logical AND of the specific case access
+slot and does not represent the contents (if any) of                 request (specified by the process) and the general access
+that slot. The monitor provides two basic operations                permitted to the file (specified by information residing
+for which the map handle is necessary, obtaining the                 in the file directory).
+identifier of the present contents of the slot, and placing
+an identified page into the slot.
+  This brings us to the basic facility for file/process             Sharing named storage
+memory integration. We have constructed a file system
+in which each page can be named with a convenient                      Since the file path names identify files over the
+(one word) identifier, and we have specified a paged                 domain of all jobs in the system, it is evident that our
+                                                                    naming and mapping procedures readily provide a
+                                                                    means for sharing storage. Using the appropriate path
+                                                                    names (including legality checks), processes in two or
+           [FIGURE: Process map identifier with PROCESS ID and PN]  more different jobs can identify the same file, and each
+                                                                    can obtain a JFN for it. Nothing in the mapping pro-
+                                                                    cedures specified above requires that either process
+                                                                    be aware of the other’s access, and so each process
+                                                                    constructs an identifier and places it in its process map
+                           Figure 2                                 (Figure 4). Remember that the JFN is associated with
+
+=== Murphy_TENEX_storage_1972 page 4 ===
+
+26     Fall Joint Computer Conference, 1972
+
+
+                                                                    openings of a file (which we call frozen access) providing
+   [FIGURE: One file page shared by two process maps]                all processes request only read and/or execute access.
+                                                                    One or more openings of any type will preclude a new
+                                                                    opening for write, and one write opening will preclude
+                                                                    any new openings of any type. Thus the system guaran-
+                                                                    tees the integrity of file data by prohibiting potentially
+                                                                    conflicting access.
+
+                                                                    Copy-on-write access
+
+                                                                      One other important TENEX feature which facili-
+                                                                    tates sharing is a type of page access called copy-on-
+                                                                    write. To our knowledge, this facility was first de-
+                                                                    veloped and used on the BBN-LISP system for the
+                  Figure 4—Shared file page                         XDS-940⁷. It was developed as the result of two
+                                                                    common observations:
+a file only within the domain of a job, and so the two
+JFN’s shown are probably not the same small number.                      1. Some programs, particularly older ones, are not
+The page number (PN) shown is an absolute address                           quite reentrant. That is, they were coded with-
+within the file and will appear as the same number in                      out observing reentrant coding practices with
+both process maps. Thus two or more processes in the                       the result that some code or initial data areas
+same or different jobs can identify and map the same                       may be modified. Because of the architecture
+page of physical storage. The mechanism by which                           of the PDP-10, we in fact find many programs
+this is implemented is described below.                                    with completely reentrant code (even lazy
+  Along with this basic sharing mechanism, TENEX                            programmers usually use the stack-oriented
+provides a convention to help ensure that the access                       subroutine call and return instructions of the
+to shared or potentially shared information is logically                   machine), but with local temporaries, data areas,
+consistent. We identify two cases:                                         etc., sprinkled arbitrarily through the program.
+                                                                        2. Some programs use large initial data bases
+    1. A file contains information which must be in a                      which are common to all users, but which may
+       consistent state to be used, e.g. a symbolic text                   be modified by some users in some specific cases.
+       file. Such a file may be read concurrently by                       The principal example of this is the BBN-LISP
+       several processes, but one process modifying                        system which initially contains over 100,000
+       the file precludes any other processes reading or                   words of compiled function code (reentrant),
+       modifying it.                                                       and some common list structure. It is however,
+    2. A file contains information which, by agreement                      necessary and legal for some users and some
+       of the processes involved, can be simultaneously                    functions to modify portions of this base for
+       modified and used by several processes, e.g., a                      local operations. In fact, none of this original
+       common data base or a file used for interprocess                     base can be guaranteed immune from modifica-
+       communication.                                                      tion. For example, a list may be appended to,
+                                                                           or a compiled function may have a “break point”
+  When a process opens a file, it must specify which                        temporarily inserted.
+of these two cases applies. The system will not permit any
+file to be open both ways at the same time on the                      In TENEX, a process may specify this copy-on-
+grounds that such a situation can only result from                  write access whenever a file page is mapped into a
+disagreement among the processes on how the file is to               process. Copy-on-write is legal even if write access is
+be used, and is therefore a logical programming error.               not. A page mapped in this way will remain shared so
+The monitor will permit any number of simultaneous                  long as the process only does read or execute references.
+case 2 openings of a file (which we call thawed access),             A write reference to the page will be trapped by the
+and will allow any of the three types of access legal for            monitor, whereupon a private copy of the page will be
+the file to be used for each opening. The consistency               made, and the process map changed so that it points
+and integrity of the data in the file is the responsibility          to the copy rather than the original. Write access is
+of the processes using it.                                          then permitted to the copy, and the process’ original
+  The monitor will permit any number of case 1                       write reference is completed.
+
+=== Murphy_TENEX_storage_1972 page 5 ===
+
+                                                  Storage Organization and Management in TENEX     27
+
+
+  All of this is invisible to the process, except that it       1. A process map may contain pages from several
+may read its memory map and discover a different                  different files. In our scheme, individual pages
+identifier and access than was initially used to map the          or groups of pages may be viewed as mini-seg-
+page. This facility thus provides a means for allowing             ments, and used in similar ways.
+sharing wherever possible without penalizing un-               2. Different processes may have different access
+avoidable modifications or requiring the user program             permissions to the same file page. In particular,
+to handle them explicitly.                                        when a write reference is done to a copy-on-
+                                                                  write page, only one entry of the process map is
+                                                                  changed to address the copy.
+Examples of use of named memory
+                                                            Sequential file access
+
+  Let us consider the most common example of how              While mapping operations are readily suggested in
+file/process memory integration and sharing is used         the case of program core images, it must be noted that
+in TENEX, i.e., a file containing a commonly used            the only basic type of file access permitted under
+program. We will identify this file as PROGRAM.SAV          TENEX is page mapping. TENEX provides a num-
+(the extension SAV by convention implies a core-            ber of monitor facilities for other types of file access,
+image file). The file contains a number of pages of code     the most common of which is sequential. To implement
+and some mapping information as shown in Figure 5.          the file sequential monitor calls (e.g., byte-in, byte-out)
+The mapping information specifies where the code and        the monitor maintains a number of “window” pages
+data pages are to be placed in a process map to produce     in a separate map invisible to the user process. For
+an image of the program. A monitor routine interprets       each file with sequential operations in progress, the
+the mapping information and performs the mapping.          monitor maps the file page which is to receive or pro-
+As shown in the figure, the code and data pages are         vide the next byte. Each call from the user causes one
+arranged contiguously in the file, but may be put any-       or more bytes to be loaded from or stored into this page,
+where in the process map. In fact, the mapping shown        and a count updated to determine if a new page should
+is a common one, with data and temporary storage            be mapped. Movement through the file is accomplished
+assigned to low addresses, and reentrant code assigned      by mapping successive pages, and the sequential access
+to addresses in the upper half of the process address      module does not have to be aware of the physical device
+space.                                                     on which the page resides nor interface with I/O driver
+  One might suggest that instead of placing pointers       modules to read or write it. This modularity is very
+to the file in the process map, the file map itself be used satisfying from an operating system design point of view.
+as the process map. This would be analogous to running        As a final example, we note that processes may use
+in a particular segment in the MULTICS-type seg-            shared file pages for interprocess communication. In
+mentation scheme. But without the full power of            this case, a particular file and set of pages within the
+general segment addressing, inter-segment references       file are agreed upon by several processes, and the pages
+are not possible, and our procedure offers the following    are mapped into the address space of each of the
+advantages.                                                processes. The actual map slots chosen by the pro-
+                                                           cesses need not be the same, i.e., the shared pages may
+                                                           be put in different places in the various process address
+                                                           spaces. Since the same physical storage is seen by all
+[FIGURE: File pages mapped into a process map]              processes, any of a number of common techniques may
+                                                           be used to pass information in any direction, e.g., flags,
+                                                           ring buffers, etc.
+                                                             In itself, this procedure does not provide any direct
+                                                           means for processes to signal one another, so for
+                                                           asynchronous events the processes are required to
+                                                           periodically test flag words in one of the shared pages.
+
+                                                           IMPLEMENTATION
+
+                                                           Pager
+
+                                                             As stated above, paging hardware was designed and
+                        Figure 5                           built as part of the TENEX development, and a few of
+
+=== Murphy_TENEX_storage_1972 page 6 ===
+
+28     Fall Joint Computer Conference, 1972
+
+
+                                                            a fixed location. This “shared pages table” (SPT) con-
+                                                            tains the physical storage address, and the details of
+[FIGURE: Private and shared pointers to physical storage]   its function are described below.
+                                                              These two pointer types are shown in Figure 6. The
+                                                            third type of page table entry is the “indirect” pointer
+                                                            described in Reference 8, but it is not relevant to this
+                                                            discussion.
+                                                              One other fixed table, called the Core Status Table
+                                                            (CST), is used by the pager. For each page of physical
+                                                            core, this table contains information about recent
+                                                            references and notes if the page has been modified.
+
+                                                            Hierarchical storage considerations
+
+                                                              In any system using hierarchical storage, one is con-
+                                                            cerned with the movement of data between the various
+                                                            levels, with knowing where the current “up-to-date”
+                  Figure 6—Pointer types                    copy is, with updating lower levels, etc. It is usually
+                                                            considered essential that the address of the currently
+the characteristics of the BBN Pager are particularly        valid copy of an item of storage reside in one and only
+relevant to this discussion. The pager is placed logically   one place. This tends to conflict with the goal of sharing
+between the processor and the core memories and             which says that items of storage should be made
+translates each memory address received from the            available to many processes simultaneously. Replica-
+processor into a physical core address which is sent to     tion of addresses would appear to admit the possibility
+the memories. Control signals allow the pager to know       of unresolvable phase errors, and the updating problem
+what type of access the processor is making (read,          by itself would introduce undesirable complexity in
+write, or execute), and allow the pager to signal the       the software.
+processor when for some reason a reference cannot be          One quite elegant solution to this problem is the
+completed (e.g., the page is not in core). The virtual       hash table scheme which is shown in Figure 7. In this
+addresses received from the processor are 18-bits, and       scheme, storage addresses reside in only one place, the
+the page size is 512 words, so the pager is in fact trans-   storage hash table. Processes using an element of
+lating the high-order 9 bits of address, and passing the     storage are given the “home” (and presumably in-
+low-order 9 bits through unchanged.                         variant) address of the element, and the current loca-
+  The pager uses a set of associative registers to hold     tion at any time may be found by performing a hash
+some number of recent virtual/physical address as-          lookup into the table. Using this scheme, storage ele-
+sociations, but the source of this information is always    ments may be moved from place to place at any time,
+a “page table” in core memory. Page tables contain          and only the table entry need be changed. Also, the
+(or point to) the physical storage address, if any, of      table entry itself may be deleted when the element is
+each page of a virtual memory. Thus, each process           moved back to its home address even though one or
+virtual memory is represented by one page table. Page      more processes are still using it. In this case the hash
+table entries are one word, hence a page table for a       lookup will fail, and the monitor will have to re-create
+256K virtual memory is 512 words, or exactly one page.       the entry.
+  The pager references the relevant page table, using
+the 9 high-order virtual address bits as an index, when-
+ever the associative registers fail to contain the re-
+quested virtual address. It is capable of interpreting      [FIGURE: Hash table mapping a storage address to physical storage]
+three types of page table entries of which two are of
+interest here. The first is called a “private” pointer
+and contains a physical storage address. If this is a
+core address, the pager will load an associative register
+with the information and complete the requested
+reference. If it is any other address, the pager will
+initiate a trap to the monitor for appropriate action.
+The second type of page table entry is called a “shared”
+pointer, and contains an index into a system table at                       Figure 7—Hash table scheme
+
+=== Murphy_TENEX_storage_1972 page 7 ===
+
+                                                          Storage Organization and Management in TENEX     29
+
+
+  A second solution to the basic storage management           [FIGURE: Shared pointers from two process page
+problem is the shared pages table scheme used in              tables and a file index block point to an SPT
+TENEX and shown in Figure 6. In this scheme,                   entry containing a physical disk page address.]
+storage addresses (for shared elements) again reside
+in only one place, a fixed table called the shared pages
+table. Processes using an element of storage are given
+a fixed index ‘Y’ which identifies the SPT entry holding
+the current address. Here, also, storage elements may
+be moved from place to place by changing only one
+address, but unlike the hash table scheme, an entry
+cannot be deleted from the SPT so long as pointers
+exist which use it. Therefore a share count is required
+for each entry to record the number of pointers to it
+which have been created.
+  We considered both of these schemes and a number
+of variations for TENEX before choosing the second
+of the above approaches. An exhaustive justification
+of this decision cannot be given here, but the decision
+was based primarily on our judgment that:                            Figure 9—Two processes map a file page
+
+   1. The cost of hardware to implement the hash               consists of pages within files, so we start with an ex-
+      table scheme was somewhat higher in terms of            ample file and two of its pages as shown in Figure 8.
+      design effort and overall size and complexity.          The basic structure of the file is an index block con-
+   2. Additional (time) overhead would be incurred             taining the storage addresses of all of the data pages.
+      in making the one or more probes into the hash          This index block is in fact a page table, initially con-
+      table for each associative register reload.             taining private pointers. We assume a starting point
+   3. The resident storage requirement of the hash             where none of the file pages are mapped in any process,
+      table scheme would be greater.                          so the “one and only one” place for the storage address
+                                                              of each of these file pages is logically and properly the
+                                                              index block of the file which owns them.
+TENEX implementation—mapping                                    Next, a process requests that one of these file pages
+                                                              be mapped into its address space. The monitor uses the
+  We are now ready to show exactly how TENEX                   JFN portion of the identifier to locate the file index
+implements the file mapping operations discussed in           block, and the PN (page number) portion to select the
+the previous section, and how data flows between the           appropriate entry within it. Although our aim here is
+several levels of storage. The TENEX storage hierarchy         to have just one process using the page, we see that in
+consists of three levels, core, swapping, and file. In         fact the page must become shared at this point, that
+practice, the swapping device is a fixed head drum with        is, shared between the file and the process. Therefore,
+high transfer rate and fairly short latency time (e.g.,        the monitor will assign a slot in the SPT and place in
+less than 30 ms.). The file storage device is usually a        it the disk address obtained from the file index block.
+movable head disk with substantially greater capacity,         Simultaneously, it creates a shared pointer which
+but reduced transfer and latency speeds.                      points to that SPT slot and places a copy in both the
+  As described in the previous section, named memory           file index block and the process page table. The share
+                                                              count for the SPT slot is set to reflect the fact that the
+[FIGURE: A file index block points to two pages on disk.]      page is in use twice, once by the file, and once by a
+                                                              process. A second process wishing to use the page
+                                                              proceeds in the same manner, but now it is only neces-
+                                                              sary to create another copy of the shared pointer and
+                                                              increment the share count. This situation is shown in
+                                                              Figure 9. The subsequent reduction of the share count
+                                                              to 1 (when all processes unmap the page) will indicate
+                                                              that the SPT entry may be reclaimed.
+                                                                Some additional bookkeeping is necessary in order
+                Figure 8—File structure                       to keep track of the owner of the page, and the fact
+
+=== Murphy_TENEX_storage_1972 page 8 ===
+
+30     Fall Joint Computer Conference, 1972
+
+
+                                                              a page of real core and initiates a read of the disk
+[FIGURE: Ownership back pointers connect SPTH, SPT, and an index block.] bring in the page. The SPT slot is then changed to
+                                                              indicate that the page is in core.
+                                                                For completeness, we must note the function of two
+                                                              tables which record the state of physical core. These
+                                                              are the Core Status Tables (CST1 and CST2). For
+                                                              each page of physical core, CST1 holds the physical
+                                                              address of the next lower level of storage for the page.
+                                                              In our current example, this is a disk address because
+                                                              the page is just being read from the disk. CST2 records
+                                                              the name of the page table holding the pointer to that
+                                                              core page, which in this case is an SPT index. One
+            Figure 10—Ownership back pointers                 additional bit (not shown) is used to record whether
+                                                              the page has been modified with respect to the next
+that the file index block is in use. This is shown in          lower level of storage.
+Figure 10. The table labeled SPTH is a table parallel
+to and the same length as the SPT. For our example
+file page which was assigned slot ‘SPTN’, the parallel
+entry in the SPTH records the owning page table of             [FIGURE: A page is copied from core to drum, with SPT, CST2, CST1, and DST pointers linking the storage levels.]
+the page. This is shown as OFN and PN. The OFN
+(open file number) is the monitor internal equivalent
+of the user’s JFN, except that it identifies open files
+over the domain of all jobs in the system. The OFN is
+actually an index into a portion of the SPT which is
+reserved for index blocks, and the PN is the page num-
+ber supplied by the user. The OFN portion of the
+SPTH holds the home addresses of the currently in
+use index blocks. The monitor must always open files
+on the basis of the storage address of the index block
+as obtained from the file directory, and a search of this
+part of the SPTH is necessary to determine if the file
+is already open.
+                                                                        Figure 12—Page is swapped onto drum
+
+Inter-level data flow
+                                                                Next we consider what is necessary for the monitor
+                                                              to swap the page onto the drum. It is important to note
+  Next we show what happens when one of the pro-              that during the course of the drum write (including
+cesses references the file page which has been mapped.         latency) and for a period of time thereafter, the core
+This is shown in Figure 11. The pager interprets the           page still contains a current copy of the data, and so we
+shared pointer found in the process map, and references        may properly leave the SPT slot pointing to it. This
+the SPT. It finds, however, that the page is not in core        will prove useful in the event that a process makes
+and traps to the monitor. The monitor in turn selects          another reference to the page during this time because
+                                                              the page will not have to be read into core again. Thus
+                                                              to begin the swapout, the monitor selects a free drum
+[FIGURE: A page is read from disk into core, with pointers in SPT, CST2, and CST1.] page, initiates the drum-write operation, and updates
+                                                              CST1 to reflect the fact that the next lower level of
+                                                              storage is now the drum.
+                                                                However, we can’t discard the home address of the
+                                                              page, so one other table is required. The DST (drum
+                                                              status table) serves a function for the swapping level
+                                                              of storage equivalent to that of the CST for core. That
+                                                              is, for each page in use on the drum, the DST holds the
+                                                              address of the next lower level of storage. It also records
+                                                              whether the copy on the drum has been modified with
+      Figure 11—Page is referenced and brought into core       respect to the copy on the disk so that the monitor will
+
+=== Murphy_TENEX_storage_1972 page 9 ===
+
+                                                        Storage Organization and Management in TENEX     31
+___________________________________________________________________________________________________________
+
+
+                                                            address, but a simple interlock mechanism prevents
+                                                            any phase errors during the updating.
+
+
+                                                            Dynamic storage management
+
+                                                              One of the most important and difficult aspects of
+                                                            storage management in TENEX is the dynamic control
+        [FIGURE: Core page is released]                     of core and flow between levels of storage. The pager
+                                                            provides information on the frequency and type
+                                                            (read/write) of references made to pages in core. It
+                                                            also provides information on which of the processes
+                                                            sharing a page (i.e., having it mapped) have actually
+                                                            referenced it. A detailed description of these facilities
+             Figure 13—Core page is released                and the algorithms which have been developed to
+                                                            handle dynamic storage management is beyond the
+                                                            scope of this paper.
+
+know whether a write is necessary at some time to
+update the disk copy. Our picture of a file page with
+copies on all levels of storage is now complete (Figure      SUMMARY AND CONCLUSIONS
+12).
+  One final step is shown in Figure 13. If the page re-      This discussion has shown how named memory can be
+mains unreferenced for some period of time, the monitor      incorporated in an operating system having only paging
+will want to use the core page for some other purpose.       facilities, and how some of the advantages of segmenta-
+To do this, the monitor will move the drum address           tion are thereby obtained. Although there are limita-
+from CST1 of the page being reclaimed to the SPT             tions to this approach, it does have the advantage of
+slot, and succeeding attempts to reference the page will    considerably less complex hardware and software. To
+discover that it is no longer in core.                       date, we have not found a way to use mapping to
+                                                            provide dynamically linked library subroutines, one
+                                                            advantage which segmentation does provide. One
+Updating lower levels                                       possible solution may be to build a library of self-
+                                                            relocating subroutines and provide a convention for
+  So long as the page remains mapped by one or more          mapping them in a portion of the address space which
+processes, the share count will keep the SPT slot in use,    the calling process is not using. Unfortunately, the
+and our convention is that the page will be moved            PDP-10 processor does not provide a convenient facility
+between the drum and core as needed. This suggests           for self-relocating code.
+that some procedure may be necessary to periodically          We have found that the process memory map is an
+update the home (disk) copy of pages. This is neces-          extremely useful facility for a number of purposes. It
+sary both to guard against loss due to system crash,         is true that the 256K virtual memory eliminates the
+and because some files are mapped when the system           need for overlaying procedures in most programs, but
+starts up and are never unmapped (e.g., the disk as-         where this technique is still required, it is easily imple-
+signment bit table). In TENEX, a special system              mented simply by remapping groups of pages.
+process takes this responsibility. It periodically scans      The implementation of a three-level storage hierarchy
+the open files, finding pages which have been changed       used in TENEX has proved to be workable in over two
+since being read from the disk. File pages are backed       years of actual operation. The software complexity
+up to the disk by setting a request bit in the CST which    required for the maintenance of the various tables is
+causes the swapper to move the page to the disk in-          perhaps greater than would be required had we adopted
+stead of the drum. File index blocks must also be up-        the hash-table approach, but it has nonetheless been
+dated but require a different procedure. For these, the     a manageable and programmable system.
+backup process constructs an image of the index block
+as it would appear with no pages shared. That is, it
+finds the home address of each page and puts it in the      ACKNOWLEDGMENTS
+index block in the form of a private pointer. This copy
+is then written on the disk. This procedure is a com-        In addition to the author, T. R. Strollo, R. S.
+promise of the goal or having only one copy of a storage     Tomlinson, J. D. Burchfiel, and E. R. Fiala actively
+
+=== Murphy_TENEX_storage_1972 page 10 ===
+
+32     Fall Joint Computer Conference, 1972
+___________________________________________________________________________________________________________
+
+
+participated in the design of this implementation           3 DIGITAL EQUIPMENT CORP
+strategy. R. S. Tomlinson and J. D. Burchfiel did the            PDP-10 reference handbook Dec 1971
+logic design and checkout of the Pager. Appreciation        4 V A VYSSOTSKY  F J CORBATO  R M GRAHAM
+is also due in large measure to J. I. Elkind and D. G.          Structure of the MULTICS supervisor
+Bobrow whose inspiration, leadership, and support              Proceedings AFIPS 1965 FJCC Vol 27 Pt 1 Spartan Books
+made the TENEX project possible.                               New York
+                                                            5 R C DALEY  P G NEUMANN
+                                                              A general purpose file system for secondary storage
+                                                              Proceedings AFIPS 1965 FJCC Vol 27 Pt 1 Spartan Books
+                                                              New York
+REFERENCES                                                  6 B LAMPSON et al
+                                                              A user machine in a time sharing system
+                                                              Proceedings IEEE 54 12 Dec 1966
+                                                            7 D G BOBROW  D L MURPHY  W TEITELMAN
+   1 D G BOBROW  D L MURPHY                                   The BBN-LISP system reference manual
+     The structure of a LISP system using two-level storage   BBN April 1969 pp 3.8–3.9
+     Communications of the ACM Vol 10 No 3 March 1967        8 D G BOBROW  J D BURCHFIEL  D L MURPHY
+   2 ———                                                      R S TOMLINSON
+     A note on the efficiency of a LISP computation in a paged TENEX, a paged time sharing system for the PDP-10
+     machine                                                  Communications of the ACM Vol 15 No 3 March 1972
+     Communications of the ACM Vol 11 No 8 Aug 1968

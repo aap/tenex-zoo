@@ -1,0 +1,144 @@
+media/boot.dta: seed/system-c
+
+KA-10 simulator Open SIMH V4.1-0 Current        git commit id: 5bd68975
+system-c/simh/hardware.do-28> attach -u dc 12647 speed=2400
+%SIM-INFO: Listening on port 12647
+system-c/simh/hardware.do-39> attach sad0 media/pack0.3330
+%SIM-INFO: SAD0: new 3330-1 pack: 411 cylinders, 19 heads, R1-R5 of 2304 bytes on every track
+system-c/simh/hardware.do-40> attach sad1 media/pack1.3330
+%SIM-INFO: SAD1: new 3330-1 pack: 411 cylinders, 19 heads, R1-R5 of 2304 bytes on every track
+system-c/simh/hardware.do-41> attach sad2 media/pack2.3330
+%SIM-INFO: SAD2: new 3330-1 pack: 411 cylinders, 19 heads, R1-R5 of 2304 bytes on every track
+system-c/simh/hardware.do-42> attach sad3 media/pack3.3330
+%SIM-INFO: SAD3: new 3330-1 pack: 411 cylinders, 19 heads, R1-R5 of 2304 bytes on every track
+system-c/simh/hardware.do-43> attach sad4 media/pack4.3330
+%SIM-INFO: SAD4: new 3330-1 pack: 411 cylinders, 19 heads, R1-R5 of 2304 bytes on every track
+system-c/simh/load.do-2> attach -r dt0 media/boot.dta
+%SIM-INFO: DT0: unit is read only
+DT0: 18b/36b format, buffering file in memory
+Start addr=126733
+EDDT
+SYSLOD$G
+
+DO YOU REALLY WANT TO CLOBBER THE DISC BY RE-INITIALIZING? Y
+OK, YOU ASKED FOR IT.
+TENEX RESTARTING, WAIT...
+ NO CHECKDISK
+NO AUTOJOBS FILE
+
+TENEX IN OPERATION
+NO EXEC
+.INIT BIT TABLE.
+READ BADSPOTS FROM FILE: TTY: [Confirm]
+^Z
+.GET FILE DTA0:DLUSER.SAV [Confirm]
+
+.START.
+
+DUMP OR LOAD? L
+FILE: DTA0:USERS.TXT [Old file]
+
+DONE.
+
+INTERRUPT AT 455
+.GET FILE DTA0:EXEC.SAV [Confirm]
+
+.START.
+
+ BBN-TENEX 1.34.0, BBN-SYSTEM-C (KA10 EMULATOR, SA-10) EXEC 1.51
+@LOGIN OPERATOR  1
+ JOB 1 ON TTY10 28-NOV-75 08:56
+@ENABLE
+!MOUNT DTA0:
+!GET DTA0:EXEC.SAV
+!SSAVE 0 777 <SYSTEM>EXEC.SAV [New file]
+!COPY DTA0:DLUSER.SAV <SYSTEM>DLUSER.SAV [New file]
+!COPY DTA0:USERS.TXT <SYSTEM>USERS.TXT [New file]
+!RESET
+!GET DTA0:DUMPER.SAV
+!SSAVE 0 777 <SUBSYS>DUMPER.SAV [New file]
+!COPY DTA0:ERROR.MNE <SYSTEM>ERROR.MNEMONICS [New file]
+!COPY DTA0:BUGTAB.C <SYSTEM>BUGTABLE.BBN-SYSTEM-C;13400 [New file]
+!UNMOUNT DTA0:
+!system-c/simh/load.do-7> attach -r mta0 media/userland.tap
+%SIM-INFO: MTA0: unit is read only
+%SIM-INFO: MTA0: Tape Image 'media/userland.tap' scanned as SIMH format
+DUMPER
+
+MINI-DUMPER  13 APRIL 71
+
+DUMP, LOAD, CHECK, OR SINGLE? L
+SPECIFIC USERS? N
+INTO SAME DIRECTORY(S)? Y
+TYPE MAG TAPE UNIT NUMBER: 0
+
+Saveset name
+
+MOUNT NEXT TAPE IF ANY, TYPE C WHEN READY. TYPE N IF NO MORE: N
+
+DONE.
+!RENAME <SYSTEM>EXEC154.SAV <SYSTEM>EXEC.SAV;15400 [New version]
+!RENAME <SYSTEM>HOSTS.TXT <SYSTEM>HOST-NAME/DESCRIPTOR-FILE.TXT [New fil
+**e]
+!DIRECTORY <SYSTEM>
+
+   <SYSTEM>
+ BUGTABLE.BBN-SYSTEM-C;13400
+ DIRECTORY.;1
+ DLUSER.SAV;1
+ DSKBTTBL.;1
+ ERROR.MNEMONICS;1
+ EXEC.SAV;15400,1
+ FTPSRV.SAV;1
+ HOST-NAME/DESCRIPTOR-FILE.TXT;1
+ INDEX. ;1
+ JOBPMF.;100001,100000;T
+ NETSER.SAV;1
+ SYSJOB.RUN;1
+    .SAV;1
+ USERS.TXT;1
+
+!DIRECTORY <SUBSYS>
+
+   <SUBSYS>
+ CCL.SAV;1
+ COPYM.SAV;1
+ CREF.SAV;1
+ DELVER.SAV;1
+ DUMPER.SAV;1
+ FAIL.SAV;1
+ FILES.SAV;1
+ FTP.SAV;1
+ IDDT.SAV;1
+ JOBDAT.REL;1
+ LINK10.SAV;1
+ LISP.SAV;1
+ LOADER.SAV;1
+ MACRO.SAV;1
+ MACRO50.SAV;1
+ MAILER.SAV;1
+ PA1050.SAV;1
+ PIP.SAV;1
+ READMAIL.SAV;1
+ RUNFIL.SAV;1
+ RUNOFF.SAV;1
+ SDDT.SAV;1
+ SNDMSG.SAV;1
+ SOS.SAV;1
+ SRCCOM.SAV;1
+ STENEX.REL;1
+    .UNV;1
+ TECO.SAV;1
+ TELNET.SAV;1
+ UDDT.SAV;1
+
+!DAYTIME
+ FRIDAY, NOVEMBER 28, 1975 08:57:33-EST
+!QUIT
+.HALT TENEX.
+.
+Simulation stopped, PC: 065706
+
+Simulation stopped, PC: 066077
+sim> q
+Goodbye
