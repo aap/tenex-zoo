@@ -22,3 +22,4 @@ stand; the READMEs next to the scripts say how things are done here.
 | `20-sri-ai.md` | bringing up SRI-AIC TENEX 1.33 |
 | `22-tenex-in-the-rfcs.md` | TENEX sites, versions and network software in the RFCs, BBN reports and host tables |
 | `23-lisp.md` | which LISPs exist for TENEX in the public collections, and INTERLISP-10 running |
+| `24-sumex-ki10.md` | bringing up SUMEX-AIM TENEX 1.31.82 on the KI10: the simulator fixes, the DDMP bug of the monitor |

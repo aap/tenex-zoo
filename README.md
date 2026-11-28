@@ -5,7 +5,8 @@ built from public sources only.
 
 State: System C and SRI-AI install and run from the monitors in
 `seed/`, and rebuild them from source on themselves, identical to the seed
-(`system-c/README.md`, `sri-ai/README.md`); System C also rebuilds the
+(`system-c/README.md`, `sri-ai/README.md`); so does SUMEX, a KI10 system
+without network (`sumex/README.md`); System C also rebuilds the
 userland both use.  On the emulated ARPANET (`net/`) the two log in on
 each other with TELNET, transfer files with FTP and exchange mail; both run
 BBN's FTP server of 1975.
@@ -21,27 +22,34 @@ BBN's FTP server of 1975.
     sri-ai/rebuild.sh          on the installed (halted) SRI-AI: rebuild its monitor, about a minute
     SYSTEM=sri-ai userland/test.sh   the smoke test on SRI-AI
     net/test.sh                both installed and halted: FTP and mail between them, about 5 minutes
+    sumex/run.sh install       SUMEX (KI10): fresh packs, about 75 seconds; ends at ! as OPERATOR
+    sumex/run.sh               boot the installed SUMEX
+    sumex/rebuild.sh           on the installed (halted) SUMEX: rebuild its monitor, under two minutes
+    sumex/test.sh              install SUMEX afresh and smoke-test it, about 2 minutes
 
 | Directory | |
 |---|---|
 | `system-c/` | BBN TENEX 1.34.0, BBN-SYSTEM-C (ARPANET host 241, Dec 1975): SA-10 with five 3330-1 packs, DC10 lines, real-time clock.  `src/` has the edits to BBN's sources (`sysc.diff`, with the parameter file), the assembly and link lists; `rebuild.sh` rebuilds the monitor on the system. |
 | `sri-ai/` | SRI-AIC TENEX 1.33.23, SRI-AI (ARPANET host 66, May 1975): RP10 with eight RP02 packs, DC10 lines, no clock with the date (the do-files type it), no drum, PDP-15 or TV.  `src/` has the edits to SRI's sources (`sri.diff`, with the parameter file), the new files, the assembly and link lists; `rebuild.sh` rebuilds the monitor on the system. |
+| `sumex/` | SUMEX-AIM TENEX 1.31.82, SUMEX-AIM (ARPANET host 56, 1977) on the KI10 (`pdp10-ki`): 512K, RP10 with seven RP03 packs, two RES-10 drums, DK10 clock, DC10 lines; no network.  `src/` has the one edit to SUMEX's sources (`sumex.diff`: SUMEX's own DDMP fix of 1978); `rebuild.sh` rebuilds the monitor on the system; its userland is Lars Brinkhoff's and IMSSS's 1.31 binaries with EXEC 1.51 (`README.md`). |
 | `userland/` | what goes into `<SYSTEM>`, `<SUBSYS>` and `<LISP>` (`mktape.sh` lists every file and its origin), host table; `rebuild.sh` rebuilds the seed's userland files on System C (`README.md`); `USERLAND=userland/work/bin system-c/run.sh install` installs with the result |
-| `seed/` | binaries this project produced on TENEX from the sources in `ext/tenex`; the build starts from them: the System C and SRI-AI monitors, EXEC 1.54, SYSJOB, NETSER, the FTP server, TELNET, FTP, mail programs, PA1050, FAIL 12, INTERLISP's BOOT |
+| `seed/` | binaries this project produced on TENEX from the sources in `ext/tenex` (SUMEX's: `ext/build-tenex`); the build starts from them: the System C, SRI-AI and SUMEX monitors, EXEC 1.54, SYSJOB, NETSER, the FTP server, TELNET, FTP, mail programs, PA1050, FAIL 12, INTERLISP's BOOT |
 | `net/` | the network: two IMPs (original IMP program, simulated H316) and the line between them, `arpanet.sh`, the network test (`README.md`) |
 | `lib/` | host-side helpers (`ssave2sav.py`, `cmp36.py`), patches to the host tools, do-files both systems use (`dumphalt.do`, `halted.do`) |
 | `ext/tenex` | PDP-10/tenex: monitor sources 1.33 (SRI-AIC), 1.34, EXEC, utilities |
 | `ext/imsss` | PDP-10/imsss: the IMSSS TENEX 1.31 tape (MACRO 53A, DDT, PIP ...) |
-| `ext/build-tenex` | larsbrinkhoff/build-tenex: DECtape bootstrap, EXEC 1.51, DLUSER, DUMPER, LOADER, TECO |
-| `ext/ka10-simh` | aap/ka10-simh, branch `fable/imp`: the simulator |
+| `ext/build-tenex` | larsbrinkhoff/build-tenex: the SUMEX-AIM monitor sources, DECtape bootstrap, EXEC 1.51, DLUSER, DUMPER, LOADER, TECO |
+| `ext/ka10-simh` | aap/ka10-simh, branch `fable/imp`: the simulator (`pdp10-ka`; `pdp10-ki` for SUMEX) |
 | `ext/tools` | larsbrinkhoff/pdp10-its-disassembler: tendmp, mini-dumper, cat36 |
 
 Users after an install: OPERATOR/OPERATOR, GUEST/SECRET, account 1.  The
 console is the operator's terminal; control-C gets the EXEC.  More terminals:
-`telnet localhost 12347` (SRI-AI: 12348).  SRI-AI asks for the date at every
-start; the do-files answer with today in 1975.  `LISP` at the EXEC is
+`telnet localhost 12347` (SRI-AI: 12348, SUMEX: 12349).  SRI-AI and SUMEX
+ask for the date at every start; the do-files answer with today in 1975
+(SUMEX: 1977).  `LISP` at the EXEC is
 INTERLISP-10 of January 1976.  Shut down as OPERATOR:
-`ENABLE OPERATOR`, `QUIT`, `H`, `.`; then control-\ and `q` in the simulator.
+`ENABLE OPERATOR` (SUMEX: `ENABLE`), `QUIT`, `H`, `.`; then control-\ and
+`q` in the simulator.
 
 `doc/GUIDE.md` is a first session on the systems, every step shown as keys to
 type and what the screen then shows; `doc/notes/` has the reports written

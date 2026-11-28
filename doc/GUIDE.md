@@ -7,6 +7,9 @@ send mail, use the network, rebuild, shut down.
 * **System C** (`system-c/`): BBN TENEX 1.34.0, BBN-SYSTEM-C, December 1975.
 * **SRI-AI** (`sri-ai/`): SRI-AIC TENEX 1.33.23, May 1975.
 
+A third system, SUMEX-AIM TENEX 1.31.82 of 1977 on a KI10 (`sumex/`), has
+an older EXEC and a smaller userland; section 12 says what differs there.
+
 Both have the same userland: EXEC 1.54, TECO, SOS, MACRO 53A, FAIL 12,
 LOADER 57, DDT, DUMPER, TELNET, FTP, SNDMSG, READMAIL and a few more
 (`userland/README.md` lists every program and where it comes from).
@@ -1438,7 +1441,49 @@ says): `d` and a date such as `1/1/75`, then a RETURN, show the mail since
 then (section 9 has an example).  In an earlier session a RETURN alone had
 shown it.
 
-## 12. Things that will surprise you
+## 12. SUMEX
+
+`sumex/` is a third system, of another generation: SUMEX-AIM TENEX
+1.31.82 of 1977 on a KI10 (`sumex/README.md`).  `sumex/run.sh install`
+(about 75 seconds), `sumex/run.sh` and the shutdown work as for System C;
+`sumex/test.sh` installs afresh and tests (the packs are cleared).  Most of
+sections 2-7 applies; the differences you will notice:
+
+* **The EXEC is 1.51**, Lars Brinkhoff's build of SUMEX's EXEC, not 1.54.
+  Most commands of this guide are the same; the shutdown is `ENABLE` (no
+  password on the line), `QUIT`, `h`, `.`.
+* **The date.**  As on SRI-AI, every start asks for it, and the script
+  answers with today in 1977 (`SUMEXDATE="mm/dd/77 hh:mm"` gives another):
+
+        TENEX RESTARTING, WAIT... NO CHECKDSK
+
+        TENEX IN OPERATION
+
+         SUMEX-AIM Tenex 1.31.82, SUMEX-AIM EXEC 1.51
+         ENTER DATE AND TIME AS MM/DD/YY HH:MM -- 11/28/77 13:37
+        @
+
+  The console is then at `@`; no `^C` is needed.  Sometimes the EXEC
+  adds `PLEASE RECONFIRM:` and the date in words; that needs no answer.
+* **Terminals** on port 12349.  The console is TTY100; scanner line 0 is
+  SUMEX's logging terminal (held by `run.sh`, its output in
+  `sumex/line0.log`), so the first `telnet localhost 12349` gets line 1
+  (TTY1); `^C` there gives the EXEC, as on the other systems.
+  BUGCHKs go to line 0, among them `SCHED HALTED` at every shutdown.
+* **Fewer programs**: no SNDMSG, READMAIL, TELNET, FTP, no network.  There
+  are TECO, SOS, MACRO (MACRO 50; MACRO 53A as `MACRO53`), LOADER, FAIL,
+  UDDT, SDDT, PIP, SRCCOM, FILES, DELVER, DUMPER, CCL, RUNFIL and
+  INTERLISP (`LISP`).  The 1.34 programs of the other systems mostly do not
+  run here (SNDMSG: `Unassigned JSYS executed`).
+* **DLUSER** reports `? CAN'T CREATE USER ...` for every user it makes; the
+  users are made all the same.
+* **Magtapes are 9-track.**  DUMPER is MINI-DUMPER of 1971: a dump asks
+  `DUMP WHOLE DISC?`, `SPECIFIC USERS?`, `USERS:`, `INCREMENTAL DUMP?` and
+  one line of identification, and prints no listing.
+* **The machine is busy even when TENEX is idle**: the simulator uses a
+  whole host processor while SUMEX runs.
+
+## 13. Things that will surprise you
 
 * After LOGOUT, and whenever the terminal seems dead, type `^C` and wait
   for the `@`.  Typing before that only beeps.

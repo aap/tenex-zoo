@@ -16,6 +16,9 @@ for t in tendmp mini-dumper cat36; do
 done
 ( cd ext/ka10-simh && make pdp10-ka >/dev/null 2>&1; [ -x BIN/pdp10-ka ] ) ||
     { echo "simulator not built: ext/ka10-simh"; exit 1; }
+# The KI10 simulator, for SUMEX (sumex/); the KA10 systems do not need it.
+( cd ext/ka10-simh && make pdp10-ki >/dev/null 2>&1; [ -x BIN/pdp10-ki ] ) ||
+    echo "KI10 simulator not built (ext/ka10-simh): the KA10 systems run, but not SUMEX"
 # The IMP simulator: Open SIMH's H316 with net/h316-udp.patch (UDP errors are
 # not fatal, the IMP's ready line is repeated) and net/h316-eom.patch (the
 # host interface flags the end of a message with its last word), applied to

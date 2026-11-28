@@ -1,0 +1,43 @@
+# Every change to the SUMEX-AIM TENEX 1.31.82 sources (ext/build-tenex/mon,
+# Lars Brinkhoff's copy of SUMEX's <MON>, assembled by SUMEX's ASSA.SMX and
+# linked by LODX.SMX) for SUMEX on the simh KI10.
+#
+# mksrc.sh copies every file of ext/build-tenex/mon under its TENEX name in
+# upper case without the version (pagem.mac;8 -> PAGEM.MAC), with unix line
+# ends, applies this file with patch -p1, and adds our own files from src/:
+# SXHDR.MAC and SXEND.MAC (around STENEX.MAC: the lines SUMEX's STENEX.RUN
+# types from TTY:, so that MACRO reads them from files) and the LOADER lines
+# LODX.CMD (LODX.SMX's, with DSK: for SYS: and no FORLIB search).
+# Lines starting with # are comments; patch ignores them.
+
+# PAGEM.MAC (its newest header entry: <SCHULZ>PAGEM.MAC;7, 23 Nov 1976):
+# DDMP, which writes changed file pages back to the disk, skipped the index
+# block of every file that is closed (share count 0) but still has pages in
+# core: "TLNN 1,-1B31 / JRST DDMP1S ;CLEANED UP BY GARBAGE COLLECTOR".  The
+# garbage collector only reclaims a few pages from the head of the replaceable
+# queue, and HALT waits only for DDMP and the GC, so after a normal HALT a
+# newly written file's data page was on the disk and its index block was not:
+# after the reboot the file was empty (a save file started at location 1).
+# SUMEX removed the two instructions themselves; the same lines in their
+# later PAGEM (ext/imsss/files/mon/pagem.smx.1, <MON>PAGEM.MAC;7 of 24 Aug
+# 1981, lines 297-303; header: ";<MON>PAGEM.MAC;2 30-Oct-78 ... removed check
+# for share counts zero in ddmp9") read as below, and this is that change,
+# with their comment.  BBN 1.34 and SRI 1.33 never had the two lines.  Not
+# taken from that file: the other edit of 30 Oct 1978 (DDBAD1 calls, the
+# disk-address check moved in DDMP3) and the later ones (1979-1981).
+--- a/PAGEM.MAC
++++ b/PAGEM.MAC
+@@ -293,8 +293,13 @@
+ 	MOVE 1,SPT(10)		;IN USE, GET CURRENT ADR
+ 	TLNE 1,10		;XB ON DISK?
+ 	JRST DDMP1E		;FORGET IT
++;removed 11/1/78 as this has been the cause of checkdsk errors
++;even after the system has been brought down normally.
++;mucho gratification to Ron Roberts at IMSSS for isolating the problem.
++repeat 0,<
+ 	TLNN 1,-1B31		;NO MORE IN USE
+ 	JRST DDMP1S		;CLEANED UP BY GARBAGE COLLECTOR
++>
+ 	MOVSI 2,SPTLKB
+ 	IORM 2,SPTH(10)		;LOCK OFN AGAINST RELEASE
+ 	ULOCK SYSLCK		;RELEASE LOCK
