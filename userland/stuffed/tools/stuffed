@@ -842,6 +842,8 @@ def test_installed(progs, verbose=False):
     for p in (progs or allp):
         pd = os.path.join(STUFFED, 'progs', p)
         scripts = [('test.exp', 'GUEST', 'SECRET')]
+        if not os.path.isdir(pd):
+            die('no program %r in progs/ (names as in MANIFEST: ls progs)' % os.path.basename(pd))
         scripts += [(f, 'OPERATOR', 'OPERATOR') for f in sorted(os.listdir(pd))
                     if re.match(r'^oper\w*\.exp$', f)]
         result = []
