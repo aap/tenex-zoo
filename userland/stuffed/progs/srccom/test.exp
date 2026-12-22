@@ -1,0 +1,55 @@
+# SRCCOM: compare two small text files that differ in one line, then two that
+# are the same.  The output file names need a second RETURN (a bare ^M)
+# after the line the check types: GTJFN of a NEW output file waits for it.
+@?DELETE SCA.TXT;*
+@?DELETE SCB.TXT;*
+@?DELETE SCC.TXT;*
+@?DELETE SCD.TXT;*
+@?DELETE SCL.TXT;*
+@?EXPUNGE
+@COPY TTY: SCA.TXT
+>LINE ONE
+>LINE TWO
+>LINE THREE
+>>^Z
+quiet 2
+@COPY TTY: SCB.TXT
+>LINE ONE
+>LINE 2 CHANGED
+>LINE THREE
+>>^Z
+quiet 2
+@COPY SCA.TXT SCC.TXT
+quiet 2
+@RUN SRCCOM.SAV
+?COMPARE FILE:
+>SCA.TXT
+?WITH FILE:
+>SCB.TXT
+?MARKED LISTING TO FILE:
+>SCL.TXT
+>>^M
+?CHANGED PAGES ONLY\?
+>>N
+?DIFFERENCES TO FILE:
+>SCD.TXT
+>>^M
+?PAGES WITH CHANGES ARE: 1
+?\n@
+@TYPE SCD.TXT
+?SCA\.TXT;1 & SCB\.TXT;1
+?LINE ONE
+?CHANGED
+!\?
+@RUN SRCCOM.SAV
+?COMPARE FILE:
+>SCA.TXT;1
+?WITH FILE:
+>SCC.TXT
+?MARKED LISTING TO FILE:
+>>^M
+?DIFFERENCES TO FILE:
+>>^M
+?\n@
+!PAGES WITH CHANGES
+!\?

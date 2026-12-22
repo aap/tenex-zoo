@@ -1,0 +1,19 @@
+# EXTR: label cross-reference of MACRO/FAIL sources: it asks for an output
+# file and a file of file names (FILES.LST: TST.MAC); the labels come out sorted
+# with file and page.  TST.MAC is ours: START, LOOP, ALPHA, BETA
+put ./tst.mac TST.MAC
+put ./files.lst FILES.LST
+@?DELETE LABELS.LST
+@?EXPUNGE
+@RUN EXTR.SAV
+?OUTPUT:
+>LABELS.LST
+?INPUT:
+>FILES.LST
+?<GUEST>TST\.MAC;\d+
+quiet 5
+@TYPE LABELS.LST
+?LABEL CROSS REFERENCE LIST
+?ALPHA\s+TST\.MAC;\d+\s+PG 1\s+BETA\s+TST\.MAC;\d+\s+PG 1
+?LOOP\s+TST\.MAC;\d+\s+PG 1\s+START\s+TST\.MAC;\d+\s+PG 1
+!\?

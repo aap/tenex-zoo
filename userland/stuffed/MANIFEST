@@ -8,3 +8,16 @@ typbin    typbin.sav   <SUBSYS>TYPBIN.SAV    done
 clean     clean.sav    <SUBSYS>CLEAN.SAV     done
 sos       sos.sav      <SUBSYS>SOS.SAV       done,seed   # replaces imsss sos.sav.5
 teco-its  teco.sav     <SUBSYS>ITECO.SAV     done        # ITS TECO 886; EMACS's TECO
+delver    delver.sav   <SUBSYS>DELVER.SAV    done,seed   # BBN 12 Sep 1974 (Mann); NOT the installed IMSSS delver.sav.2 (a later, mixed-case program)
+crfile    crfile.sav   <SUBSYS>CRFILE.SAV    done
+copym     copym.sav    <SUBSYS>COPYM.SAV     done,seed   # BBN cusps copym.mac (Mar 1974); installed IMSSS copym.sav.1 is same family, other layout, not identical
+runfil    runfil.sav   <SUBSYS>RUNFIL.SAV    done,seed   # code identical to the installed build-tenex binary (SAVE vs SSAVE format, leftovers differ)
+crsref    crsref.sav   <SUBSYS>CRSREF.SAV    done
+extr      extr.sav     <SUBSYS>EXTR.SAV      done
+teco130   teco.sav    <SUBSYS>TECO.SAV      done        # TECO 1.30 (26 Jan 1976): the recommended TECO.SAV
+teco129   teco.sav    <SUBSYS>TECO129.SAV   done,seed   # TECO 1.29, the installed binary rebuilt: code identical, symbols differ
+teco130n  teco.sav    <SUBSYS>STECO.SAV     done        # SUMEX-AIM TECO 10.30 of 1977 (2 edits)
+rd        rd.sav      <SUBSYS>RD.SAV        partial     # RD on TECO 1.29; source reconstructed from the IMSSS binary
+srccom    srccom.sav   <SUBSYS>SRCCOM.SAV    done        # BBN cusps srccom.mac (Clements 1974); the installed one is the IMSSS FAIL program (SOS line numbers ignored): not a replacement
+ttytst    ttytst.sav   <SUBSYS>TTYTST.SAV    done
+notify1970 notify.sav  <SUBSYS>NOTIFY.SAV    done        # 1970 version; the installed IMSSS notify.sav.1 not compared

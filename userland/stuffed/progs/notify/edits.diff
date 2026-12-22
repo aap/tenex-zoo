@@ -1,0 +1,8 @@
+--- a/notify.mac
++++ b/notify.mac
+@@ -171,4 +171,4 @@
+ 
+ 	RELOC
+ 
+-	END
++	END EVEC

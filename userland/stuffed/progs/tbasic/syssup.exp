@@ -1,0 +1,35 @@
+# Creates the directory <SYSSUP> (open to all, as <LISP>): TENEX BASIC's
+# run-time package lives there, bcom.mac names <SYSSUP>BRTP.SAV.  Installs
+# work/out/brtp.sav there and bcom.sav as <SUBSYS>TBASIC.SAV.  Privileged,
+# run as OPERATOR:
+#   STUFFED_USER=OPERATOR STUFFED_PASSWORD=OPERATOR tools/stuffed session progs/tbasic/syssup.exp
+# (the directory creation is the one of progs/sail-t6/setup.exp)
+put work/out/brtp.sav.a5 BRTP.SAV a5
+put work/out/bcom.sav.a5 BCOM.SAV a5
+@ENABLE OPERATOR
+>>^E
+>>CREATE SYSSUP SYSSUP
+quiet 1
+>
+?SUPERPASSWORD
+>GUESS
+quiet 2
+>>^E
+>>CREATE SYSSUP,
+quiet 1
+>
+?SUPERPASSWORD
+>GUESS
+?!!
+>PROTECTION 777777
+?!!
+>
+?CONFIRM
+>
+quiet 2
+@COPY BRTP.SAV <SYSSUP>BRTP.SAV
+@PROTECTION <SYSSUP>BRTP.SAV 777752
+@COPY BCOM.SAV <SUBSYS>TBASIC.SAV
+@PROTECTION <SUBSYS>TBASIC.SAV 777752
+@DIRECTORY <SYSSUP>*.*
+quiet 3

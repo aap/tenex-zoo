@@ -1,0 +1,11 @@
+# NOTIFY (1970): send a message to terminals.  The check's own terminal is
+# TTY11; typed text is echoed once, so the message appears twice: typed,
+# then delivered to the terminal by the program, which then halts
+@RUN NOTIFY.SAV
+?TTYS:
+>11
+?MESSAGE:
+>SYSTEM GOING DOWN AT NOON
+>>^D
+?SYSTEM GOING DOWN AT NOON\s+SYSTEM GOING DOWN AT NOON\s+@
+!\?

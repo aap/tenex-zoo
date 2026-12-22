@@ -1,0 +1,2 @@
+BUILD.MAC   tenex/cusps/build.mac
+BUILDG.MAC  tenex/cusps/build.mac   # the same, with an edit (edits.diff): GUEST's directory instead of <DOC> and <SYSSUP>, for the check

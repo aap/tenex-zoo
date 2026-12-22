@@ -1,0 +1,15 @@
+# BUILD (the original, as installed) and BUILDG (the same with GUEST's
+# directory in the place of <DOC> and <SYSSUP>, for the check)
+@MACRO
+*BUILD_BUILD
+@RESET
+@LOADER
+*BUILD$
+@SSAVE 0 777 BUILD.SAV
+@RESET
+@MACRO
+*BUILDG_BUILDG
+@RESET
+@LOADER
+*BUILDG$
+@SSAVE 0 777 BUILDG.SAV

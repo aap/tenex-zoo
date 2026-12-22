@@ -344,7 +344,12 @@ NODES = ['imp49', 'linux', 'bbn-tenex']
 
 
 def rt_env(n):
-    return {'ARPA_RUN': '%s-w%d' % (BASE_RUN, n), 'ARPA_PORTOFFSET': str(BASE_OFFSET + 100 * n)}
+    # 1300 apart: arpa's ports are class base + 100*k + IMP number + offset, with
+    # classes 1000 apart, so offsets 100 (or 1000) apart put one worker's LINUX on
+    # another's BBN-TENEX (seen: TENEX up, no NETWORK ON).  Ports end at 65535.
+    if not 0 <= n <= 18:
+        die('worker numbers are 0-18 (port offset %d + 1300*N must stay below 34000)' % BASE_OFFSET)
+    return {'ARPA_RUN': '%s-w%d' % (BASE_RUN, n), 'ARPA_PORTOFFSET': str(BASE_OFFSET + 1300 * n)}
 
 
 def arpa(n, args, check=True):

@@ -1,0 +1,7 @@
+# NOTIFY (1970), imsss notify.mac.1: "LOAD AT 1000" in the source header
+@MACRO
+*NOTIFY_NOTSRC,NOTIFY
+@RESET
+@LOADER
+*NOTIFY$
+@SSAVE 0 777 NOTIFY.SAV

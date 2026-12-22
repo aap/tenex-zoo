@@ -1,0 +1,39 @@
+# TBASIC.RUN by hand (no RUNFIL, no CREF): the universals, the three modules,
+# LINK-10 for the compiler BCOM and for the run-time BRTP+BDBG.  BRTP.MAC is
+# the SOS-numbered source put back into 36-bit form by numtext.py (brtp.a5).
+put BGBL.MAC
+put BRSYMS.MAC
+put BCOM.MAC
+put BDBG.MAC
+put ./brtp.a5 BRTP.MAC a5
+@?DELETE *.REL,*.SAV,*.UNV
+@?EXPUNGE
+@MACRO
+?\*
+>BGBL_BGBL
+?[300]\*
+>BRSYMS_BRSYMS
+?[300]\*
+>BCOM_BCOM
+?[900]\*
+>BRTP_BRTP
+?[900]\*
+>BDBG_BDBG
+?[300]\*
+^C
+@RESET
+@LINK10
+?\*
+>/SYMSEG:HIGH,BCOM/G
+@SSAVE 0 500 BCOM.SAV
+@RESET
+@LINK10
+?\*
+>/SYMSEG:HIGH/SEGMENT:HIGH/SET:.HIGH.:600000,BRTP,BDBG/G
+@START
+quiet 10
+get BCOM.SAV
+get BRTP.SAV
+get BCOM.REL
+get BRTP.REL
+get BDBG.REL

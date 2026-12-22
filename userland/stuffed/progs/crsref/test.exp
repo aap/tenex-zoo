@@ -1,0 +1,17 @@
+# CRSREF: a cross-reference listing of a small MACRO source
+# (TST.MAC, ours: labels START, LOOP, ALPHA, BETA)
+put ./tst.mac TST.MAC
+@?DELETE TST.XRF
+@?EXPUNGE
+@RUN CRSREF.SAV
+?\*
+>TST.XRF_TST.MAC
+?\*
+>>^C
+@TYPE TST.XRF
+?\s+5\s+LOOP:\s+AOS\s+BETA
+?ALPHA\s+2\s+6\s+9#
+?BETA\s+3\s+5\s+10#
+?LOOP\s+4\s+5#\s+8
+?START\s+2#\s+7\s+11
+!\?

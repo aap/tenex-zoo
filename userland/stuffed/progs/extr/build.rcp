@@ -1,0 +1,8 @@
+# EXTR, cusps/extr.fai, by FAIL 12; no JOBDAT needed.  START runs from the
+# loader and SSAVE follows if it sets no entry vector (see NOTES)
+@FAIL
+*EXTR_EXTR
+@RESET
+@LOADER
+*EXTR$
+@SSAVE 0 777 EXTR.SAV

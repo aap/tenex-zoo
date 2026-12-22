@@ -1,0 +1,34 @@
+# COPYM: file names from the terminal, output to DSK:.  A text file and a
+# save file of another directory (<SYSTEM>ERROR.MNEMONICS, <SUBSYS>DELVER.SAV)
+# are copied to GUEST's directory (output goes to the connected directory;
+# a file of one's own directory would be copied onto itself: OPENF busy).
+# The save file goes by GET and SSAVE; the copy is run.
+@?DELETE ERROR.MNEMONICS;*
+@?DELETE DELVER.SAV;*
+@?EXPUNGE
+@RUN COPYM.SAV
+?FILE NAMES FROM FILE:
+>TTY:
+?OUTPUT TO
+>DSK:
+?_
+>><SYSTEM>
+?_
+>ERROR.MNEMONICS
+?<SYSTEM>ERROR\.MNEMONICS;1 \(TO\) ERROR\.MNEMONICS;1
+?_
+>><SUBSYS>
+?_
+>DELVER.SAV
+?<SUBSYS>DELVER\.SAV;1 \(TO\) DELVER\.SAV;1
+!JSYS ERROR
+?_
+>>^Z
+?\n@
+@DIRECTORY ERROR.MNEMONICS,DELVER.SAV
+?ERROR.MNEMONICS;1
+?DELVER.SAV;1
+@RUN DELVER.SAV
+?(?i)DELETE OLDEST\?
+>>^C
+!\?

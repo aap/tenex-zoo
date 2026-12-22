@@ -1,0 +1,33 @@
+# RUNFIL: a file of EXEC commands is run through an EXEC in a fork: once
+# with the output on the terminal, once (a comma after the file name) to a file.
+@?DELETE RFT.CMD;*
+@?DELETE RFT.OUT;*
+@?EXPUNGE
+@COPY TTY: RFT.CMD
+>DIRECTORY RFT.CMD
+>TYPE RFT.CMD
+>>^Z
+quiet 2
+@RUN RUNFIL.SAV
+?COMMANDS FROM FILE:
+>RFT.CMD
+?EXEC 1\.54
+?@DIRECTORY RFT.CMD
+?<GUEST>
+?RFT\.CMD;1
+?@TYPE RFT.CMD
+?\nTYPE RFT\.CMD
+?[120]FINISHED\.
+?\n@
+@RUN RUNFIL.SAV
+?COMMANDS FROM FILE:
+>>RFT.CMD,
+?OUTPUT TO FILE:
+>RFT.OUT
+?[240]FINISHED\.
+?\n@
+@TYPE RFT.OUT
+?@DIRECTORY RFT.CMD
+?RFT\.CMD;1
+?@TYPE RFT.CMD
+!\?

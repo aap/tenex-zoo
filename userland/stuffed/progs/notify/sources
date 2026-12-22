@@ -1,0 +1,2 @@
+NOTSRC.MAC  ./notsrc.mac   # ours: SEARCH STENEX (the 1970 source relies on a MACRO that knew the JSYS names), and RELOC 1000 for its "LOAD AT 1000"
+NOTIFY.MAC  ./notify.mac   # imsss/files/sources/notify.mac.1 cut after END (the tape copy ends in a padding of NULs and high bytes that the transfer cannot carry)

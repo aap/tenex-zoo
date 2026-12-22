@@ -1,0 +1,20 @@
+# RD: "@TECO; ;Y the source; HX0 (Q0 := the file); M0 (loads the other
+# Q-registers); ;H; @SSAVE 0 777 RD.SAV" (cusps/rd.instructions)
+put RD.TECO-MACROS
+@?DELETE RD.SAV
+@?EXPUNGE
+@TECO
+?\*
+>>;Y$$
+?INPUT FILE
+>RD.TECO-MACROS
+?CHARS
+>>HX0$$
+quiet 3
+>>M0$$
+quiet 3
+>>;H$$
+?\n@
+@SSAVE 0 777 RD.SAV
+quiet 3
+get RD.SAV

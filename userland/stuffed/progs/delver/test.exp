@@ -1,0 +1,37 @@
+# DELVER: make four versions of DLVT.TXT, run DELVER (delete the oldest and
+# the 2nd newest too: only the newest stays), and see what is left.
+@?DELETE DLVT.TXT;*
+@?EXPUNGE
+@COPY TTY: DLVT.TXT
+>ONE
+>>^Z
+quiet 2
+@COPY TTY: DLVT.TXT
+>TWO
+>>^Z
+quiet 2
+@COPY TTY: DLVT.TXT
+>THREE
+>>^Z
+quiet 2
+@COPY TTY: DLVT.TXT
+>FOUR
+>>^Z
+quiet 2
+@DIRECTORY DLVT.TXT
+?DLVT.TXT;4,3,2,1
+@RUN DELVER.SAV
+?DELETE OLDEST\?
+>>Y
+?DELETE 2ND NEWEST\?
+>>Y
+?FILE GROUP =
+>DLVT.TXT
+?DLVT.TXT;3
+?DLVT.TXT;2
+?DLVT.TXT;1
+?\n@
+@DIRECTORY DLVT.TXT
+?DLVT.TXT;4\s
+!DLVT.TXT;4,
+!\?

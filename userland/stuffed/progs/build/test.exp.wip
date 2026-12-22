@@ -1,0 +1,9 @@
+put ./excl.lst EXCLDE.LST
+put ./equal.txt EQUAL.TXT
+put ./docindex.dat DOC.INDEX
+put ./sort.doc SORT.DOC
+put ./texted.doc TEXT-EDITOR.DOC
+@RUN BUILDG.SAV
+?[240]DONE|ERROR
+@DIRECTORY
+quiet 3

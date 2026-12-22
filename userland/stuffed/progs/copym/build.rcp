@@ -1,0 +1,7 @@
+# COPYM: cusps/copym.mac (SEARCH STENEX), 2 Apr 72, STENEX search added 6 Mar 74
+@MACRO
+*COPYM_COPYM
+@RESET
+@LOADER
+*COPYM$
+@SSAVE 0 777 COPYM.SAV

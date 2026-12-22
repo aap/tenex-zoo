@@ -1,0 +1,20 @@
+--- a/teco.mac	2026-12-22 05:24:56.722925030 +0100
++++ b/teco.mac	2026-12-22 05:39:54.978626600 +0100
+@@ -3770,7 +3770,7 @@
+ 	JRST LSSTH1
+ 
+ GRTH:	SKIPG INTDPH		;IS THERE A LEFT ANGLE BRACKET?
+-	 UERR ^D38,> and no preceeding <.;NO
++	 UUOERR [^D38,,[ASCIZ\> and no preceeding <.\]]
+ 	SOSG ITERCT		;ITERATION DONE?
+ 	 JRST INCMA2		;YES
+ 	MOVE A,-1(P)		;NO. RESTORE COMMAND STATE
+@@ -3904,7 +3904,7 @@
+ ;	OR PER CENT (%).
+ 
+ DQUOTE:	TRNN FF,ARG
+-DQE:	 UERR ^D40,"- command must have argument.
++DQE:	 UERR ^D40,<"- command must have argument.>
+ 	CALL RCH
+ 	TRZ CH,40
+ 	MOVSI A,0

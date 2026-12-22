@@ -1,0 +1,29 @@
+# TENEX BASIC: compile and run DEMO.BAS (loop, strings, GOSUB), save it and run
+# the saved program, debug it.  NOT YET PASSING: BRTP's first call dies with
+# "ILLEG INST 0 AT 600530" on System C, see NOTES.md.  The expectations below
+# are what the program should print (the format of tenex/doc/tbasic.sample).
+put ./demo.bas DEMO.BAS
+@TBASIC
+?\*
+>DEMO/G
+?1\s+1\s+2\s+4\s+3\s+9\s+4\s+16\s+5\s+25
+?TENEX BASIC\s+11
+?IN SUB\s+BACK
+?TIME:
+@TBASIC
+?\*
+>/SAV/BIN=DEMO
+?Core image saved
+@RUN DEMO.SAV
+?TENEX BASIC\s+11
+?BACK
+@TBASIC
+?\*
+>DEMO/D
+?DEBUGGER HERE
+>BREAK 170
+>CONTINUE
+?170
+>PRINT I
+?6
+>STOP

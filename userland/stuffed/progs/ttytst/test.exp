@@ -1,0 +1,21 @@
+# TTYTST: the terminal test pattern program: nine tests one after the other,
+# each three pages (character, linefeed, carriage return, space, carriage/space,
+# text output, carriage return, normal text); the last, Input-Output, collects
+# typed text (edit control-Q, control-A; end control-D) and echoes it over and
+# over until the interrupt character (control-backslash, ATI 28) is typed:
+# the handler flushes the output and the test starts again ("Input:")
+@RUN TTYTST.SAV
+?\*\*\*\*\* Character test \*\*\*\*\*
+?ABCABCABCABCABC
+?NOW IS THE TIME FOR ALL GOOD MEN
+?\*\*\*\*\* Linefeed test \*\*\*\*\*
+?\*\*\*\*\* Carriage return test \*\*\*\*\*
+?\*\*\*\*\* Space test \*\*\*\*\*
+?\*\*\*\*\* Carriage/space test \*\*\*\*\*
+?[200]\*\*\*\*\* Text Output Test \*\*\*\*\*
+?[200]\*\*\*\*\* Carriage Return Test \*\*\*\*\*
+?[200]\*\*\*\*\* Normal Text Output \*\*\*\*\*
+?Now is the time for all good men to come to the aid of their party
+?[300]\*\*\*\*\* Input-Output Test \*\*\*\*\*
+?end with control-D
+^C

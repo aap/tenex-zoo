@@ -1,0 +1,28 @@
+# TECO 1.29 (also 1.30): ;Y reads a file, S searches, I inserts, ;U writes
+# it out (as a new version of the input file, TECO's default); the EXEC types the new file
+@?DELETE STUFFT.TXT
+@?EXPUNGE
+@COPY TTY: STUFFT.TXT
+>HELLO
+>WORLD
+>>^Z
+quiet 2
+@RUN TECO.SAV
+?\*
+>>;Y$$
+?INPUT FILE
+>STUFFT.TXT
+?12 CHARS
+>>SWORLD$IBIG $J0LT$$
+?\*
+>>HT$$
+?HELLO[^W]+WORLDBIG
+>>;U$$
+?STUFFT.TXT;\d+ \[New version\]
+>
+quiet 3
+>>;H$$
+quiet 3
+@?TYPE STUFFT.TXT
+?HELLO\s+WORLDBIG
+!\?

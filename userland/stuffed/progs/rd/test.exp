@@ -1,0 +1,31 @@
+# RD reads the MESSAGE.TXT that SNDMSG wrote: GUEST sends mail to GUEST,
+# RD (a TECO with the macros in its Q-registers) lists and types it
+@?DELETE MESSAGE.TXT
+@?EXPUNGE
+@SNDMSG
+?To \(\? for help\):
+>GUEST
+?cc \(\? for help\):
+>
+?Subject:
+>RD CHECK
+?Message \(\? for help\):
+>>THE RD CHECK MESSAGE.^Z
+?Q,S,\?,carriage-return:
+>
+?GUEST -- ok
+quiet 5
+@DIRECTORY MESSAGE.TXT
+quiet 3
+>RUN RD.SAV
+?TECO 1\.29
+?148 CHARS
+?1
+?DEC 1975
+?GUEST
+?RD CHECK
+?TYPE MH\$ FOR HELP
+>>1MT$$
+?THE RD CHECK MESSAGE\.
+>>^C
+@?LOGOUT

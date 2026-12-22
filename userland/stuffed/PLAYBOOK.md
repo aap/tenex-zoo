@@ -146,7 +146,7 @@ Explore with `quiet` lines first (`>TEXT` then `quiet 3`, read
 
 Each worker has a network of its own: IMP 49, the Linux NCP host and
 BBN-TENEX, in the runtime `/var/tmp/arpanet-zoo-stuffed-wN` at port offset
-`8600 + 100*N` (`tools/stuffed rt env N`).  `tools/stuffed rt make N`
+`8600 + 1300*N` (N from 0 to 18; closer offsets collide) (`tools/stuffed rt env N`).  `tools/stuffed rt make N`
 creates it once (the simulators and tools hard-linked from the lead's
 runtime `/var/tmp/arpanet-zoo-stuffed`, BBN-TENEX's disks fresh from the
 release image), `rt up N` / `rt down N` start and stop it, `rt remove N`

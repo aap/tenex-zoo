@@ -1,0 +1,20 @@
+# CRFILE: asks for a file name and writes the empty matrix data file
+# (UACHK.FILE layout: parameter page, default and primary-account tables,
+# hash tables, free storage); DIRECTORY lists it, with its size in pages
+@?DELETE UACHK.FILE
+@?EXPUNGE
+@RUN CRFILE.SAV
+?ENTER FILENAME:
+>UACHK.FILE
+?\[New file\]
+!ILLEG
+@DIRECTORY UACHK.FILE
+?<GUEST>
+?UACHK\.FILE;1
+>>DIRECTORY UACHK.FILE,^M
+quiet 2
+>>SIZE^M
+quiet 2
+>>^M
+?UACHK\.FILE;1\s+10\s
+!\?

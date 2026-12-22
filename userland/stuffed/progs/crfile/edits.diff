@@ -1,0 +1,13 @@
+--- a/crfile.mac
++++ b/crfile.mac
+@@ -35,7 +35,9 @@
+ 	JRST MAPIT
+ 	AOBJN 6,LOOP2
+ 	JRST SKIPIT
+-MAPIT:	PMAP
++MAPIT:	MOVE 10,@5
++	MOVEM 10,@5	;MAKE THE PAGE PRIVATE (PMAP OF 1.34 WANTS THAT)
++	PMAP
+ 	MOVE 6,1
+ 	MOVE 7,2
+ 	MOVE 2,1
