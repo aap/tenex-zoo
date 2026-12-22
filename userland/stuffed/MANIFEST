@@ -39,7 +39,7 @@ setmrp     setmrp.sav     <SUBSYS>SETMRP.SAV       done        # WHEEL/OPER: min
 glup       glup.sav       <SUBSYS>GLUP.SAV         done        # weekly rename of <SYSTEM>GUESTS.LOG (WHEEL job); Hedberg 1975
 settim     settim.sav     <SUBSYS>SETTIM.SAV       partial     # sets the clock from network time servers: none on the simulated net
 multi      multi.sav      <SUBSYS>MULTI.SAV        partial     # multi-fork supervisor; its lost PRSV.MAC reconstructed
-underscore undscr.sav     <SUBSYS>_.SAV            done        # the SYSJOB communicator (`_ text`); WHEEL: ENABLE first; PSTIN stand-in
+underscore undscr.sav     <SUBSYS>SJ.SAV           done        # the SYSJOB communicator, `_` at SUMEX (EXEC 1.54 runs no `_`); ENABLE first; PSTIN stand-in
 shalt      shalt.sav      <SUBSYS>SHALT.SAV        partial     # schedules a system halt (HSYS) from <SYSTEM>DOWNTIME.: the refusal is checked
 mhalt      mhalt.sav      <SUBSYS>MHALT.SAV        partial     # writes <SYSTEM>DOWNTIME.: the refusal is checked; PSTIN stand-in
 gwatch     gwatch.sav     <SYSTEM>GWATCH.SAV       done        # system job: job records to <ACCOUNTS>FIB.; GTBLT stand-in (B2), one edit (80 jobs)

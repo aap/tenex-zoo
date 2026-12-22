@@ -538,7 +538,7 @@ def docname(prog, rows):
             d, n, v = split_name(r['name'])
             if d in ('SUBSYS', 'SYSTEM'):
                 b = n.split('.')[0]
-                return 'UNDERSCORE' if b == '_' else b
+                return b
     return prog.upper()
 
 

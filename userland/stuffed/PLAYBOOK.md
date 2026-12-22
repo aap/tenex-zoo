@@ -34,10 +34,12 @@ A program is done when all of this is true and committed in
    why, the check and what it shows, the time the build took, and anything
    odd.  The last line is one of `RESULT: DONE`, `RESULT: PARTIAL (...)`,
    `RESULT: BLOCKED (...)`.
-5. **Its install line is in `MANIFEST`** (product -> name on System C), so
-   that the userland rebuild can be made to produce and install it (the
-   successor of `../rebuild.sh` reads `MANIFEST`; until it exists, the lead
-   folds done programs into `../mksrc.sh`'s `BUILD.CMD`).
+5. **Its install line is in `MANIFEST`** (product -> name on System C):
+   `tools/stuffed collect` takes the product into `../../seed/userland-stuffed`,
+   `STUFFED=1 system-c/run.sh install` installs it, and `tools/stuffed
+   test-installed NAME` runs the check against the installed copy (the
+   check's `RUN PRODUCT.SAV` becomes `RUN <SUBSYS>NAME.SAV`): write checks
+   that do not depend on what else is in GUEST's directory.
 
 A program that is a **seed** today (installed from a binary, see WORKLIST
 section A) is done when, in addition, its rebuilt binary is **compared** with
@@ -75,7 +77,10 @@ session from the Linux NCP host, the products come back by FTP into
 | `edits.diff` | `patch -p1` against `work/src` (made by `tools/stuffed prep NAME`); write it as `diff -u a/file b/file` with the files in LF form |
 | `build.rcp` | a tenex-build recipe: lines as typed, `@` to the EXEC, `*` to the program (MACRO, FAIL, LOADER, LINK10, TECO), `$` altmode, `#` comments.  tenex-build works out what to send and to fetch |
 | `build.exp` | instead of `build.rcp`, for programs that ask questions (MIDAS's PRINTX, RUNFIL's `COMMANDS FROM FILE:`, DUMPER): a check script (below) with `put NAME` and `get NAME.EXT` lines |
-| `test.exp` | the functional check |
+| `test.exp` | the functional check, as GUEST |
+| `oper*.exp` | checks that need OPERATOR (run as OPERATOR, after test.exp, by `tools/stuffed test-installed`; by hand: `STUFFED_USER=OPERATOR STUFFED_PASSWORD=OPERATOR tools/stuffed session progs/NAME/oper.exp`) |
+| `steps` | (rare) how `tools/stuffed build-all` makes the program when one `build` is not enough: `build`, `session X.exp`, `operator X.exp`, `run COMMAND`, `try STEP` (EMACS) |
+| `expected` | (rare) build messages NOTES.md explains, a regex a line (PIP's `Q` warning): with these alone the build counts as ok |
 | `NOTES.md` | as above |
 
 ### Check scripts (`test.exp`, `build.exp`)
@@ -90,6 +95,7 @@ session from the Linux NCP host, the products come back by FTP into
     !REGEX                 fail if REGEX came since the last ?/!
     ^C                     control-C, wait for the EXEC
     quiet N                wait until TENEX is silent for N seconds
+    %TTY%                  (in a line typed) the session's terminal number
 
 Explore with `quiet` lines first (`>TEXT` then `quiet 3`, read
 `work/test.log`), then replace them with `?` expectations.

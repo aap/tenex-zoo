@@ -7,12 +7,15 @@ its capabilities.  The system job (the job that runs the operator's
 background programs) reads that file for commands.  Its name is the underscore,
 which is how the EXEC starts a program named `_`.
 
-**How to use it.**  As OPERATOR or a WHEEL: `ENABLE`, then `_` and a SYSJOB
+**How to use it.**  As OPERATOR or a WHEEL: `ENABLE`, then `SJ` and a SYSJOB
 command (`STATUS`, `RUN <SYSTEM>NAME`, `KILL n` ...) and RETURN.  SYSJOB
 takes it within 15 seconds; its answer comes on the operator's terminal.
+(At SUMEX the command was `_`; BBN's EXEC 1.54 takes `_` for no command,
+and `RUN <SUBSYS>^V_.SAV` is no way to call a program, so it is installed
+as `<SUBSYS>SJ.SAV`.)
 
 * Source: `tenex/cusps/_.mac`, sent as `UNDSCR.MAC` (the name `_` is no
-  MACRO file name); installed as `<SUBSYS>_.SAV`.
+  MACRO file name); installed as `<SUBSYS>SJ.SAV` (above).
 * The PSTIN stand-in (work list B1): `../../lib/pstin.mac`, with the prefix
   `../../lib/pstdef.mac` (`DEFINE PSTIN <JSR PSTIN.##>`), loaded with the
   program.  The program has no stack: the JSR needs none.

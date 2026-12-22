@@ -2,7 +2,7 @@
 # and dates, then Q quits
 @RUN CLEAN.SAV
 ?file +pgs\s+create\s+write\s+read
-?\nCLEAN\.MAC;1\s+\d+\s+\d+/\d+/\d+ \d+.* \?
+?\n[A-Z0-9.-]+;\d+\s+\d+\s+\d+/\d+/\d+ \d+.* \?
 >>Q
 ?\n@
 !\?\?

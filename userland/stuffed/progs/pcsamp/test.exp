@@ -1,5 +1,9 @@
 # PCSAMP: samples the program counter of a program every INTERVAL ms of its run time
 # until control-Z; the check watches SPIN (a two-instruction loop) and TYPEs the result.
+# SPIN.SAV, the program to watch, is made by the build (build.rcp): sent
+# here, so that the check also runs where the build did not (the installed
+# system)
+put work/out/spin.sav.a5 SPIN.SAV a5
 @?DELETE SPIN.PCS
 @?EXPUNGE
 @RUN PCSAMP.SAV
