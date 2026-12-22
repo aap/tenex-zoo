@@ -1,24 +1,12 @@
-# DLUSER: dump the user list to a file and read it back.  NEEDS OPERATOR (GTDIR
-# wants WHEEL/OPER enabled): run as
-#   STUFFED_USER=OPERATOR STUFFED_PASSWORD=OPERATOR tools/stuffed test dluser
-# The program is the one the build left in <GUEST>.  Only the dump (D) is
-# exercised; a load (L) would CRDIR over the live directory list.
->ENABLE OPERATOR
-?\n!
->RUN <GUEST>DLUSER.SAV
+# DLUSER as GUEST: the dump of the user list reads every directory with
+# GTDIR, which wants WHEEL or OPERATOR enabled: GUEST gets the monitor's
+# refusal at the first one.  The dump itself, as OPERATOR: oper.exp.
+@?DELETE DLUSRG.TXT;*
+@RUN DLUSER.SAV
 ?DUMP OR LOAD\?
 >>D
 ?FILE:
->DLUSER.TXT
-?New (file|version)
+>DLUSRG.TXT
+quiet 3
 >>^M
-?[300]DONE\.
->TYPE DLUSER.TXT
-?DIRECTORY NAME
-?DIRECTORY GROUP WORD
-?!OPERATOR
-?!ACCOUNTS
-?!GUEST
-?#6=6,#7=A
-?\$[0-9]+,[0-9]+
-quiet 10
+?GTDIR: WHEEL or OPER

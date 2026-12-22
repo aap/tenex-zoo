@@ -3,7 +3,9 @@
 put RD.TECO-MACROS
 @?DELETE RD.SAV
 @?EXPUNGE
-@TECO
+# TECO 1.29: <SUBSYS>TECO.SAV;1 (on a stuffed System C TECO.SAV;2 is 1.30,
+# and RD's macros are 1.29's)
+@RUN <SUBSYS>TECO.SAV;1
 ?\*
 >>;Y$$
 ?INPUT FILE

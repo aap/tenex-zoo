@@ -179,13 +179,24 @@ def build(prog, extra=()):
     cmd = [os.path.join(AZ, 'tools', 'tenex-build'), '-s', src, '-o', out, '-f', 'its,a5']
     cmd += list(extra) + [os.path.join(pd, 'build.rcp')]
     t0 = time.time()
-    r = subprocess.run(cmd)
+    r = subprocess.run(cmd, stdout=subprocess.PIPE, stderr=subprocess.STDOUT, text=True, errors='replace')
+    sys.stdout.write(r.stdout)
     log = os.path.join(out, 'tenex-build.log')
     if os.path.exists(log):
         shutil.copy(log, os.path.join(pd, 'work', 'build.log'))
-    print('stuffed: build of %s: %s in %.0f s' % (prog, 'ok' if r.returncode == 0 else
-                                                 'status %d' % r.returncode, time.time() - t0))
-    return r.returncode
+    rc = r.returncode
+    # progs/PROG/expected: messages of the build that NOTES.md explains (a
+    # regex a line); when tenex-build complains of these alone, the build is ok
+    exp = os.path.join(pd, 'expected')
+    if rc == 1 and os.path.exists(exp):
+        rx = [l.rstrip('\n') for l in open(exp) if l.strip() and not l.startswith('#')]
+        m = re.search(r'messages from the build:\n((?:    .*\n)+)', r.stdout)
+        if m and all(any(re.search(x, l) for x in rx) for l in m.group(1).splitlines()):
+            print('stuffed: the messages are the expected ones (%s)' % exp)
+            rc = 0
+    print('stuffed: build of %s: %s in %.0f s' % (prog, 'ok' if rc == 0 else
+                                                 'status %d' % rc, time.time() - t0))
+    return rc
 
 
 # ---------------------------------------------------------------------------
@@ -487,7 +498,10 @@ def collect(progs=()):
             die('%s: no %s (build it first)' % (r['prog'], src))
         dst = seed_path(r)
         os.makedirs(os.path.dirname(dst), exist_ok=True)
-        shutil.copyfile(src, dst)
+        b = open(src, 'rb').read()
+        if not dst.endswith('.a5') and all(c < 0o200 for c in b):
+            b = crlf_text(b)            # a text file of ours: CR LF, as TENEX keeps text
+        open(dst, 'wb').write(b)
         n += 1
     print('stuffed: %d files in %s' % (n, SEED))
 
@@ -658,7 +672,10 @@ def mktape(out):
         if not os.path.exists(src):
             die('%s: no %s (tools/stuffed collect)' % (r['name'], src))
         d, n, v = split_name(r['name'])
-        rel = '%s/%s%s' % (d.lower(), n.lower(), ';' + v if v else '')
+        # characters GTJFN takes as punctuation go on the tape ^V-quoted, as
+        # one types them (EMACS.^V:EJ; _): DUMPER's GTJFN reads the names
+        q = re.sub(r'([:_])', '\x16\\1', n.lower())
+        rel = '%s/%s%s' % (d.lower(), q, ';' + v if v else '')
         dst = os.path.join(w, rel)
         os.makedirs(os.path.dirname(dst), exist_ok=True)
         if n.endswith('.SAV'):
@@ -790,6 +807,8 @@ def installed_script(prog, script, rows):
     for line in text.split('\n'):
         if line.startswith(('@', '>')):
             for k, v in names.items():
+                # the build's copy, named in GUEST's directory or plainly
+                line = re.sub(r'<GUEST>%s(?![\w.])' % re.escape(k), lambda m: v, line, flags=re.I)
                 line = re.sub(r'(?<![<>\w.])%s(?![\w.])' % re.escape(k), lambda m: v, line, flags=re.I)
             for k, f in have.items():
                 if k not in names and re.search(r'(?<![\w.])%s(?![\w.])' % re.escape(k), line, re.I) \

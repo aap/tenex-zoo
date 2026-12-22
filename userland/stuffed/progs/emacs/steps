@@ -1,0 +1,7 @@
+# tools/stuffed build-all: how EMACS is made on a fresh System C (NOTES.md,
+# Recipe).  <EMACS> may be there already (a system installed with the
+# stuffed userland, or an earlier run): `try` goes on if mkdir.exp fails.
+try operator mkdir.exp
+build
+run python3 -I mklibs.py
+operator install.exp

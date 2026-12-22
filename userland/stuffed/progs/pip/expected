@@ -1,0 +1,4 @@
+# messages of PIP's build that NOTES.md explains (tools/stuffed build): the Q
+# warning at DISPTA+13
+^    Q +\d+' 000000  000000 +DISP \),0$
+^    %1 WARNING GIVEN$

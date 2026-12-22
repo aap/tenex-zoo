@@ -8,9 +8,44 @@ BRTP's segment).  Source: `tenex/cusps/{bcom,brtp,bdbg,bgbl,brsyms}.mac` and
 `tbasic.run` (Lieb, 15 Oct 1974: BCOM edit of that date).  Manual:
 `tenex/doc/tbasic.manual`, `tbasic.help`, test run `tbasic.sample`.
 
-RESULT: BLOCKED (assembles, links and compiles; the run-time package dies on
-its first call: first write by JSA into a not yet private copy-on-write page of
-BRTP.SAV, execution continuing in that page, gives ILLEG INST; see below)
+RESULT: DONE
+
+**How to use it.**  `@TBASIC`, then `NAME/G` to compile `NAME.BAS` and run
+it, `NAME/D` to run it under the debugger (`*?` prompt: `BREAK line`,
+`CONTINUE`, `PRINT`, `LET`, `TRACEON` ...), `/SAV/BIN=NAME` to write
+`NAME.SAV` (and `NAME.REL`), which then runs by itself (`RUN NAME.SAV`);
+`/HELP` types `<DOC>TBASIC.HELP`.  The language: `tenex/doc/tbasic.manual`
+(statements need `LET`).
+
+## Third round (the lead, 22 Dec 2026): it runs
+
+* **The block below was the simulator's**, not the monitor's: the KA10
+  simulator changed AC and PC before JSA's store, so a page fault on that
+  store (the copy-on-write trap) restarted it wrongly.  Fixed in arpanet-zoo
+  (patch 0008) and in tenex-zoo's `lib/simh-patches` (`setup.sh` applies
+  it).  With it, saved programs run (`RUN DEMO.SAV`).
+* **Compile and go (`/G`) and debug (`/D`)** ended `Unassigned JFN / Compiler
+  system error in 400` (400: the line of `END`).  BCOM's fault handler keeps
+  the interrupted PC in FLTLOC: in DDT, `FLTLOC/` gave `.PTWD+2`, the BOUT of
+  PUTWD to the binary file.  With `/G` there is none (BINJFN 0), and OTPRGM
+  writes the header word of the code block with an unguarded PUTWD (its
+  other words go through OTBFR, which tests BINJFN first); BOUT to JFN 0 is
+  `Unassigned JFN` on 1.34, an instruction trap without an error return.
+  **Edit** (`edits.diff`, one line in `bcom.mac`): `SKIPE BINJFN` before that
+  PUTWD.  Then `/G` and `/D` work.  (Whether BOUT to JFN 0 did no harm on
+  SUMEX's 1.31, where the program was used, is not known.)
+* `TIME: 1000 SEC.` after each run (the sample of 1976 shows `.325 SEC.`):
+  BRTP takes RUNTM at INIT. and at the end and divides with FLOUT of
+  `FDVM R1,R2`; why it comes out as 1000 here was not looked into.
+* Check (`test.exp`): `DEMO/G` prints the squares, `TENEX BASIC 11`, `IN
+  SUB`, `BACK`, `Program halted in 400`; `/SAV/BIN=DEMO`, `RUN DEMO.SAV` the
+  same; `DEMO/D`, `BREAK 170`, `CONTINUE` -> `BREAK in 170`, `PRINT I` -> 5,
+  `CONTINUE` to the end.  PASS (on the installed system, and on a worker
+  after `syssup.exp`).  The build: about 4 minutes.
+* Installed: `<SUBSYS>TBASIC.SAV`, `<SYSSUP>BRTP.SAV`, `<DOC>TBASIC.HELP`
+  (the collection's help text of 1976, which `/HELP` types).
+
+## The second round's notes (before the simulator fix)
 
 ## What works (seen)
 
@@ -39,7 +74,7 @@ alternative in brtp.mac's comments) gives a BRTP.SAV with the code pages empty: 
 
 ## Edits
 
-None to the sources.  (KI10 stays 1: BGBL says `KI10== 1`; with 0 the KA10
+(Second round: none to the sources; third round: one, above.)  (KI10 stays 1: BGBL says `KI10== 1`; with 0 the KA10
 branch needs `R.FIX`, which BCOM does not define, and the compiler uses the
 KI10 `FIX` instruction only in the compiled program: not tried on the KA10.
 Compiled programs use FIX for INT etc.: the simulated KA10 may trap it: untested

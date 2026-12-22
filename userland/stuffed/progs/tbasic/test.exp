@@ -1,29 +1,39 @@
-# TENEX BASIC: compile and run DEMO.BAS (loop, strings, GOSUB), save it and run
-# the saved program, debug it.  NOT YET PASSING: BRTP's first call dies with
-# "ILLEG INST 0 AT 600530" on System C, see NOTES.md.  The expectations below
-# are what the program should print (the format of tenex/doc/tbasic.sample).
+# TENEX BASIC: compile and go (DEMO/G: a loop, strings, GOSUB), compile and
+# save (/SAV/BIN) and run the saved program, and the debugger (/D: a
+# breakpoint, PRINT of a variable, CONTINUE).  The compiler is
+# <SUBSYS>TBASIC.SAV, the run-time package <SYSSUP>BRTP.SAV (syssup.exp
+# installs them on a worker).  Needs a simulator with the JSA fix
+# (lib/simh-patches/0008): without it the first call of BRTP dies with
+# ILLEG INST 0 AT 600530.  The output is the form of tenex/doc/tbasic.sample
+# (but "TIME: 1000 SEC.", see NOTES.md, which is not checked).
 put ./demo.bas DEMO.BAS
+@?DELETE DEMO.SAV;*
+@?DELETE DEMO.REL;*
+@?EXPUNGE
 @TBASIC
 ?\*
 >DEMO/G
 ?1\s+1\s+2\s+4\s+3\s+9\s+4\s+16\s+5\s+25
 ?TENEX BASIC\s+11
 ?IN SUB\s+BACK
-?TIME:
+?Program halted in 400
 @TBASIC
 ?\*
 >/SAV/BIN=DEMO
 ?Core image saved
 @RUN DEMO.SAV
 ?TENEX BASIC\s+11
-?BACK
+?Program halted in 400
 @TBASIC
 ?\*
 >DEMO/D
-?DEBUGGER HERE
+?\*\?
 >BREAK 170
+?\*\?
 >CONTINUE
-?170
+?BREAK in 170
 >PRINT I
-?6
->STOP
+?\n\s*5\s
+>CONTINUE
+?IN SUB\s+BACK
+?Program halted in 400

@@ -39,3 +39,6 @@ quiet 2
 @PROTECTION <SUBSYS>EMACS.SAV 777752
 @DIRECTORY <EMACS>*.*
 quiet 3
+# the dump comes back for the install tape (tools/stuffed collect)
+@COPY <EMACS>EMACS.SAV EMACS.SAV
+get EMACS.SAV

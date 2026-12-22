@@ -76,10 +76,40 @@ not installed.
 more programs, each built from source on 1.34 over the simulated ARPANET
 (arpanet-zoo's `tools/tenex-build`) and checked by a scripted session.
 `stuffed/PLAYBOOK.md` (how one program is done), `stuffed/WORKLIST.md`
-(what there is to do, in order), `stuffed/progs/` (the programs done so
-far: recipe, edits, check, notes), `stuffed/MANIFEST` (what to install);
-the inventory of the collections is `../doc/userland-inventory.md`, the
-plan `../doc/stuffed-tenex-plan.md`.
+(what there is to do, in order), `stuffed/progs/` (the programs: recipe,
+edits, check, notes), `stuffed/MANIFEST` (what is installed, under which
+name); the inventory of the collections is `../doc/userland-inventory.md`,
+what is in the stuffed system and what is not `../doc/stuffed-tenex-plan.md`.
+
+### Installing it
+
+    STUFFED=1 system-c/run.sh install     (from the top directory)
+
+installs System C as above and then the stuffed userland: `mkmedia.sh`
+makes the directories `<SYSSUP>`, `<EMACS>` and `<DOC>` (DLUSER's user
+list) and the tape `media/stuffed.tap` (`stuffed/tools/stuffed mktape`:
+every line of `MANIFEST` that names a place on the system, from
+`../seed/userland-stuffed/`, plus a text per program in `<DOC>` and the
+index `<DOC>STUFFED.INDEX`); `stuffed/install.do` loads it with DUMPER after
+this userland's tape.  No network is needed.  A program that takes the
+place of an installed binary (RUNFIL, CCL, SOS, TECO) is version 2 of its
+name: the binary stays as version 1.  The stuffed system needs a simulator
+with `../lib/simh-patches` (`../setup.sh` applies it; arpanet-zoo's has it):
+TENEX BASIC's compiled programs and EMACS stop without it.
+
+`../seed/userland-stuffed/PROGRAM/` holds the installed products, as
+`stuffed/tools/stuffed collect` took them from the builds.  They are made
+again from source, over a worker network of arpanet-zoo, by
+
+    cd stuffed; eval $(tools/stuffed rt env N); tools/stuffed rt up N
+    tools/stuffed build-all          every program of MANIFEST (progs/PROG/steps: EMACS's several steps)
+    tools/stuffed verify-all         build-all, then each installed product against the seed
+    tools/stuffed collect            take the new builds as the seed
+
+and on a network whose BBN-TENEX was installed with `STUFFED=1`,
+`tools/stuffed test-installed` runs each program's check against the
+installed copy (`RUN <SUBSYS>NAME.SAV` for the product's name; files of the
+build a check reads, a `.REL` to look at, are sent along).
 
 ## Rebuilding on System C
 

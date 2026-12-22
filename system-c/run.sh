@@ -16,6 +16,9 @@
 # (media/installed-mon) unless MON is given.
 # USERLAND=dir (install) takes the userland's built files from there instead
 # of ../seed/userland, for example ../userland/work/bin (userland/rebuild.sh).
+# STUFFED=1 (install) adds the stuffed userland (../userland/stuffed: the
+# programs of its MANIFEST, from ../seed/userland-stuffed) and the directories
+# <SYSSUP>, <EMACS>, <DOC>; it needs a simulator with lib/simh-patches (setup.sh).
 # PORTOFFSET=n moves the TCP and UDP ports.  Terminal lines: telnet localhost 12347+n.
 if [ -n "$MON" ]; then MON=$(cd "$MON" 2>/dev/null && pwd) || { echo "no such directory: MON"; exit 1; }; fi
 if [ -n "$USERLAND" ]; then USERLAND=$(cd "$USERLAND" 2>/dev/null && pwd) || { echo "no such directory: USERLAND"; exit 1; }; fi
@@ -31,12 +34,14 @@ case "$MODE" in
 esac
 MON=$(cd "${MON:-../seed/system-c}" 2>/dev/null && pwd)
 [ -e "$MON/tenex.sav" ] || { echo "no monitor in ${MON:-../seed/system-c}"; exit 1; }
-BOOTDIR=$MON SYSTAPE=media/boot.dta USERTAPE=media/userland.tap
+BOOTDIR=$MON SYSTAPE=media/boot.dta USERTAPE=media/userland.tap STUFFTAPE=media/stuffed.tap
 DCPORT=$((12347+O)) DBUGSW=${DBUGSW:-1}
 # the CTY's line end, for the do-files shared with SRI-AI (../lib/dumphalt.do,
 # ../userland/test.do)
 CTYNL='\r\n'
-export MON BOOTDIR SYSTAPE USERTAPE DCPORT DBUGSW CTYNL
+export MON BOOTDIR SYSTAPE USERTAPE STUFFTAPE DCPORT DBUGSW CTYNL
+[ "$MODE" = install ] || STUFFED=
+export STUFFED
 # the boot DECtape carries the swappable monitor: remake it for this one;
 # an install also checks that the userland tape has the USERLAND wanted
 [ "$MODE" != install ] && [ -e $SYSTAPE ] && [ -e $USERTAPE ] &&
@@ -50,7 +55,14 @@ fi
 [ -n "$SADEBUG" ] && printf 'set sa debug=CMD;STATUS;BMX;EXP;CONO\nset sad debug=CMD;DETAIL;EXP\nset debug -n sa10-debug.log\n' > media/debug.do
 case "$MODE" in
     install|eddt) for i in 0 1 2 3 4; do : > media/pack$i.3330; done; : > printer.txt
-                  echo "$MON" > media/installed-mon ;;
+                  echo "$MON" > media/installed-mon
+                  # install.do loads the stuffed userland's tape after the userland's
+                  if [ -n "$STUFFED" ]; then
+                      echo 'do ../userland/stuffed/install.do' > media/stuffed.do
+                      cksum < ../userland/stuffed/MANIFEST > media/installed-stuffed
+                  else
+                      : > media/stuffed.do; rm -f media/installed-stuffed
+                  fi ;;
     *) [ -s media/pack4.3330 ] || { echo "not installed: run.sh install"; exit 1; } ;;
 esac
 # Something must hold terminal line 0 of the DC10; what the system prints

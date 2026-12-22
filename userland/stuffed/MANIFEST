@@ -1,45 +1,87 @@
 # What the stuffed userland installs, and from where: one line per file,
-#   PROGRAM  PRODUCT  NAME-ON-SYSTEM-C  STATUS
-# PRODUCT is in progs/PROGRAM/work/out after `tools/stuffed build PROGRAM`.
-# STATUS: done (built and checked: install it), seed (replaces an
-# installed binary), partial, binary (no source: from the collections as is).
-typrel    typrel.sav   <SUBSYS>TYPREL.SAV    done
-typbin    typbin.sav   <SUBSYS>TYPBIN.SAV    done
-clean     clean.sav    <SUBSYS>CLEAN.SAV     done
-sos       sos.sav      <SUBSYS>SOS.SAV       done,seed   # replaces imsss sos.sav.5
-teco-its  teco.sav     <SUBSYS>ITECO.SAV     done        # ITS TECO 886; EMACS's TECO
-delver    delver.sav   <SUBSYS>DELVER.SAV    done,seed   # BBN 12 Sep 1974 (Mann); NOT the installed IMSSS delver.sav.2 (a later, mixed-case program)
-crfile    crfile.sav   <SUBSYS>CRFILE.SAV    done
-copym     copym.sav    <SUBSYS>COPYM.SAV     done,seed   # BBN cusps copym.mac (Mar 1974); installed IMSSS copym.sav.1 is same family, other layout, not identical
-runfil    runfil.sav   <SUBSYS>RUNFIL.SAV    done,seed   # code identical to the installed build-tenex binary (SAVE vs SSAVE format, leftovers differ)
-crsref    crsref.sav   <SUBSYS>CRSREF.SAV    done
-extr      extr.sav     <SUBSYS>EXTR.SAV      done
-teco130   teco.sav    <SUBSYS>TECO.SAV      done        # TECO 1.30 (26 Jan 1976): the recommended TECO.SAV
-teco129   teco.sav    <SUBSYS>TECO129.SAV   done,seed   # TECO 1.29, the installed binary rebuilt: code identical, symbols differ
-teco130n  teco.sav    <SUBSYS>STECO.SAV     done        # SUMEX-AIM TECO 10.30 of 1977 (2 edits)
-rd        rd.sav      <SUBSYS>RD.SAV        partial     # RD on TECO 1.29; source reconstructed from the IMSSS binary
-srccom    srccom.sav   <SUBSYS>SRCCOM.SAV    done        # BBN cusps srccom.mac (Clements 1974); the installed one is the IMSSS FAIL program (SOS line numbers ignored): not a replacement
-ttytst    ttytst.sav   <SUBSYS>TTYTST.SAV    done
-notify1970 notify.sav  <SUBSYS>NOTIFY.SAV    done        # 1970 version; the installed IMSSS notify.sav.1 not compared
-finger  finger.sav  <SUBSYS>FINGER.SAV  partial  # IMSSS/AI FINGER 1975 (FAIL); needs SYSDAT.PMAP and GTBLT: WAITING-B2
-cref      cref.sav     <SUBSYS>CREF.SAV      done        # CREF 52(21) deccusps (TENEX), via MACRO 50 + LINK10 + HELPER; installed IMSSS one is 51(20), different version
-imptst  imptst.sav  <SUBSYS>IMPTST.SAV  partial  # IMP interface tester (Tomlinson/Lieb 1975); refuses while the network is on, tests not run
-subsys   subsys.sav   <SUBSYS>SUBSYS.SAV    done        # makes an indirect (alias) subsystem; Taft 1974
-telnet76  teln76.sav  <SUBSYS>TELN76.SAV  done  # SUMEX TELNET 3.6.03 of 8 Jul 1976 (escape ^Y), beside TELNET.SAV
-glup      glup.sav     <SUBSYS>GLUP.SAV      done        # weekly rename of <SYSTEM>GUESTS.LOG (WHEEL job); Hedberg 1975
-access    access.sav   <SUBSYS>ACCESS.SAV    done        # lists <SUBSYS> programs flagged open to guests
-talk      talk.sav     <SUBSYS>TALK.SAV      done        # terminal test: DEL gives XXX, ^Z halts
-pip       pip.sav      <SUBSYS>PIP.SAV       done        # PIP 33A(132) deccusps via MACRO 53A + LINK10; installed IMSSS one is 33B(260): not identical, older
-osndms  osndms.sav  <SUBSYS>OSNDMS.SAV  done  # SNDMSG of Durham, 18 Mar 1974 (pre-queueing), beside SNDMSG.SAV
-multi     multi.sav    <SUBSYS>MULTI.SAV     partial     # multi-fork supervisor; needs lost PRSV.MAC: ours is a reconstruction (QPASA guessed)
-myaccounts myacco.sav  <SUBSYS>MY-ACCOUNTS.SAV done      # needs <ACCOUNTS>NAMES.TXT (progs/myaccounts/setup.exp); one edit: AC named DIR clashes with the JSYS
-groups    groups.sav   <SUBSYS>GROUPS.SAV    done        # WHEEL/OPERATOR: lists user/directory group memberships
-runoff   runoff.sav   <SUBSYS>RUNOFF10.SAV  done        # RUNOFF 10(232) deccusps with SCN7A, WILD, HELPER, universals (see NOTES); installed RUNOFF is the old V7 (different program), so a new name
-ccl       ccl.sav      <SUBSYS>CCL.SAV       done        # COMPILE V22(143)-4: code identical to installed; compile+load in one command fails in PA1050 (same as installed)
-pcsamp    pcsamp.sav   <SUBSYS>PCSAMP.SAV    done        # PC sampler (Burchfiel 1972): runs a .SAV in an inferior fork, histogram of its PCs
-emacs     (install.exp) <SUBSYS>EMACS.SAV    partial     # EMACS 133 on TECO 886, dumped on 1.34 by install.exp; with <EMACS>TECPUR.SAV;886, EMACS.:EJ;133 (compiled, repaired), EINIT.:EJ, PATCH.:EJ, EMACS.INIT
-setmrp    setmrp.sav   <SUBSYS>SETMRP.SAV    done        # WHEEL/OPER: min CPU percentage for a job (SJPRI); Murphy 1971
-rundet    rundet.sav   <SUBSYS>RUNDET.SAV    done        # runs a .SAV as a detached system job (check in two sessions)
-settim    settim.sav   <SUBSYS>SETTIM.SAV    partial     # sets the clock from network time servers; no server on the simulated network
-dluser   dluser.sav    <SYSTEM>DLUSER.SAV    done        # DLUSER 7 (Clements 15-Apr-75): identical to build-tenex dluser.sav; check needs OPERATOR (ENABLE OPERATOR)
-shalt     shalt.sav    <SUBSYS>SHALT.SAV     partial     # reads <SYSTEM>DOWNTIME. and calls HSYS (system halt!): operator only; check is the refusal
+#   PROGRAM  PRODUCT  NAME-ON-SYSTEM-C  STATUS   # comment
+# PROGRAM is a directory of progs/.  PRODUCT is what `tools/stuffed build
+# PROGRAM` leaves in progs/PROGRAM/work/out (a 36-bit file: its .a5 form is
+# taken), or a file of progs/PROGRAM (`./FILE`; text, or `.a5`), or a file
+# that another step of the program's build made (`work/...`), or a file of
+# the collections (`ext/...`: a text that belongs with the program).
+# `tools/stuffed collect` copies the products to ../../seed/userland-stuffed/
+# PROGRAM/, `tools/stuffed mktape` writes the install tape from there.
+# NAME: <DIRECTORY>NAME.EXT[;VERSION] on System C, or - (built and checked,
+# but not installed: the comment says why).  A program that takes the place
+# of an installed binary is version 2: the binary stays as version 1.
+# STATUS: done (built from source, the check passes), partial (the check
+# shows what works; NOTES.md says what does not), replaces (the from-source
+# build of an installed binary, installed over it: the same program), beside
+# (another version than an installed binary, which stays: a name of its own).
+#
+# -- tools and system utilities
+typrel     typrel.sav     <SUBSYS>TYPREL.SAV       done  # lists the blocks of a LOADER (.REL) file (Burchfiel 1970)
+typbin     typbin.sav     <SUBSYS>TYPBIN.SAV       done  # types a file as words of a byte size (Burchfiel 1971)
+clean      clean.sav      <SUBSYS>CLEAN.SAV        done  # goes through a directory file by file: keep or delete (SUMEX 1975)
+crfile     crfile.sav     <SUBSYS>CRFILE.SAV       done  # creates the empty user-access matrix file (SUMEX/SRI 1974)
+crsref     crsref.sav     <SUBSYS>CRSREF.SAV       done  # cross-reference listing of a MACRO source (NASA Ames 1974)
+extr       extr.sav       <SUBSYS>EXTR.SAV         done  # the labels a MACRO or FAIL source defines (FAIL program)
+ttytst     ttytst.sav     <SUBSYS>TTYTST.SAV       done  # terminal test (Tomlinson)
+subsys     subsys.sav     <SUBSYS>SUBSYS.SAV       done        # makes an indirect (alias) subsystem; Taft 1974
+alias      alias.sav      <SUBSYS>ALIAS.SAV        done        # SUMEX 1975; PSTIN stand-in (B1)
+access     access.sav     <SUBSYS>ACCESS.SAV       done        # lists <SUBSYS> programs flagged open to guests
+talk       talk.sav       <SUBSYS>TALK.SAV         done        # terminal test: DEL gives XXX, ^Z halts
+pcsamp     pcsamp.sav     <SUBSYS>PCSAMP.SAV       done        # PC sampler (Burchfiel 1972)
+rundet     rundet.sav     <SUBSYS>RUNDET.SAV       done        # runs a .SAV as a detached system job
+erstr      erstr.sav      <SUBSYS>ERSTR.SAV        done        # the message of an error number; PSTIN stand-in (B1)
+do         do.sav         <SUBSYS>DO.SAV           done        # to-do and bug lists (SUMEX 1975); PSTIN stand-in (B1)
+sign       sign.sav       <SUBSYS>SIGN.SAV         done        # banners in big letters (SUMEX 1975); PSTIN stand-in (B1)
+myaccounts myacco.sav     <SUBSYS>MY-ACCOUNTS.SAV  done        # reads <ACCOUNTS>NAMES.TXT (site data, below); one edit
+myaccounts ./names.txt    <ACCOUNTS>NAMES.TXT      done        # the site's account list (ours: OPERATOR, GUEST, WHEEL)
+groups     groups.sav     <SUBSYS>GROUPS.SAV       done        # WHEEL/OPERATOR: user/directory group memberships
+setmrp     setmrp.sav     <SUBSYS>SETMRP.SAV       done        # WHEEL/OPER: min CPU percentage for a job; Murphy 1971
+glup       glup.sav       <SUBSYS>GLUP.SAV         done        # weekly rename of <SYSTEM>GUESTS.LOG (WHEEL job); Hedberg 1975
+settim     settim.sav     <SUBSYS>SETTIM.SAV       partial     # sets the clock from network time servers: none on the simulated net
+multi      multi.sav      <SUBSYS>MULTI.SAV        partial     # multi-fork supervisor; its lost PRSV.MAC reconstructed
+underscore undscr.sav     <SUBSYS>_.SAV            done        # the SYSJOB communicator (`_ text`); WHEEL: ENABLE first; PSTIN stand-in
+shalt      shalt.sav      <SUBSYS>SHALT.SAV        partial     # schedules a system halt (HSYS) from <SYSTEM>DOWNTIME.: the refusal is checked
+mhalt      mhalt.sav      <SUBSYS>MHALT.SAV        partial     # writes <SYSTEM>DOWNTIME.: the refusal is checked; PSTIN stand-in
+gwatch     gwatch.sav     <SYSTEM>GWATCH.SAV       done        # system job: job records to <ACCOUNTS>FIB.; GTBLT stand-in (B2), one edit (80 jobs)
+dluser     dluser.sav     <SYSTEM>DLUSER.SAV       done        # DLUSER 7 (Clements 1975): code identical to build-tenex dluser.sav (the boot DECtape's)
+# -- the seeds: from-source builds of installed binaries
+runfil     runfil.sav     <SUBSYS>RUNFIL.SAV;2     replaces    # code identical to the installed build-tenex binary
+ccl        ccl.sav        <SUBSYS>CCL.SAV;2        replaces    # COMPILE V22(143)-4: code identical to the installed one
+sos        sos.sav        <SUBSYS>SOS.SAV;2        replaces    # SOS from source (one edit) for the IMSSS sos.sav.5
+delver     delver.sav     <SUBSYS>DELVER-BBN.SAV   beside      # BBN 12 Sep 1974 (Mann); the installed IMSSS DELVER is a later program
+copym      copym.sav      <SUBSYS>COPYM-BBN.SAV    beside      # BBN cusps COPYM (1972-74); the installed IMSSS one: same family, another build
+srccom     srccom.sav     <SUBSYS>SRCCOM-BBN.SAV   beside      # BBN SRCCOM (Clements 1974); the installed one is the IMSSS FAIL program
+cref       cref.sav       <SUBSYS>CREF52.SAV       beside      # CREF 52(21) (deccusps, TENEX); the installed IMSSS one is 51(20)
+pip        pip.sav        <SUBSYS>PIP33A.SAV       beside      # PIP 33A(132); the installed IMSSS one is 33B(260)
+runoff     runoff.sav     <SUBSYS>RUNOFF10.SAV     beside      # RUNOFF 10(232); the installed RUNOFF is V7
+# -- editors
+teco130    teco.sav       <SUBSYS>TECO.SAV;2       done        # TECO 1.30 (26 Jan 1976): the TECO, over build-tenex's 1.29
+teco129    teco.sav       <SUBSYS>TECO129.SAV      done        # TECO 1.29 rebuilt: code identical to the binary TECO.SAV was
+teco130n   teco.sav       <SUBSYS>STECO.SAV        done        # SUMEX-AIM TECO 10.30 of 1977 (2 edits)
+teco-its   teco.sav       <SUBSYS>ITECO.SAV        done        # ITS TECO 886 (MIDAS), EMACS's engine
+rd         rd.sav         <SUBSYS>RD.SAV           partial     # mail reader in TECO 1.29 macros; its source reconstructed from the IMSSS binary
+emacs      teco.sav       <EMACS>TECO.SAV;886      partial     # EMACS 133 on TECO 886: the TECO EMACS.SAV was dumped from
+emacs      tecpur.sav     <EMACS>TECPUR.SAV;886    partial     # TECO 886's pure pages, which every EMACS maps
+emacs      ./emacs-pure.a5 <EMACS>EMACS.:EJ;133    partial     # [PURE], the compiled EMACS library from the tape, repaired (no source exists)
+emacs      work/lib/einit.ej.a5 <EMACS>EINIT.:EJ;142 partial  # EINIT from source (purify.py)
+emacs      work/lib/patch.ej.a5 <EMACS>PATCH.:EJ;1  partial    # PATCH from source (purify.py)
+emacs      work/src/emacs.init <EMACS>EMACS.INIT   partial     # SUMEX's default user init file, as it was
+emacs      emacs.sav      <EMACS>EMACS.SAV         partial     # the dump install.exp makes on 1.34
+emacs      emacs.sav      <SUBSYS>EMACS.SAV        partial     # the same, as the EXEC's EMACS
+# -- mail and network
+telnet76   teln76.sav     <SUBSYS>TELN76.SAV       beside      # SUMEX TELNET 3.6.03 of 8 Jul 1976 (escape ^Y), beside TELNET 3.5
+osndms     osndms.sav     <SUBSYS>OSNDMS.SAV       beside      # SNDMSG of Durham, 18 Mar 1974, beside SNDMSG
+notify75   notify.sav     <SUBSYS>NOTIFY.SAV       done        # SUMEX NOTIFY 1975: a message to terminals; GTBLT stand-in (B2)
+notify     notify.sav     <SUBSYS>NOTIFY70.SAV     done        # the IMSSS NOTIFY of 1970
+# -- languages
+tbasic     bcom.sav       <SUBSYS>TBASIC.SAV       done        # TENEX BASIC: the compiler (compile and go, save, debug); one edit
+tbasic     brtp.sav       <SYSSUP>BRTP.SAV         done        # TENEX BASIC's run-time package, which compiled programs map
+tbasic     ext/tenex/doc/tbasic.help <DOC>TBASIC.HELP done     # the help text TBASIC's /HELP types (the collection's, of 1976)
+# -- built and checked, not installed
+dskacc     dskacc.sav     -                        partial     # needs SUMEX's <SYSTEM>UACHK.SAV (default accounts): in no collection
+guests     guests.sav     -                        partial     # needs SUMEX's EXEC (guest login names in <SYSTEM>GUESTS.^C.;)
+help       help.sav       -                        partial     # needs <SYSSUP>DOC.INDEX, which BUILD makes (blocked)
+logger     logger.sav     -                        partial     # called by SUMEX's EXEC at login and logout; needs its GUESTS file
+imptst     imptst.sav     -                        partial     # IMP interface tester: refuses while the network is on
+finger     finger.sav     -                        partial     # needs SYSDAT.PMAP (SUMEX) besides GTBLT
+build      build.sav      -                        partial     # HELP's index builder: loops on 1.34

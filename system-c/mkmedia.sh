@@ -26,7 +26,16 @@ u() { printf '!%s\r\n %s\r\n#2=%s,#3=%s,#6=%s,#7=500000777752,#10=500000%s,#11=4
   u GUEST SECRET 2000 0 6
   # INTERLISP's <LISP>BOOT.SAV: page 0 of every INTERLISP save file gets it
   # by that name, for every user, so <LISP> is open to all (777777)
-  u LISP '' 1000 700000 7 777777; } > $W/users.txt
+  u LISP '' 1000 700000 7 777777
+  # the stuffed userland (STUFFED=1, ../userland/stuffed): TENEX BASIC's
+  # run-time package <SYSSUP>BRTP.SAV, which every compiled BASIC program
+  # maps; EMACS's files, which every EMACS reads; <DOC>, what each program
+  # is.  All open to all, as <LISP>.
+  if [ -n "$STUFFED" ]; then
+      u SYSSUP '' 1000 700000 10 777777
+      u EMACS '' 10000 700000 11 777777
+      u DOC '' 1000 700000 12 777777
+  fi; } > $W/users.txt
 ( cd $W && $T/tendmp -T -L "TENEX" -b ../../$B/boot/dtboot.bin -c ../boot.dta \
     tenex.swp dluser.sav users.txt dumper.sav exec.sav error.mne bugtab.c ) >/dev/null || exit 1
 rm -rf $W
@@ -43,4 +52,11 @@ id="$U $(cat "$U"/* ../userland/hosts.txt ../userland/sysjob.run ../userland/mkt
 if [ ! -e media/userland.tap ] || [ "$(cat media/userland-dir 2>/dev/null)" != "$id" ]; then
     USERLAND=$U ../userland/mktape.sh media/userland.tap || exit 1
     echo "$id" > media/userland-dir
+fi
+# The stuffed userland's tape (STUFFED=1): every installed line of
+# ../userland/stuffed/MANIFEST from ../seed/userland-stuffed, and <DOC>;
+# ../userland/stuffed/install.do loads it after the userland.  Made again
+# each time (a few seconds).
+if [ -n "$STUFFED" ]; then
+    ../userland/stuffed/tools/stuffed mktape media/stuffed.tap || exit 1
 fi
