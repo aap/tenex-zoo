@@ -1,0 +1,41 @@
+# EMACS on TENEX, step 2, as OPERATOR (makes <EMACS> files and <SUBSYS>EMACS):
+#   STUFFED_USER=OPERATOR STUFFED_PASSWORD=OPERATOR tools/stuffed session progs/emacs/install.exp
+# after `tools/stuffed build emacs` (TECO.SAV, TECPUR.SAV in work/out) and
+# `python3 progs/emacs/mklibs.py` (EINIT, PATCH in work/lib); <EMACS> must
+# exist (mkdir.exp).  The files EMACS finds at run time go to <EMACS>, with
+# the names TECO 886 and EMACS use there; then TECO, started with our
+# TECO.INIT (dump.init), loads the libraries, builds the environment and
+# dumps <EMACS>EMACS.SAV, which becomes <SUBSYS>EMACS.SAV.
+put work/out/tecpur.sav.a5 TECPUR.SAV a5
+put work/out/teco.sav.a5 TECO.SAV a5
+put ./emacs-pure.a5 EMACS.EJ a5
+put work/lib/einit.ej.a5 EINIT.EJ a5
+put work/lib/patch.ej.a5 PATCH.EJ a5
+put EMACS.INIT
+put DUMP.INIT TECO.INIT
+@ENABLE OPERATOR
+@COPY TECPUR.SAV <EMACS>TECPUR.SAV;886
+@COPY TECO.SAV <EMACS>TECO.SAV;886
+@COPY EMACS.EJ <EMACS>EMACS.^V:EJ;133
+@COPY EINIT.EJ <EMACS>EINIT.^V:EJ;142
+@COPY PATCH.EJ <EMACS>PATCH.^V:EJ;1
+@COPY EMACS.INIT <EMACS>EMACS.INIT
+@PROTECTION <EMACS>TECPUR.SAV;886 777752
+@PROTECTION <EMACS>TECO.SAV;886 777752
+@PROTECTION <EMACS>EMACS.^V:EJ;133 777752
+@PROTECTION <EMACS>EINIT.^V:EJ;142 777752
+@PROTECTION <EMACS>PATCH.^V:EJ;1 777752
+@PROTECTION <EMACS>EMACS.INIT 777752
+@RUN <EMACS>TECO.SAV;886
+?TECO\.886
+?entering teco\.init
+?[600]dumped
+quiet 3
+>>^C
+quiet 2
+@DELETE TECO.INIT
+@PROTECTION <EMACS>EMACS.SAV 777752
+@COPY <EMACS>EMACS.SAV <SUBSYS>EMACS.SAV
+@PROTECTION <SUBSYS>EMACS.SAV 777752
+@DIRECTORY <EMACS>*.*
+quiet 3

@@ -1,0 +1,7 @@
+# talk: cusps/talk.mac (SEARCH STENEX)
+@MACRO
+*TALK_TALK
+@RESET
+@LOADER
+*TALK$
+@SSAVE 0 777 TALK.SAV

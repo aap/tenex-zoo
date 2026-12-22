@@ -1,0 +1,19 @@
+# SUBSYS: make an indirect subsystem (an alias): a one-page program that
+# GETs and starts the real one.  Alias <SUBSYS>PIP as ALIASX in GUEST's
+# directory; running the alias must start PIP (its `*` prompt).
+@?DELETE ALIASX.SAV
+@?EXPUNGE
+@RUN SUBSYS.SAV
+?Subsystem to be installed
+><SUBSYS>PIP.SAV
+>>^M
+?Alias on <SUBSYS>:
+><GUEST>ALIASX.SAV
+>>^M
+quiet 3
+@DIRECTORY ALIASX.SAV
+?ALIASX\.SAV
+@RUN ALIASX.SAV
+?\*
+^C
+!\?

@@ -1,0 +1,6 @@
+# FINGER needs <SYSTEM>SYSDAT.PMAP (the AI/SUMEX monitor's data file) and
+# GTBLT (634), neither on System C: the check is that the built program
+# starts and reports the missing file by its own message and GTJFN's error
+@RUN FINGER.SAV
+?CAN'T GTJFN DATSYS FILE
+?GTJFN: Old file required

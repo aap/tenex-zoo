@@ -1,0 +1,9 @@
+# PIP 33A(132), deccusps/pip.mac, a 10/50 program.  MACRO 53A (not MACRO 50:
+# the source has SEARCH STENEX, which MACRO 50 does not find); LINK10 as
+# for MACRO 50 itself; SAVE of everything below PA1050.
+@MACRO
+*PIP_PIP
+@RESET
+@LINK10
+*PIP/G
+@SAVE 20 677777 PIP.SAV

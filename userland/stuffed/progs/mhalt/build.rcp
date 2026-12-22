@@ -1,0 +1,8 @@
+# MHALT: cusps/mhalt.mac + shalt.mac, loaded together (SHALT's STAR is MHALT's JRST target)
+@MACRO
+*MHALT_MHALT
+*SHALT_SHALT
+@RESET
+@LOADER
+*MHALT,SHALT$
+@SSAVE 0 777 MHALT.SAV

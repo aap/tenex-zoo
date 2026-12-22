@@ -1,0 +1,11 @@
+# SETTIM: asks the network hosts (SRI-AI, BBN, ISI, UTAH-10) for the time,
+# one after the other; on this network none answers and it retries every few
+# seconds ("Trying ...") until the clock is set by someone else or 90 s are over.
+# The check shows the banner and the retries, then stops the program.
+@RUN SETTIM.SAV
+?\*\*\* SETTIM HERE \*\*\*
+?Trying \.\.\. Trying \.\.\.
+!ILLEG
+!Time from
+>>^C
+quiet 3

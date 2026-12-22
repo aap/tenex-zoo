@@ -1,0 +1,2 @@
+MAILBO.MAC  ./mailbo.mac   # imsss/files/sources/mailbox.mac.1: second module only (after the form feed), cut after END ENTVEC; the first module of the tape file (TITLE JOBDAT with INTERNs of undefined symbols) is replaced by BBN's real JOBDAT below
+JOBDAT.MAC  imsss/files/sources/jobdat.mac.1   # BBN 1.29 JOBDAT (Taft 1973): .JBxxx names the program names as EXTERNs

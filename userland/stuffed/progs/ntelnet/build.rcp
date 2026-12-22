@@ -1,0 +1,6 @@
+# NTELNET (Dodds 28 Jun 1974): the MACRO half only; NTLPRM (BCPL) has no compiler here
+@MACRO
+*NTELNE_NTELNE
+@RESET
+@LOADER
+*NTELNE$

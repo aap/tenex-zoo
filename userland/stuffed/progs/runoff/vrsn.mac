@@ -1,0 +1,6 @@
+;What a JOBDAT newer than the 427(440) we hold (JOBDAT.MAC of 23-DEC-73)
+;gives RUNOFF 10(232): the macro VRSN. (the version word of a program NAME:
+;NAMEWHO, NAMEVER, NAMEMIN, NAMEEDT) and the symbol %%JOBD (its version).
+	DEFINE VRSN.(PGM),<
+	<PGM'WHO>B2+<PGM'VER>B11+<PGM'MIN>B17+PGM'EDT>
+%%JOBD==<BYTE (3)0(9)427(6)0(18)440>

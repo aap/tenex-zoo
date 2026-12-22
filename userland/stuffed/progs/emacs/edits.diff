@@ -1,0 +1,154 @@
+--- a/teco.886
++++ b/teco.886
+@@ -23000,8 +23000,7 @@
+ INIDLM::
+ 	<.BYTE 7 ? 177 ? QRSTR ? 4 ? 5 ? 0>
+ 	REPEAT ^M,	ASCII /     /
+-			ASCII / 
+-   /	;CR.  ENDS COMMENTS IN LISP.
++			ASCII /    /	;CR.  ENDS COMMENTS IN LISP.
+ 	REPEAT 33-^M-1,	ASCII /     /
+ 			ASCII / A   /	;ALTMODE
+ 	REPEAT 40-33,	ASCII /     /	;34 THRU SPACE
+--- a/einit.	2026-12-22 09:56:27.796236106 +0100
++++ b/einit.	2026-12-22 09:56:53.602924177 +0100
+@@ -73,8 +73,6 @@
+ 
+     M.M &_Recursive_^R_Set_Mode FS ^R ENTER
+ 
+-    M.M ^R_Backwards_Kill_Characters FS RUB MACRO
+-    -1UDisplay_Matching_Paren
+ 
+     :IR :,.F		    !* MR returns the region as two numbers.!
+ 
+@@ -121,7 +119,7 @@
+     M.M ^R_Move_To_Screen_Edge U..R
+     M.M ^R_Reposition_Window U...R
+     M.M ^R_Incremental_Search U.S
+-    M.M ^R_Transpose_Characters U.T
++    M.M ^R_Exchange_Characters U.T
+     M.M ^R_Universal_Argument U.U
+     M.M ^R_Next_Screen U.V
+     M.M ^R_Previous_Screen U..V
+@@ -129,8 +127,8 @@
+     M.M ^R_Kill_Region U.W
+     M.M ^R_Copy_Region U..W
+     M.M ^R_Append_Next_Kill U...W
+-    M.M ^R_Extended_Command U..X
+-    M.M ^R_Instant_Extended_Command U...X
++    M.M ^R_Execute_Completed_MM_Command U..X
++    M.M ^R_MM_Via_Minibuffer U...X
+     M.M ^R_Un-Kill U.Y
+     M.M ^R_Un-Kill_Pop U..Y
+     M.M ^R_Return_To_Superior U.Z
+@@ -141,8 +139,7 @@
+     M.M ^R_Prefix_Meta U.\
+     M.M ^R_Prefix_Control U.^
+     M.M ^R_Prefix_Control-Meta U.C
+-    M.M Abort_Recursive_Edit U.]
+-    M.M ^R_Buffer_Not_Modified U..~
++    M.M ^R_Not_Modified U..~
+ 
+ !* NOT EXACTLY WORD, NOT EXACTLY LIST COMMANDS!
+ 
+@@ -170,7 +167,7 @@
+     M.M ^R_Lowercase_Word U..L
+     M.M ^R_Fill_Paragraph U..Q
+     M.M ^R_Center_Line U..S
+-    M.M ^R_Transpose_Words U..T
++    M.M ^R_Exchange_Words U..T
+     M.M ^R_Uppercase_Word U..U
+     M.M ^R_Backward_Paragraph U..[
+     M.M ^R_Forward_Paragraph U..]
+@@ -195,7 +192,7 @@
+     M.M ^R_Forward_List U...N
+     M.M ^R_Backward_List U...P
+     M.M ^R_Indent_Sexp U...Q
+-    M.M ^R_Transpose_Sexps U...T
++    M.M ^R_Exchange_Sexps U...T
+     M.M ^R_Beginning_of_Defun U...[ Q...[ U...A
+     M.M ^R_End_of_Defun U...] Q...] U...E
+     M.M ^R_Delete_Indentation U...^
+@@ -207,7 +204,7 @@
+     M.M List_Buffers U:.X()
+     M.M ^R_Return_to_Superior U:.X()
+     M.M ^R_Directory_Display U:.X()
+-    M.M ^R_Command_^X_^E_Flushed U:.X()
++    M.M ^R_Edit_File U:.X()
+     M.M Find_File U:.X()
+     M.M ^R_Indent_Rigidly U:.X(9)  !* ^X Tab.!
+     M.M ^R_Lowercase_Region U:.X()
+@@ -217,7 +214,7 @@
+     M.M ^R_Do_Not_Write_File U:.X()
+     M.M ^R_Read_File U:.X()
+     M.M ^R_Save_File U:.X()
+-    M.M ^R_Transpose_Lines U:.X()
++    M.M ^R_Mini_Visited_File U:.X()
+     M.M ^R_Uppercase_Region U:.X()
+     M.M ^R_Visit_File U:.X()
+     M.M Write_File U:.X()
+@@ -245,7 +242,7 @@
+     M.M ^R_Set_Bounds_Region U:.X(N)
+     M.M ^R_Other_Window U:.X(O)
+     M.M ^R_Set_Bounds_Page U:.X(P)
+-    M.M Read_Mail U:.X(R)
++    M.M ^R_RMAIL U:.X(R)
+     M.M ^R_Set_Bounds_Full U:.X(W)
+     M.M ^R_Put_Q-reg U:.X(X)
+     M.M ^R_Previous_Page U:.X([)
+@@ -286,7 +283,6 @@
+     M.M &_Find_File M.V MM_&_Find_File
+     M.M &_Get_Library_Pointer M.V MM_&_Get_Library_Pointer
+     M.M &_Kill_Text M.V MM_&_Kill_Text
+-    M.M &_Matching_Paren M.V MM_&_Matching_Paren
+     M.M &_Process_File_Options M.V MM_&_Process_File_Options
+     M.M &_Read_Line M.V MM_&_Read_Line
+     M.M &_Set_Mode_Line M.V MM_&_Set_Mode_Line
+@@ -298,13 +294,13 @@
+ !*** in which case the patched versions must be installed.!
+ 
+     M.M &_Autoload U.A
+-    M.M &_Set_Variable_Comment U.C
+-    M.M &_Prepare_For_Input U.I
++    M.M Set_Variable_Comment U.C
++    M.M ^^_Prepare_For_Input U.I
+     M.M Make_Local_Variable U.L
+-    M.M &_Macro_Execute UM
+-    M.M &_Macro_GetU.M
+-    M.M &_Prefix_Character_DriverU.P
+-    M.M &_Make_Variable U.V
++    M.M ^^_Macro_Execute UM
++    M.M ^^_Macro_GetU.M
++    M.M ^^_Prefix_Character_DriverU.P
++    M.M Make_Variable U.V
+ 
+     M.M &_Set_Mode_Line FS MODE MAC
+     FS OSTECO"E		    !* Only on ITS!
+@@ -315,7 +311,7 @@
+ @ft4
+ !*** NOW SET UP EMACS'S ERROR HANDLER.  SAVE IT FOR LAST, SINCE IF THERE IS AN ERROR!
+ !*** AFTER SETTING IT UP, AND NOT ALL THE REST OF EMACS IS THERE, IT IS A SCREW.!
+-    M.M &_Error_Handler U..P
++    M.M ^^_Error_Handler U..P
+     
+ 
+ !& Load Essential Environment:! !S Does what's needed for EMACS macros to work at all.
+@@ -355,13 +351,13 @@
+ !* Set up matching openparens for closeparens!
+     !"! 2M(M.M &_Alter_..D) ][ )( >< }{    '" !'!
+ 
+-    M.M &_Macro_Execute UM
+-    M.M &_Prepare_For_Input U.I
+-    M.M &_Prefix_Character_DriverU.P
++    M.M ^^_Macro_Execute UM
++    M.M ^^_Prepare_For_Input U.I
++    M.M ^^_Prefix_Character_DriverU.P
+ 
+     M.M &_Autoload U.A
+-    M.M &_Make_Variable U.V
+-    M.M &_Set_Variable_Comment U.C
++    M.M Make_Variable U.V
++    M.M Set_Variable_Comment U.C
+ 
+     M.M &_Set_Mode_Line FS MODE MAC	    !* Say what to do about updating ..J!
+     1FS MODE CHANGE		    !* and ask that it be done eventually.!

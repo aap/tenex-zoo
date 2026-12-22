@@ -1,0 +1,5 @@
+# SETMRP needs WHEEL or OPERATOR enabled: GUEST is told so, and stops.
+@RUN SETMRP.SAV
+?MUST HAVE WHEEL OR OPERATOR ENABLED\.
+?\n@
+!\?

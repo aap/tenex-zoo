@@ -1,0 +1,2 @@
+SHALT.MAC   tenex/cusps/shalt.mac
+SHALTS.MAC  ./shalts.mac   # ours: a start address (STAR) for SHALT alone

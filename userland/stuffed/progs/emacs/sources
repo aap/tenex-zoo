@@ -1,0 +1,11 @@
+# ITS TECO 886 from the EMACS 142 distribution, as in progs/teco-its
+TECO.886   tenex/other/emacs/142/teco.mid.886
+# EINIT, the library that sets up EMACS's environment before the dump (source
+# of 142; edits.diff maps its names to the [PURE] of the tape, see NOTES)
+EINIT.     tenex/other/emacs/142/einit.
+# PATCH, loaded at start-up by the default EMACS.INIT (EMACS version > 132)
+PATCH.     tenex/other/emacs/142/patch.
+# the default init file (SUMEX's <EMACS>EMACS.INIT of 1979) and the dump
+# init (the tape's TECO.INIT, changed for TENEX: ./dump.init, ours)
+EMACS.INIT tenex/other/emacs/142/emacs.init
+DUMP.INIT  ./dump.init

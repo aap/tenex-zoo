@@ -1,0 +1,9 @@
+# FINGER (Ron, 30 Jul 75), a FAIL program.  START runs GO up to its first
+# GTJFN on <SYSTEM>SYSDAT.PMAP; SSAVE after START is not needed (no SEVEC):
+# plain SSAVE.
+@FAIL
+*FINGER_FINGER
+@RESET
+@LOADER
+*FINGER$
+@SSAVE 0 777 FINGER.SAV

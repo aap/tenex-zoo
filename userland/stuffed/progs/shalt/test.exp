@@ -1,0 +1,6 @@
+# SHALT reads <SYSTEM>DOWNTIME. and schedules the next system halt (HSYS, a
+# privileged JSYS): it must not be run with privileges here.  As GUEST, with no
+# DOWNTIME file, it stops at the first GTJFN (the `0` after it traps).
+@RUN SHALT.SAV
+?ILLEG INST 0 AT 156
+quiet 3

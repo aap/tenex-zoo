@@ -1,0 +1,6 @@
+# IMPTST drives the IMP interface directly (CONI/CONO/DATAI/DATAO IMP): it
+# first asks the monitor (GETAB of NETRDY) whether the network is on and,
+# if so, refuses.  The check is that it starts and refuses; running its
+# tests would need NETON reset, i.e. the IMP link this very session uses.
+@RUN IMPTST.SAV
+?NETWORK BEING USED BY SYSTEM\.  RESET NETON FIRST\.

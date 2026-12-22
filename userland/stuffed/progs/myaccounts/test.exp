@@ -1,0 +1,8 @@
+# MY-ACCOUNTS tells the user the accounts he may charge to, from
+# <ACCOUNTS>NAMES.TXT (see setup.exp: GUEST:7,8*,9).  Without that file the
+# program ends with the GTJFN error: the check accepts both, and shows the
+# real listing when the data is there.
+@RUN MYACCO.SAV
+?(GUEST HAS A DEFAULT ACCOUNT: 8\s+AND ACCOUNTS:\s+9\s+7|GTJFN: Old file required|YOU DO NOT EXIST)
+quiet 3
+!ILLEG

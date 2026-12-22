@@ -1,0 +1,11 @@
+# RUNDET, part 1: runs DETJOB as a detached job.  The job takes the terminal's
+# connection with it (the TELNET connection of this check ends at the
+# detach), so the result is looked at in part 2: `tools/stuffed session
+# progs/rundet/verify.exp` (run after this, a few seconds later).
+@?DELETE DETDON.TXT
+@?EXPUNGE
+@RUN RUNDET.SAV
+?RUN FILE
+>DETJOB.SAV
+>>^M
+quiet 10

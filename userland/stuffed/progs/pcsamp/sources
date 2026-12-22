@@ -1,0 +1,2 @@
+PCSAMP.MAC  tenex/cusps/pcsamp.mac
+SPIN.MAC    ./spin.mac   # ours: a program to sample (a two-instruction loop that never ends)

@@ -1,0 +1,7 @@
+# DO: cusps/do.mac (SEARCH STENEX)  -- WAITING-B1: needs PSTIN
+@MACRO
+*DO_DO
+@RESET
+@LOADER
+*DO$
+@SSAVE 0 777 DO.SAV

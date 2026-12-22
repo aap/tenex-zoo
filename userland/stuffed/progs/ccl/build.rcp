@@ -1,0 +1,8 @@
+# COMPILE V22(143)-4 (CCL), cusps/ccl.mac (TENEX==1, LINK10==1 are set in its first lines).
+# LINK10, not LOADER: LOADER 57 ends ?CANNOT FIND FILE FORLIB (undefined .JBxxx globals); LINK10 finds JOBDAT.
+@MACRO
+*CCL_CCL
+@RESET
+@LINK10
+*CCL/G
+@SAVE 20 677777 CCL.SAV

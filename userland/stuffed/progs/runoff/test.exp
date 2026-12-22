@@ -1,0 +1,16 @@
+# RUNOFF 10(232): a .RNO with .TITLE (V7 has no .TITLE), .CENTER, .PARAGRAPH,
+# fill and justify, .NO FILL; the output file as typed by the EXEC.
+put ./rt.rno RT.RNO
+@RUN RUNOFF.SAV
+?\*
+>RT.MEM=RT.RNO
+?RT +1 page
+?\*
+>>^C
+@TYPE RT.MEM
+?RT\.MEM
+?RUNOFF CHECK
+?THIS LINE IS FILLED AND JUSTIFIED BY RUNOFF TEN\.
+?KEEP   SPACING   HERE
+!\?
+quiet 3

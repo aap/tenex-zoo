@@ -1,0 +1,11 @@
+# Run once as OPERATOR (STUFFED_USER=OPERATOR STUFFED_PASSWORD=OPERATOR tools/stuffed session progs/myaccounts/setup.exp):
+# puts the data file MY-ACCOUNTS reads into <ACCOUNTS> (the directory exists on System C
+# with FACT. in it).  Format: one line per directory, NAME:acct,acct,default*
+put ./names.txt NAMES.TXT
+@ENABLE OPERATOR
+>COPY NAMES.TXT <ACCOUNTS>NAMES.TXT
+>>^M
+quiet 3
+>>^C
+@DIRECTORY <ACCOUNTS>
+?NAMES\.TXT

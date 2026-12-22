@@ -1,0 +1,18 @@
+# OSNDMS (SNDMSG of March 1974): GUEST sends a message to GUEST (the old
+# prompts: Users:, Subject:, Message; no cc, no Q,S,? question) and TYPEs
+# the MESSAGE.TXT it wrote
+@?DELETE MESSAGE.TXT
+@?EXPUNGE
+@RUN OSNDMS.SAV
+?Users:
+>GUEST
+?Subject:
+>OSNDMS CHECK
+?Message \(\? for help\):
+>THE OSNDMS CHECK MESSAGE.
+>>^Z
+?GUEST -- ok
+@TYPE MESSAGE.TXT
+?From: GUEST\s+Re:\s+OSNDMS CHECK
+?THE OSNDMS CHECK MESSAGE\.
+!\?

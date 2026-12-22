@@ -1,0 +1,2 @@
+RUNDET.MAC  tenex/cusps/rundet.mac
+DETJOB.MAC  ./detjob.mac   # ours: the job the check runs detached

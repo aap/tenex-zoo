@@ -1,0 +1,16 @@
+# RUNOFF 10(232): universals JOBDAT, C, SCNMAC first (JOBDAT with one edit,
+# C and SCNMAC with %.C==-3 from CDEF/SDEF), VRSN. of ours; the libraries
+# SCAN 7A(554) (scn7a.mac: gives .OSDFS), WILD, HELPER (what the program
+# .REQUESTs); MACRO 50 and LINK10 (its .REQUEST REL: lines are edited out).
+@MACRO50
+*JOBDAT_JOBDAT
+*C_CDEF,C
+*SCNMAC_SDEF,SCNMAC
+*HELPER_C,HELPER
+*WILD_WILD
+*SCN7A_SCN7A
+*RUNOFF_VRSN,RUNOFF
+@RESET
+@LINK10
+*RUNOFF,SCN7A,WILD,HELPER/SYMSEG:HIGH/G
+@SAVE 20 677777 RUNOFF.SAV

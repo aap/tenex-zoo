@@ -1,0 +1,17 @@
+# TELNET 3.6.03 (13 Jun 1976): connect to the system's own host (BBN-TENEX),
+# NETSER answers with an EXEC (job on TTY12), SYSTAT through the connection
+# lists both jobs, ^Y (this version's escape) and QUIT
+@RUN TELN76.SAV
+?User Telnet 3\.6\.03 13-Jun-76
+>CONNECT BBN-TENEX
+?CONNECTion\.to BBN-TENEX is complete
+?BBN-TENEX 1\.34\.0, BBN-SYSTEM-C
+>SYSTAT
+# (one expectation: a `?` line consumes the output up to its match, and which of
+# the two jobs SYSTAT lists first depends on their job numbers)
+?NOT LOGGED IN\s+EXEC
+>>^Y
+?#
+>QUIT
+?@
+!\?

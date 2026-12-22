@@ -1,0 +1,7 @@
+# glup: cusps/glup.mac (SEARCH STENEX)
+@MACRO
+*GLUP_GLUP
+@RESET
+@LOADER
+*GLUP$
+@SSAVE 0 777 GLUP.SAV

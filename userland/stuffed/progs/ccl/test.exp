@@ -1,0 +1,24 @@
+# COMPILE (CCL): COMPILE of a small MACRO program (runs MACRO on it), then
+# EXECUTE of the .REL (runs LINK10 and the program: prints CCL TEST OK).
+# (COMPILE and LOAD/EXECUTE in ONE command, EXECUTE CCLT.MAC, dies in PA1050
+# with ILLEGAL INSTRUCTION 256000000013 AT USER 700174: the installed CCL too.)
+put ./cclt.mac CCLT.MAC
+@?DELETE CCLT.REL;*
+@?DELETE CCLT.SAV;*
+@RUN CCL.SAV
+?\.
+>COMPILE CCLT.MAC
+?MACRO:  CCLT
+?EXIT\.
+>>^C
+@DIRECTORY CCLT.*
+?CCLT\.MAC
+?\.REL
+@RUN CCL.SAV
+?\.
+>EXECUTE CCLT.REL
+?LINK:   Loading
+?LNKXCT CCLT Execution
+?CCL TEST OK
+>>^C
+quiet 3

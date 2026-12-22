@@ -1,0 +1,6 @@
+# GLUP as GUEST (no write access to <SYSTEM>): it makes no log, prints nothing
+# and halts back to the EXEC.  (As OPERATOR on a Monday: see NOTES.md.)
+@RUN GLUP.SAV
+?\n@
+!\?
+!renamed

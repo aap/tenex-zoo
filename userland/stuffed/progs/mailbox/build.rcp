@@ -1,0 +1,10 @@
+# MAILBOX FINDER (IMSSS 2/4/75): the source on the tape is a disassembly of the
+# binary (LXnn labels, JOBDAT symbols for constants); MAILBO's EXTERN .JBxxx
+# come from JOBDAT.  Entry vector in END ENTVEC: no START
+@MACRO
+*JOBDAT_JOBDAT
+*MAILBO_MAILBO
+@RESET
+@LOADER
+*JOBDAT,MAILBO$
+@SSAVE 0 777 MAILBOX.SAV

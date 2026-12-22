@@ -1,0 +1,57 @@
+# EMACS on TENEX: edit a new file, save it, have the EXEC type it.
+# Needs <SUBSYS>EMACS.SAV and <EMACS> (install.exp), and the ncp-telnet of
+# ncp-telnet-tenex.patch, run with -z (see NOTES): it answers TENEX's DONT
+# BINARY (sent when EMACS's TECO changes the terminal's data mode; without
+# the answer the job waits for ever), and sends Return as CR NUL (a CR LF
+# reaches EMACS as Return and Linefeed).
+@?DELETE EMTEST.TXT
+@?EXPUNGE
+@EMACS
+# the screen: VT52 cursor addressing (ESC Y row col) on a VT100 (TECO's
+# type 18: VT52 mode, ANSI only for scroll regions), the herald in the echo
+# area (line 9 while the start-up messages are up); the mode line on line
+# 20 comes with the first redisplay
+?\x1bY\) \x1bKEMACS Editor, version 133\.886
+quiet 3
+# ^X ^V: visit a file (a new one)
+>>^X^V
+?Visit File \(Default DSK:<GUEST>
+?\x1bY4 \x1bKEMACS  \(Fundamental\)  Main:
+>EMTEST.TXT
+?\(New File\)
+quiet 2
+>The quick brown fox
+>jumps over the lazy dog.
+>>third line
+quiet 2
+# M-< (beginning), ^K kills the first line's text, M-> (end), RETURN, ^Y
+# yanks it back as the last line
+>>$<^K$>
+quiet 1
+>
+>>^Y
+quiet 2
+# M-< and incremental search for "dog", insert after it
+>>$<^Sdog$
+quiet 2
+>> and cat
+quiet 2
+# another buffer: ^X B Other, type in it, back to Main
+>>^XBOther
+>
+quiet 2
+>>text in another buffer
+quiet 2
+>>^XBMain
+>
+quiet 2
+?jumps over the lazy dog and cat\.
+# ^X ^S: save; ^X ^Z: back to the EXEC
+>>^X^S
+?Written: .*EMTEST\.TXT
+quiet 2
+>>^X^Z
+quiet 3
+@TYPE EMTEST.TXT
+?jumps over the lazy dog and cat\.\r?\nthird line\r?\nThe quick brown fox
+!Other|another buffer

@@ -1,0 +1,96 @@
+# EMACS on TENEX, step 1 (as GUEST): ITS TECO 886 assembled by MIDAS 419 (as
+# progs/teco-its), the source sent as TECO.MID;886 so that MIDAS gives the
+# program version 886 (.FNAM3): TECPUR.SAV;886 is the file the dumped EMACS
+# loads.  Then PURIFY (from DDT, with the symbols MIDAS left) writes
+# TECO.SAV;886 and TECPUR.SAV;886.  MIDAS asks, on pass 1, the IIT JSYS
+# flavour (0: 1.34 has neither BBN's 247 nor SUMEX's 630) and for each
+# display terminal the GTTYP index it has on this system (RETURN: none);
+# 1.34's TTYSRV has types 0-16, 15 and 16 free: VT52 15, VT100 16.  On
+# pass 2 it asks for the glass TTYs: 12 (1.34's "SCOPES").
+put imsss/files/subsys/midas.sav.1 MIDAS.SAV a5
+put TECO.886 TECO.MID;886
+@?DELETE TECO.SAV.*
+@?DELETE TECPUR.SAV.*
+@?EXPUNGE
+@RUN MIDAS.SAV
+?\*
+>TECO.MID;886
+?[600]IIT JSYS TYPE
+>0
+?[600]GTTYP index for DM2500 =
+>
+?[600]GTTYP index for H1500 =
+>
+?[600]GTTYP index for VT52 =
+>15
+?[600]GTTYP index for DM1520 =
+>
+?[600]GTTYP index for IMLAC =
+>
+?[600]GTTYP index for VT05 =
+>
+?[600]GTTYP index for TK4025 =
+>
+?[600]GTTYP index for VT61 =
+>
+?[600]GTTYP index for TL4041 =
+>
+?[600]GTTYP index for FOX =
+>
+?[600]GTTYP index for HP2645 =
+>
+?[600]GTTYP index for I400 =
+>
+?[600]GTTYP index for TK4023 =
+>
+?[600]GTTYP index for ANNARB =
+>
+?[600]GTTYP index for C100 =
+>
+?[600]GTTYP index for IQ120 =
+>
+?[600]GTTYP index for VT100 =
+>16
+?[600]GTTYP index for I100 =
+>
+?[600]GTTYP index for TL1061 =
+>
+?[600]GTTYP index for HEATH =
+>
+?[600]GTTYP index for VC404 =
+>
+?[600]GTTYP index for CNCPT =
+>
+?[600]GTTYP index for TVI912 =
+>
+?[600]GTTYP index for OWL =
+>
+?[600]GTTYP index for BANTAM =
+>
+?[600]GTTYP index for DM3045 =
+>
+?[600]GTTYP index for DM3052 =
+>
+?[600]GTTYP index for HMOD1 =
+>
+?[900]glass ttys", separated by commas:
+>12
+?[900]Symbols including initial ones
+!WRONG|ERROR|UNDEFINED|\?
+@?DIRECTORY TECO.*,TECPUR.*
+quiet 2
+# PURIFY: write TECO.SAV;886 (the bare TECO, pure pages shareable) and
+# TECPUR.SAV;886 (the pure pages EMACS dumps load from <EMACS>)
+@GET TECO.SAV
+@DDT
+quiet 3
+>>PURIFY$G
+?\[_TECO\$:PURIFY\]
+?[120]TECO\.886
+?&
+>>^C
+quiet 2
+@DIRECTORY TECO.*,TECPUR.*
+?TECPUR\.SAV;886
+get TECO.SAV
+get TECPUR.SAV

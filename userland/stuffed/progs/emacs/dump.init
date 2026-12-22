@@ -1,0 +1,68 @@
+!* -*-TECO-*- *!
+
+!* The TECO INIT for dumping EMACS on TENEX.  It is the TECO.INIT of the
+   EMACS 142 distribution (tenex/other/emacs/142/teco.init) with these
+   changes (tenex-zoo, 2026): no TWENEX library (not in the collections);
+   the [PURE] of the tape names its M.M ^^ Macro Get, not & Macro Get;
+   the start-up macro is the TWENEX one also on TENEX (FS OSTECO is 2),
+   and it takes a terminal that is not a display for a VT100;
+   at the end, what PURIFY's Dump did (MMRUN PURIFY DUMP in EMACS.CTL;
+   PURIFY is not in the collections either): a ..L that reloads the
+   library and runs the start-up macro, then ^ EJ to <EMACS>EMACS.SAV. *!
+
+ft entering teco.init 
+ -1fs	disablew		    !* do this first for comments!
+ :ejDSK:EMACS;EMACS :EJu0	    !* load in the EMACS library!
+ er ec fs i fileu1 fs if versionu2	    !* save filename and version of!
+1u4					    !* EMACS library!
+ :i*^^ Macro Get,q0m(q0+4)u.m	    !* call the loader in the EMACS library!
+				    !* to find .M!
+ f[ :ej page			    !* save :EJ page for flushing EINIT!
+ :ejDSK:EMACS;EINIT :EJw	    !* load EINIT library!
+2u4
+ m(m.m& Load Essential Environment)
+3u4
+ q1m.vEMACS Library Filename	    !* save EMACS library filename!
+ q2m.vEMACS Versionw		    !* version no. too!
+4u4
+ m(m.m& Load Patches)		    !* Load fixes written since [PURE] was made!
+5u4
+ m.vMM ^R Exit to EXEC
+ m(m.m& Load Default Environment)
+6u4
+ m(m.mPurify Variables)	    !* smash variable names to point to pure!
+				    !* space if there is a copy there!
+ f] :ej page			    !* flush EINIT!
+7u4
+!* Now create a Startup to be called from the ..L (the Twenex one)!
+ @:i*|
+	fs rgetty"e 18fs tty init'  !* tenex-zoo: an NVT (System C has only those) is!
+				    !* taken for a VT100 (TECO's type 18)!
+	etDSK:EMACS.INIT fs hsname fs dsname
+	1:<er>"l erDSK:<EMACS>'
+	fs d file[2 et foo..
+   !** end of system-dependent code!
+	fs msname fs dsname
+	qEMACS Version:\u1	    !* sigh, still need this!
+	@y 1a-127"n ]2 :m(.,zfx*)'  !* if init doesnt begin with rubout then!
+				    !* execute it as TECO commands!
+	hk 1,m(m.mLoad Library)2	    !* else load it as a library!
+				    !* saving the filename!
+	]2 :m..l
+    |m.vMM & Startup EMACS
+0u4
+ 0u0 0u1 0u2 0u3		    !* zero the q-regs we've used!
+
+ hk
+!* Dump (PURIFY's Dump, as Dump Environment of ITS EMACS;CCL does it):!
+!* the dump's ..L loads the library again, puts back ..L and ..P,!
+!* and runs MM & Startup EMACS.!
+ q..lu.1 q..pu.2
+ m.m& Startup EMACSu.3
+ @:i..l|:ejDSK:EMACS;EMACS :EJw q.1u..l 0u.1 q.2u..p 0u.2 :m(q.3(0u.3))|
+ 0fs ^R last
+ 0u..p				    !* no error handler yet!
+ etDSK:<EMACS>EMACS.SAV
+ ft dumping 
+ ei @ej
+ ft dumped

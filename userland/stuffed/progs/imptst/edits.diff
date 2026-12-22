@@ -1,0 +1,11 @@
+--- a/imptst.mac
++++ b/imptst.mac
+@@ -1487,7 +1487,7 @@
+ FOOF:	PHASE 0
+ DLNK()
+ DEPHASE
+-BLOCK FOOF-.
++;BLOCK FOOF-.
+ 
+ ; Random variables
+ 

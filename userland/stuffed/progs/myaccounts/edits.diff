@@ -1,0 +1,11 @@
+--- a/myacco.mac
++++ b/myacco.mac
+@@ -16,7 +16,7 @@
+ 	C=3
+ 	D=4
+ 	E=5
+-	DIR=6		;DIR NUMBER STORAGE
++	DIRN=6		;DIR NUMBER STORAGE
+ 	FILJFN=7	;JFN STORE
+ 	DFAULT=10	;DEFAULT STRING POINTER
+ 	DIRECT=11

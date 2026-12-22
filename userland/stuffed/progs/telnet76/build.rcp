@@ -1,0 +1,7 @@
+# TELNET of 8 Jul 1976 (SUMEX/Hedberg), cusps/telnet.mac.5
+@MACRO
+*TELN76_TELN76
+@RESET
+@LOADER
+*TELN76$
+@SSAVE 0 777 TELN76.SAV

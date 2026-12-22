@@ -1,0 +1,8 @@
+	TITLE SHALTS -- ENTRY VECTOR FOR SHALT
+	SEARCH STENEX
+; SHALT's END has no start address (it is meant to be loaded after MHALT, which
+; JRSTs to STAR).  Loaded alone it needs an entry vector (as NOTIFY's).
+	EXTERN STAR
+EVEC:	JRST STAR
+	JRST STAR
+	END EVEC

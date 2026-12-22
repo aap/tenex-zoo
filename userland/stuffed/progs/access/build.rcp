@@ -1,0 +1,7 @@
+# access: cusps/access.mac (SEARCH STENEX)
+@MACRO
+*ACCESS_ACCESS
+@RESET
+@LOADER
+*ACCESS$
+@SSAVE 0 777 ACCESS.SAV

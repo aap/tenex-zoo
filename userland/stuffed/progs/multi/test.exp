@@ -1,0 +1,42 @@
+# MULTI: a supervisor of up to 15 inferior EXECs (QUIT in one returns to the
+# supervisor, which keeps the fork).  Fork 1 and 2 are made, each runs a
+# command, fork 1 is resumed, the supervisor lists them, kills one.
+@RUN MULTI.SAV
+?MULTI-FORK SUPERVISOR
+?FORK:
+>1
+?NEW FORK
+?\n@
+>DIRECTORY <SUBSYS>TECO.SAV
+?TECO\.SAV
+?\n@
+>QUIT
+?FROM FORK 1
+?FORK:
+>2
+?NEW FORK
+?\n@
+>DIRECTORY <SUBSYS>SOS.SAV
+?SOS\.SAV
+?\n@
+>QUIT
+?FROM FORK 2
+?FORK:
+>1
+?\n@
+>DIRECTORY <SUBSYS>PIP.SAV
+?PIP\.SAV
+?\n@
+>QUIT
+?FROM FORK 1
+?FORK:
+>>?^M
+quiet 2
+>>?
+?EXISTING FORKS ARE:\s+1\s+2
+?FORK:
+>-1
+?FORK KILLED
+?FORK:
+^C
+!\?

@@ -1,0 +1,22 @@
+# CREF: a small program assembled by MACRO 50 with /C (the listing file is then
+# the raw cross-reference data), CREF turns it into a listing with the
+# cross-reference page: label A defined on line 2, used on 4 and 6, etc.
+put ./crt.mac CRT.MAC
+@?DELETE CRT.CRL;*
+@MACRO50
+>*CRT.REL,CRT.LST/C_CRT.MAC
+?NO ERRORS DETECTED
+?11  PAGES USED
+>>^C
+@RUN CREF.SAV
+?\*
+>CRT.CRL_CRT.LST
+?\[CRFXKC
+>>^C
+@TYPE CRT.CRL
+?SYMBOL TABLE
+?ALPHA +000003
+?[30]A +2# +4 +6
+?ALPHA +3 +5#
+?B +2 +4#
+quiet 5

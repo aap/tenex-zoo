@@ -1,0 +1,7 @@
+# subsys: cusps/subsys.mac (SEARCH STENEX)
+@MACRO
+*SUBSYS_SUBSYS
+@RESET
+@LOADER
+*SUBSYS$
+@SSAVE 0 777 SUBSYS.SAV

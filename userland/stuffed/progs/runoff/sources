@@ -1,0 +1,10 @@
+RUNOFF.MAC  tenex/deccusps/runoff.mac
+C.MAC       tenex/deccusps/c.mac
+SCNMAC.MAC  tenex/deccusps/scnmac.mac.1a   # SCNMAC 7(105): SCN7A needs FS.NCM, .CHAND ...
+JOBDAT.MAC  tenex/deccusps/jobdat.mac
+SCN7A.MAC   tenex/deccusps/scn7a.mac
+WILD.MAC    tenex/deccusps/wild.mac
+HELPER.MAC  tenex/deccusps/helper.mac
+CDEF.MAC    ./cdef.mac
+SDEF.MAC    ./sdef.mac
+VRSN.MAC    ./vrsn.mac

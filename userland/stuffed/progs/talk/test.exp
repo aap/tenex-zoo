@@ -1,0 +1,7 @@
+# TALK: reads characters; a rubout (DEL, 177) is answered with XXX, control-Z halts.
+@RUN TALK.SAV
+>>ab
+quiet 3
+?XXX
+>>^Z
+?\n@

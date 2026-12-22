@@ -1,0 +1,11 @@
+--- a/finger.fai
++++ b/finger.fai
+@@ -63,7 +63,7 @@
+ ;PAGE ASSIGNMENT..
+ 
+ DLGOFP	__ 73			; FILE PAGE FOR LOGOUT DATE/TIME
+-DLOGPG	__ 100			; CORE PAGE
++DLGOPG	__ 100			; CORE PAGE
+ DLGOAD	__ DLGOPG * 1000	; CORE ADDR
+ 
+ JSTRFP	__ 40			; JOB STRING FILE PAGE

@@ -1,0 +1,6 @@
+# ACCESS: lists the programs in <SUBSYS> that guests may use (bit 0 of the
+# file's user-settable word).  Needs no files.
+@RUN ACCESS.SAV
+?The following programs are accessable to guests:
+quiet 5
+?\n@

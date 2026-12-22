@@ -1,0 +1,30 @@
+# PCSAMP: samples the program counter of a program every INTERVAL ms of its run time
+# until control-Z; the check watches SPIN (a two-instruction loop) and TYPEs the result.
+@?DELETE SPIN.PCS
+@?EXPUNGE
+@RUN PCSAMP.SAV
+?PROGRAM TO BE SAMPLED:
+>SPIN
+>>^M
+?FILE TO STORE SAMPLE PCS:
+>SPIN.PCS
+>>^M
+quiet 2
+?SAMPLING INTERVAL \(MSEC\) =
+>20
+?CNTL-Z
+quiet 6
+quiet 5
+>>^Z
+?\(DECIMAL\) PC SAMPLES
+?\n@
+@TYPE SPIN.PCS
+?PROGRAM BEING WATCHED = SPIN\.SAV
+?SAMPLING INTERVAL \(MSEC\) = 20
+?\d+ \(DECIMAL\) PC SAMPLES\.
+?PERCENT USER MODE
+?LOC +INST +SAMPLES +PCT
+?\*000141 +350000,,000143 +\d+ +\d+\*
+?\(SORTED BY SAMPLES\)
+?MONITOR MODE
+quiet 3

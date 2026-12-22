@@ -1,0 +1,7 @@
+# MULTI: PRSV (ours, a reconstructed prefix) then cusps/multi.mac; MACRO reads both
+@MACRO
+*MULTI_PRSV,MULTI
+@RESET
+@LOADER
+*MULTI$
+@SSAVE 0 777 MULTI.SAV

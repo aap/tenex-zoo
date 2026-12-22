@@ -1,0 +1,29 @@
+# As OPERATOR (STUFFED_USER=OPERATOR STUFFED_PASSWORD=OPERATOR): create the
+# directory <EMACS> (files open to all, as <LISP> and <SAIL>), with a disk
+# allocation of its own: TECPUR, the EMACS dump and the :EJ libraries are
+# about 300 pages.
+@ENABLE OPERATOR
+>>^E
+>>CREATE EMACS EMACS
+quiet 1
+>
+?SUPERPASSWORD
+>GUESS
+quiet 2
+>>^E
+>>CREATE EMACS,
+quiet 1
+>
+?SUPERPASSWORD
+>GUESS
+?!!
+>PROTECTION 777777
+?!!
+>DISK 4000
+?!!
+>
+?CONFIRM
+>
+quiet 2
+@DIRECTORY <EMACS>
+quiet 2

@@ -1,0 +1,7 @@
+# DLUSER, cusps/dluser.mac (Clements 15-Apr-75), MACRO 53A and LOADER; its entry vector is EVEC at 0.
+@MACRO
+*DLUSER_DLUSER
+@RESET
+@LOADER
+*DLUSER$
+@SSAVE 0 777 DLUSER.SAV

@@ -1,0 +1,7 @@
+# GROUPS needs WHEEL or OPERATOR (GTDIR on every directory): GUEST is refused
+# with the monitor's message.  (The privileged run is in NOTES.md.)
+@RUN GROUPS.SAV
+?Where do you want the output to go
+>TTY:
+?Gathering the existing directory names
+?GTDIR: WHEEL or OPER spec cap not enabled

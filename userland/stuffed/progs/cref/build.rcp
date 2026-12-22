@@ -1,0 +1,10 @@
+# CREF 52(21), deccusps/cref.mac (STANSW==0, SEGSW==1: two segments, shared),
+# by MACRO 50; HELPER (DEC's /H routine) with it; LINK10 (LOADER stops at
+# .REQUEST REL:HELPER).  As arpanet-zoo's examples/tenex-build/macro does.
+@MACRO50
+*HELPER_C,HELPER
+*CREF_CREF
+@RESET
+@LINK10
+*CREF,HELPER/SYMSEG:HIGH/G
+@SAVE 20 677777 CREF.SAV

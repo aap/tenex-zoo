@@ -1,0 +1,7 @@
+# OSNDMS (SNDMSG of Durham, 18 Mar 1974), cusps/osndms.mac
+@MACRO
+*OSNDMS_OSNDMS
+@RESET
+@LOADER
+*OSNDMS$
+@SSAVE 0 777 OSNDMS.SAV

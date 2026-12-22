@@ -1,0 +1,36 @@
+# PIP (10/50 under PA1050): copy a file, type it to the terminal, list the
+# directory with /L, delete with DSK:_FILE/D.
+@?DELETE PIPA.TXT;*
+@?DELETE PIPB.TXT;*
+@?EXPUNGE
+@COPY TTY: PIPA.TXT
+>PIP TEST LINE ONE
+>PIP TEST LINE TWO
+>>^Z
+quiet 2
+@RUN PIP.SAV
+?\*
+>PIPB.TXT_PIPA.TXT
+?\*
+>TTY:_PIPB.TXT
+?PIP TEST LINE ONE[^W]+PIP TEST LINE TWO
+?\*
+>TTY:_DSK:*.TXT/L
+?PIPA +TXT +01
+?PIPB +TXT +01
+?Total Blocks +02
+?\*
+>DSK:_PIPB.TXT/D
+?Files deleted
+?PIPB.TXT
+?01 Blocks freed
+?\*
+>TTY:_DSK:*.TXT/L
+?PIPA +TXT
+?Total Blocks +01
+!PIPB +TXT
+>>^C
+@DIRECTORY
+?PIPA\.TXT
+!PIPB\.TXT
+quiet 3

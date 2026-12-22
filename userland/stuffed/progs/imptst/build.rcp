@@ -1,0 +1,7 @@
+# IMPTST (Lieb 5 Apr 1975), cusps/imptst.mac
+@MACRO
+*IMPTST_IMPTST
+@RESET
+@LOADER
+*IMPTST$
+@SSAVE 0 777 IMPTST.SAV

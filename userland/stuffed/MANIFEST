@@ -21,3 +21,25 @@ rd        rd.sav      <SUBSYS>RD.SAV        partial     # RD on TECO 1.29; sourc
 srccom    srccom.sav   <SUBSYS>SRCCOM.SAV    done        # BBN cusps srccom.mac (Clements 1974); the installed one is the IMSSS FAIL program (SOS line numbers ignored): not a replacement
 ttytst    ttytst.sav   <SUBSYS>TTYTST.SAV    done
 notify1970 notify.sav  <SUBSYS>NOTIFY.SAV    done        # 1970 version; the installed IMSSS notify.sav.1 not compared
+finger  finger.sav  <SUBSYS>FINGER.SAV  partial  # IMSSS/AI FINGER 1975 (FAIL); needs SYSDAT.PMAP and GTBLT: WAITING-B2
+cref      cref.sav     <SUBSYS>CREF.SAV      done        # CREF 52(21) deccusps (TENEX), via MACRO 50 + LINK10 + HELPER; installed IMSSS one is 51(20), different version
+imptst  imptst.sav  <SUBSYS>IMPTST.SAV  partial  # IMP interface tester (Tomlinson/Lieb 1975); refuses while the network is on, tests not run
+subsys   subsys.sav   <SUBSYS>SUBSYS.SAV    done        # makes an indirect (alias) subsystem; Taft 1974
+telnet76  teln76.sav  <SUBSYS>TELN76.SAV  done  # SUMEX TELNET 3.6.03 of 8 Jul 1976 (escape ^Y), beside TELNET.SAV
+glup      glup.sav     <SUBSYS>GLUP.SAV      done        # weekly rename of <SYSTEM>GUESTS.LOG (WHEEL job); Hedberg 1975
+access    access.sav   <SUBSYS>ACCESS.SAV    done        # lists <SUBSYS> programs flagged open to guests
+talk      talk.sav     <SUBSYS>TALK.SAV      done        # terminal test: DEL gives XXX, ^Z halts
+pip       pip.sav      <SUBSYS>PIP.SAV       done        # PIP 33A(132) deccusps via MACRO 53A + LINK10; installed IMSSS one is 33B(260): not identical, older
+osndms  osndms.sav  <SUBSYS>OSNDMS.SAV  done  # SNDMSG of Durham, 18 Mar 1974 (pre-queueing), beside SNDMSG.SAV
+multi     multi.sav    <SUBSYS>MULTI.SAV     partial     # multi-fork supervisor; needs lost PRSV.MAC: ours is a reconstruction (QPASA guessed)
+myaccounts myacco.sav  <SUBSYS>MY-ACCOUNTS.SAV done      # needs <ACCOUNTS>NAMES.TXT (progs/myaccounts/setup.exp); one edit: AC named DIR clashes with the JSYS
+groups    groups.sav   <SUBSYS>GROUPS.SAV    done        # WHEEL/OPERATOR: lists user/directory group memberships
+runoff   runoff.sav   <SUBSYS>RUNOFF10.SAV  done        # RUNOFF 10(232) deccusps with SCN7A, WILD, HELPER, universals (see NOTES); installed RUNOFF is the old V7 (different program), so a new name
+ccl       ccl.sav      <SUBSYS>CCL.SAV       done        # COMPILE V22(143)-4: code identical to installed; compile+load in one command fails in PA1050 (same as installed)
+pcsamp    pcsamp.sav   <SUBSYS>PCSAMP.SAV    done        # PC sampler (Burchfiel 1972): runs a .SAV in an inferior fork, histogram of its PCs
+emacs     (install.exp) <SUBSYS>EMACS.SAV    partial     # EMACS 133 on TECO 886, dumped on 1.34 by install.exp; with <EMACS>TECPUR.SAV;886, EMACS.:EJ;133 (compiled, repaired), EINIT.:EJ, PATCH.:EJ, EMACS.INIT
+setmrp    setmrp.sav   <SUBSYS>SETMRP.SAV    done        # WHEEL/OPER: min CPU percentage for a job (SJPRI); Murphy 1971
+rundet    rundet.sav   <SUBSYS>RUNDET.SAV    done        # runs a .SAV as a detached system job (check in two sessions)
+settim    settim.sav   <SUBSYS>SETTIM.SAV    partial     # sets the clock from network time servers; no server on the simulated network
+dluser   dluser.sav    <SYSTEM>DLUSER.SAV    done        # DLUSER 7 (Clements 15-Apr-75): identical to build-tenex dluser.sav; check needs OPERATOR (ENABLE OPERATOR)
+shalt     shalt.sav    <SUBSYS>SHALT.SAV     partial     # reads <SYSTEM>DOWNTIME. and calls HSYS (system halt!): operator only; check is the refusal

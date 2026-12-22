@@ -1,0 +1,11 @@
+# PCSAMP: cusps/pcsamp.mac (SEARCH STENEX); SPIN is the program the check samples
+@MACRO
+*PCSAMP_PCSAMP
+*SPIN_SPIN
+@RESET
+@LOADER
+*PCSAMP$
+@SSAVE 0 777 PCSAMP.SAV
+@LOADER
+*SPIN$
+@SSAVE 0 777 SPIN.SAV
