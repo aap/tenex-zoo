@@ -14,6 +14,15 @@ git submodule update --init ext/tools ext/ka10-simh || exit 1
 for t in tendmp mini-dumper cat36; do
     [ -x ext/tools/$t ] || { echo "tool not built: ext/tools/$t"; exit 1; }
 done
+# Fixes to the simulator that are not upstream (lib/simh-patches, the same as
+# arpanet-zoo's patches of that number), applied to the working tree only;
+# the simulators are made again when a patch was applied.  0008: JSA, ORCBM
+# and DFN restart right after a page fault on their store -- with the BBN
+# pager, TENEX BASIC's compiled programs and EMACS (stuffed userland) need it.
+( cd ext/ka10-simh &&
+  for p in ../../lib/simh-patches/*.patch; do
+      git apply --reverse --check "$p" 2>/dev/null || { git apply "$p" && rm -f BIN/pdp10-ka BIN/pdp10-ki; } || exit 1
+  done ) || { echo "could not apply lib/simh-patches"; exit 1; }
 ( cd ext/ka10-simh && make pdp10-ka >/dev/null 2>&1; [ -x BIN/pdp10-ka ] ) ||
     { echo "simulator not built: ext/ka10-simh"; exit 1; }
 # The KI10 simulator, for SUMEX (sumex/); the KA10 systems do not need it.
