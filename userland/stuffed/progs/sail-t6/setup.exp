@@ -1,0 +1,32 @@
+# As OPERATOR (STUFFED_USER=OPERATOR STUFFED_PASSWORD=OPERATOR): make the
+# directory <SAIL> (open to all, as <LISP>) and the runtime segment
+# <SAIL>T-6-SAISG8.SAV from the pages 630-671 of HISAIL, the IMSSS SAIL 8.1
+# compiler, which carries its runtime there.
+put imsss/files/subsys/hisail.sav.6 HISAIL.SAV a5
+@ENABLE OPERATOR
+>>^E
+>>CREATE SAIL SAIL
+quiet 1
+>
+?SUPERPASSWORD
+>GUESS
+quiet 2
+>>^E
+>>CREATE SAIL,
+quiet 1
+>
+?SUPERPASSWORD
+>GUESS
+?!!
+>PROTECTION 777777
+?!!
+>
+?CONFIRM
+>
+quiet 2
+@GET HISAIL.SAV
+@SSAVE 630 671 <SAIL>T-6-SAISG8.SAV
+@RESET
+@PROTECTION <SAIL>T-6-SAISG8.SAV 777752
+@DIRECTORY <SAIL>
+?T-6-SAISG8\.SAV

@@ -1,0 +1,7 @@
+# empty GUEST's directory (the builds' files) and expunge
+@?DELETE *.*;*
+quiet 3
+@?EXPUNGE
+quiet 3
+@DSKSTAT
+quiet 2

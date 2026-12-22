@@ -1,0 +1,7 @@
+# TYPBIN: cusps/typbin.mac, octal dump of a file in any byte size
+@MACRO
+*TYPBIN_TYPBIN
+@RESET
+@LOADER
+*TYPBIN$
+@SSAVE 0 777 TYPBIN.SAV

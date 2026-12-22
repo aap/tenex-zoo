@@ -1,0 +1,31 @@
+# As GUEST, after setup.exp: three IMSSS SAIL programs that want
+# T-6-SAISG8 start with the extracted segment; HISAIL compiles HELLO.SAI
+# and then stops at PTINF (JSYS 614, SUMEX), which 1.34 does not have.
+put imsss/files/subsys/msg.sav.7 MSG.SAV a5
+put imsss/files/subsys/tmerge.sav.4 TMERGE.SAV a5
+put imsss/files/subsys/csearch.sav.3 CSEARCH.SAV a5
+put imsss/files/subsys/hisail.sav.6 HISAIL.SAV a5
+put ./hello.sai HELLO.SAI
+@RUN TMERGE.SAV
+?Text page merger!
+?Output file
+>>^C
+?@
+@RUN CSEARCH.SAV
+?LIBRARY search routine \(compiled 24-AUG-76\)
+>>^C
+?@
+@RUN MSG.SAV
+?MSG -- version of 15 June 1977
+?<-
+>>^C
+?@
+@RUN HISAIL.SAV
+?Tenex SAIL 8\.1 9-20-79
+?\*
+>HELLO_HELLO
+?End of compilation\.
+?ILLEG INST 104000000614
+?@
+@DIRECTORY HELLO.*
+?\.REL

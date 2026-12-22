@@ -1,0 +1,8 @@
+# CLEAN: cusps/clean.mac (Heathman, SUMEX 5/75), directory listing with
+# dates, offering to delete
+@MACRO
+*CLEAN_CLEAN
+@RESET
+@LOADER
+*CLEAN$
+@SSAVE 0 777 CLEAN.SAV

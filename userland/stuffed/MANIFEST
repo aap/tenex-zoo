@@ -1,0 +1,10 @@
+# What the stuffed userland installs, and from where: one line per file,
+#   PROGRAM  PRODUCT  NAME-ON-SYSTEM-C  STATUS
+# PRODUCT is in progs/PROGRAM/work/out after `tools/stuffed build PROGRAM`.
+# STATUS: done (built and checked: install it), seed (replaces an
+# installed binary), partial, binary (no source: from the collections as is).
+typrel    typrel.sav   <SUBSYS>TYPREL.SAV    done
+typbin    typbin.sav   <SUBSYS>TYPBIN.SAV    done
+clean     clean.sav    <SUBSYS>CLEAN.SAV     done
+sos       sos.sav      <SUBSYS>SOS.SAV       done,seed   # replaces imsss sos.sav.5
+teco-its  teco.sav     <SUBSYS>ITECO.SAV     done        # ITS TECO 886; EMACS's TECO

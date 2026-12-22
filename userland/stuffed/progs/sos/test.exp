@@ -1,0 +1,26 @@
+# SOS: edit a two-line file made by the EXEC's COPY TTY:, insert a line
+# between, save; the EXEC types the result, line-numbered by SOS
+@?DELETE STUFFT.TXT
+@?EXPUNGE
+@COPY TTY: STUFFT.TXT
+>HELLO
+>WORLD
+>>^Z
+quiet 2
+@RUN SOS.SAV
+?TENEX SOS
+?#
+>STUFFT.TXT
+?TYPE H FOR HELP
+?\*
+>P
+?00100\s+HELLO
+?00200\s+WORLD
+>I150
+?00150
+>THERE
+?\*
+>E
+@TYPE STUFFT.TXT
+?00100\s+HELLO\s+00150\s+THERE\s+00200\s+WORLD
+!\?

@@ -1,0 +1,11 @@
+# TYPREL on its own .REL: the block types of the file, and the total
+@RUN TYPREL.SAV
+?OUTPUT FILE=
+>TTY:
+?REL FILE=
+>TYPREL.REL
+?TYPE +DATA +TOTAL
+?TOTAL FILE LENGTH \(DECIMAL WORDS\) += 757
+?DONE\.
+?[120]\n@
+!\?

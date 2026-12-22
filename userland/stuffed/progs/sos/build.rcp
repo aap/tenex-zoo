@@ -1,0 +1,14 @@
+# SOS, cusps/sos.fai (TENEX==1, PARCSW==1), by FAIL 12.  Its EXTERNs are the
+# old names of the job data area (JOBSA, JOBFF, JOBREL ...): BBN's JOBDAT of
+# 1973 (the IMSSS copy) still defines them; loaded first.  START runs GO
+# (creation date, SEVEC of the entry vector, HALTF), then SSAVE.
+@FAIL
+*SOS_SOS
+@RESET
+@MACRO
+*JOBDAT_JOBDAT
+@RESET
+@LOADER
+*JOBDAT,SOS$
+@START
+@SSAVE 0 777 SOS.SAV

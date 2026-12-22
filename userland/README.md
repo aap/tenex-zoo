@@ -70,6 +70,17 @@ FILES, `<SUBSYS>LISP.SAV` (`lisp.sav.5`, INTERLISP-10 of 21 Jan 1976);
 `fload.sav.1`, whose version word says LOADER 55(64) (see FAIL below); it is
 not installed.
 
+## More programs: `stuffed/`
+
+`stuffed/` is the effort to make System C a full installation of its time:
+more programs, each built from source on 1.34 over the simulated ARPANET
+(arpanet-zoo's `tools/tenex-build`) and checked by a scripted session.
+`stuffed/PLAYBOOK.md` (how one program is done), `stuffed/WORKLIST.md`
+(what there is to do, in order), `stuffed/progs/` (the programs done so
+far: recipe, edits, check, notes), `stuffed/MANIFEST` (what to install);
+the inventory of the collections is `../doc/userland-inventory.md`, the
+plan `../doc/stuffed-tenex-plan.md`.
+
 ## Rebuilding on System C
 
     ../system-c/run.sh install       (once; then halt it)

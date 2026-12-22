@@ -1,0 +1,12 @@
+--- a/teco.886
++++ b/teco.886
+@@ -23000,8 +23000,7 @@
+ INIDLM::
+ 	<.BYTE 7 ? 177 ? QRSTR ? 4 ? 5 ? 0>
+ 	REPEAT ^M,	ASCII /     /
+-			ASCII / 
+-   /	;CR.  ENDS COMMENTS IN LISP.
++			ASCII /    /	;CR.  ENDS COMMENTS IN LISP.
+ 	REPEAT 33-^M-1,	ASCII /     /
+ 			ASCII / A   /	;ALTMODE
+ 	REPEAT 40-33,	ASCII /     /	;34 THRU SPACE

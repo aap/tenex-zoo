@@ -1,0 +1,11 @@
+# ITS TECO on TENEX: insert a line into the buffer, type the buffer
+# (HT), then an error message: :EQ is not a command here ("IEC?")
+@RUN TECO.SAV
+?IMPURE TECO
+?&
+>>IHELLO, WORLD$$
+?&
+>>HT$$
+?HELLO, WORLD&
+>>^C
+?\^C\s*@

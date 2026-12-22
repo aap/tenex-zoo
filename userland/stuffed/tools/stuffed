@@ -1,0 +1,440 @@
+#!/usr/bin/env python3
+"""stuffed: build a program of the userland from source on BBN-TENEX (System C,
+TENEX 1.34) over the simulated ARPANET, and test it there.  The harness of
+userland/stuffed (PLAYBOOK.md).
+
+    stuffed prep  PROG          sources of PROG -> progs/PROG/work/src (names, CR LF, edits)
+    stuffed build PROG          prep, then tenex-build with progs/PROG/build.rcp
+                                (or the session progs/PROG/build.exp)
+    stuffed test  PROG          the functional check progs/PROG/test.exp in a TELNET session
+    stuffed all   PROG          build, then test; one line PASS/FAIL at the end
+    stuffed session SCRIPT      run any check script (test.exp format) against TENEX
+    stuffed rt up|down|status|make|remove|env N  a worker's runtime (N = 1, 2, ...)
+
+Needs arpanet-zoo (tools/tenex-build, lib/netbuild.py, the `arpa` program):
+ARPANET_ZOO=/path/to/arpanet-zoo (a checkout with `arpa build` done).  The
+network a command talks to is the runtime of ARPA_RUN/ARPA_PORTOFFSET
+(`stuffed rt env N` prints them for worker N); without them, that checkout's
+own runtime.  The tenex-zoo checkout is found from this file's place;
+its ext/ (tenex, imsss, build-tenex) holds the collections.
+
+A program's directory progs/PROG/:
+  sources       one line per file: TENEX-NAME  PATH  (PATH relative to ext/,
+                ./FILE for a file of ours in progs/PROG/, zoo/PATH for one
+                elsewhere in tenex-zoo, e.g. zoo/userland/src/JOBDAT.MAC)
+  edits.diff    the minimal source edits (patch -p1 against work/src; each
+                hunk's reason in NOTES.md)
+  build.rcp     the tenex-build recipe (doc/tenex-build.md of arpanet-zoo), or
+  build.exp     a build typed as a check script (format below), for programs
+                that ask questions (MIDAS, RUNFIL ...): `put NAME` sends the
+                prepared source work/src/NAME, `get NAME.EXT` fetches a product
+  test.exp      the functional check (format below)
+  NOTES.md      what it is, what was done and why, the result
+  work/         made by the tools, not committed (src/, out/, logs)
+
+test.exp, one command a line (# comments):
+  put PATH [NAME [a5]]  before the session: send a file to the user's
+                    directory.  PATH as in `sources`, work/out/FILE for a
+                    product, or a bare name: the prepared source
+                    work/src/NAME.  a5: the file is in the five-octets-a-word
+                    form of ext/imsss and build-tenex
+  get NAME.EXT      (build.exp) after the session: fetch NAME.EXT to work/out
+  @TEXT             wait for the EXEC's prompt (@, or ! when enabled), type
+                    TEXT and RETURN (its [New file], [Confirm] get a RETURN);
+                    the check fails if the EXEC answers a field with '?'
+  @?TEXT            the same, but a '?' is all right (DELETE of a file that
+                    may not be there): the rest is not typed, control-C
+  >TEXT             type TEXT and RETURN (to whatever program runs); when
+                    TENEX then says [Confirm] (GTJFN), RETURN once more
+  >>TEXT            type TEXT as it is: no RETURN; $ is altmode, ^X control-X
+  ?REGEX            expect REGEX (Python) in what TENEX prints from here on
+                    (60 s; ?[300]REGEX: 300 s); the check fails if it does not come
+  !REGEX            fail if REGEX appears in what was printed since the last ? or !
+  ^C                type control-C and wait for the EXEC
+  quiet N           wait until TENEX has said nothing for N seconds
+The session logs in as GUEST (SECRET, 1), connected to its directory, where
+build left the products; it logs out at the end.  STUFFED_USER and
+STUFFED_PASSWORD log in as someone else (OPERATOR OPERATOR for experiments
+that need <SUBSYS> or a new directory; never in a program's test.exp).
+"""
+import os
+import re
+import shutil
+import subprocess
+import sys
+import time
+
+HERE = os.path.dirname(os.path.abspath(__file__))
+STUFFED = os.path.dirname(HERE)                       # userland/stuffed
+ZOO = os.path.dirname(os.path.dirname(STUFFED))        # the tenex-zoo checkout
+EXT = os.environ.get('TENEX_EXT', os.path.join(ZOO, 'ext'))
+AZ = os.environ.get('ARPANET_ZOO')
+
+
+def die(msg, code=2):
+    print('stuffed: %s' % msg, file=sys.stderr)
+    sys.exit(code)
+
+
+def need_az():
+    if not AZ or not os.path.exists(os.path.join(AZ, 'tools', 'tenex-build')):
+        die('set ARPANET_ZOO to an arpanet-zoo checkout (with tools/tenex-build)')
+    sys.path.insert(0, os.path.join(AZ, 'lib'))
+
+
+def progdir(prog):
+    d = os.path.join(STUFFED, 'progs', prog.lower())
+    if not os.path.isdir(d):
+        die('no %s' % d)
+    return d
+
+
+def resolve(path, pd):
+    if path.startswith('./'):
+        return os.path.join(pd, path[2:])
+    if path.startswith('work/'):
+        return os.path.join(pd, path)
+    if path.startswith('zoo/'):
+        return os.path.join(ZOO, path[4:])
+    return os.path.join(EXT, path)
+
+
+def crlf_text(b):
+    """A source as TENEX keeps text: NUL padding off, CR LF line ends.  A
+    CR that is not before a LF stays (TECO and MIDAS sources have them in
+    strings); so does any other control character."""
+    b = b.replace(b'\0', b'').replace(b'\r\n', b'\n')
+    return b.replace(b'\n', b'\r\n')
+
+
+def prep(prog):
+    pd = progdir(prog)
+    src = os.path.join(pd, 'work', 'src')
+    shutil.rmtree(src, ignore_errors=True)
+    os.makedirs(src)
+    lst = os.path.join(pd, 'sources')
+    n = 0
+    for line in open(lst):
+        line = line.split('#')[0].strip()
+        if not line:
+            continue
+        name, path = line.split()[:2]
+        p = resolve(path, pd)
+        if not os.path.exists(p):
+            die('%s: no %s' % (lst, p))
+        b = open(p, 'rb').read()
+        if all(c < 0o200 for c in b.replace(b'\0', b'')):
+            b = b.replace(b'\0', b'').replace(b'\r\n', b'\n')    # LF while patching
+        open(os.path.join(src, name.lower()), 'wb').write(b)
+        n += 1
+    diff = os.path.join(pd, 'edits.diff')
+    if os.path.exists(diff) and os.path.getsize(diff):
+        r = subprocess.run(['patch', '-p1', '-s', '--no-backup-if-mismatch', '-d', src, '-i', diff])
+        if r.returncode:
+            die('%s does not apply' % diff)
+    # then CR LF for TENEX (tenex-build would add the CR too; keep the files as sent)
+    for f in os.listdir(src):
+        p = os.path.join(src, f)
+        b = open(p, 'rb').read()
+        if all(c < 0o200 for c in b):
+            open(p, 'wb').write(crlf_text(b))
+    print('stuffed: %d source files in %s' % (n, src))
+    return src
+
+
+def build_session(prog, pd, src):
+    """A build whose programs ask questions tenex-build cannot answer
+    (MIDAS's PRINTX/.TTYMAC, RUNFIL, DUMPER): build.exp is a check script
+    (same format as test.exp); `get NAME.EXT` lines fetch products."""
+    need_az()
+    from netbuild import ftp, net_to_words, write_wits, write_a5
+    script = os.path.join(pd, 'build.exp')
+    ok = session(script, pd, log=os.path.join(pd, 'work', 'build.log'))
+    out = os.path.join(pd, 'work', 'out')
+    shutil.rmtree(out, ignore_errors=True)
+    os.makedirs(out)
+    host = os.environ.get('STUFFED_HOST', 'bbn-tenex')
+    for c in parse_script(script):
+        if c.startswith('get '):
+            name = c.split()[1].upper()
+            ok2, txt = ftp(host, ['login GUEST SECRET 1'], ['get %s get.net' % name], out)
+            if not ok2 or not re.search(r'^< 252', txt, re.M):
+                print('stuffed: could not fetch %s' % name)
+                ok = False
+                continue
+            w = net_to_words(open(os.path.join(out, 'get.net'), 'rb').read())
+            os.unlink(os.path.join(out, 'get.net'))
+            open(os.path.join(out, name.lower()), 'wb').write(write_wits(w))
+            open(os.path.join(out, name.lower() + '.a5'), 'wb').write(write_a5(w))
+            print('stuffed: fetched %s (%d words)' % (name, len(w)))
+    return 0 if ok else 1
+
+
+def build(prog, extra=()):
+    pd = progdir(prog)
+    src = prep(prog)
+    if os.path.exists(os.path.join(pd, 'build.exp')):
+        return build_session(prog, pd, src)
+    need_az()
+    out = os.path.join(pd, 'work', 'out')
+    shutil.rmtree(out, ignore_errors=True)
+    os.makedirs(out)
+    cmd = [os.path.join(AZ, 'tools', 'tenex-build'), '-s', src, '-o', out, '-f', 'its,a5']
+    cmd += list(extra) + [os.path.join(pd, 'build.rcp')]
+    t0 = time.time()
+    r = subprocess.run(cmd)
+    log = os.path.join(out, 'tenex-build.log')
+    if os.path.exists(log):
+        shutil.copy(log, os.path.join(pd, 'work', 'build.log'))
+    print('stuffed: build of %s: %s in %.0f s' % (prog, 'ok' if r.returncode == 0 else
+                                                 'status %d' % r.returncode, time.time() - t0))
+    return r.returncode
+
+
+# ---------------------------------------------------------------------------
+# check scripts
+
+def parse_script(path):
+    cmds = []
+    for raw in open(path, encoding='latin-1'):
+        line = raw.rstrip('\n').rstrip('\r')
+        if not line.strip() or line.lstrip().startswith('#'):
+            continue
+        cmds.append(line)
+    return cmds
+
+
+def ctl(text):
+    """$ -> altmode, ^X -> control-X."""
+    text = re.sub(r'\^([@A-Z\[\\\]^_])', lambda m: chr(ord(m.group(1)) - 64), text)
+    return text.replace('$', '\x1b')
+
+
+def session(script, pd=None, log=None, verbose=False):
+    need_az()
+    from netbuild import Telnet, Failure, ftp, text_to_words, words_to_net, read_wits, read_a5
+    pd = pd or os.path.dirname(os.path.abspath(script))
+    cmds = parse_script(script)
+    work = os.path.join(pd, 'work')
+    os.makedirs(work, exist_ok=True)
+    log = log or os.path.join(work, 'test.log')
+    host = os.environ.get('STUFFED_HOST', 'bbn-tenex')
+    user = os.environ.get('STUFFED_USER', 'GUEST').upper()
+    pw = os.environ.get('STUFFED_PASSWORD', 'SECRET')
+    acct = '1'
+    # transfers first
+    puts = [c for c in cmds if c.startswith('put ')]
+    for c in puts:
+        w = c.split()
+        p = resolve(w[1], pd)
+        if '/' not in w[1] and os.path.exists(os.path.join(pd, 'work', 'src', w[1].lower())):
+            p = os.path.join(pd, 'work', 'src', w[1].lower())     # a prepared source
+        name = (w[2] if len(w) > 2 else os.path.basename(p)).upper()
+        b = open(p, 'rb').read()
+        fmt = w[3] if len(w) > 3 else None
+        if fmt == 'a5':                 # TENEX's files as DUMPER writes them (ext/imsss, build-tenex)
+            words = read_a5(b)
+        elif all(x < 0o200 for x in b.replace(b'\0', b'')):
+            words = text_to_words(crlf_text(b))
+        else:
+            words = read_wits(b)
+        net = os.path.join(work, 'put.net')
+        open(net, 'wb').write(words_to_net(words))
+        ok, txt = ftp(host, ['login %s %s %s' % (user, pw, acct)], ['put put.net %s' % name], work)
+        if not ok or not re.search(r'^< 252', txt, re.M):
+            print('stuffed: FTP of %s failed:\n%s' % (p, txt))
+            return False
+        print('stuffed: sent %s as %s (%d words)' % (p, name, len(words)))
+    t = Telnet(host, log, verbose, peer='TENEX')
+    ok, why = True, ''
+    try:
+        t.expect(r'EXEC \d+\.\d+', 120, 'herald')
+        t.quiet(2, 10)
+        t.type('LOGIN %s %s %s\r' % (user, pw, acct))
+        t.expect(r'JOB \d+ ON TTY\d+', 60, 'login')
+        t.expect(r'\n[@!]', 30, 'the EXEC prompt')
+        # jobs an interrupted earlier session left detached (each worker has
+        # a TENEX of its own: every detached job of the user is ours)
+        t.quiet(1, 5)
+        det = re.search(r'\[JOBS? ([^\]]*) ALSO LOGGED IN UNDER', t.buf)
+        for j in re.findall(r'(\d+)\(DET\)', det.group(1) if det else ''):
+            t.type('LOGOUT %s\r' % j)
+            t.quiet(2, 15)
+        since = t.mark
+        for c in cmds:
+            if c.startswith('put ') or c.startswith('get '):
+                continue
+            if c.startswith('@'):
+                t.quiet(1, 10)
+                tail = t.buf.replace('\r', '').rstrip(' ')
+                if not (tail.endswith('@') or tail.endswith('!')):
+                    t.expect(r'(^|\n)[@!] ?$', 60, 'the EXEC prompt before %r' % c)
+                maybe = c.startswith('@?')
+                text = ctl(c[2:] if maybe else c[1:]) + '\r'
+                n = text.count('?')
+                # the EXEC acts on each field as typed; after its '?' the rest
+                # of the line would become new commands: stop typing there
+                if not t.type(text, stop=lambda out: out.count('?') > n):
+                    if not maybe:
+                        raise Failure('the EXEC refused %r' % c[1:])
+                    t.quiet(1, 5)
+                    t.type('\x03')
+                    t.expect(r'\n[@!]', 30, 'the EXEC after control-C')
+                # the EXEC's [New file] (COPY, SAVE ...) and [Confirm]
+                start = len(t.buf)
+                t.quiet(1.5, 6)
+                if re.search(r'\[(New|Old) (file|version)\]\s*$|\[[Cc]onfirm\]\s*$',
+                             t.buf[start - 40:].replace('\r', '')):
+                    t.type('\r')
+            elif c.startswith('>>'):
+                t.type(ctl(c[2:]))
+            elif c.startswith('>'):
+                start = len(t.buf)
+                t.type(ctl(c[1:]) + '\r')
+                # GTJFN's confirmation is answered (also the EXEC's [New file])
+                t.quiet(1.5, 6)
+                if re.search(r'\[(Confirm|CONFIRM|confirm)\]\s*$', t.buf[start:].replace('\r', '')):
+                    t.type('\r')
+            elif c.startswith('?'):
+                m = re.match(r'^\?\[(\d+)\](.*)$', c)
+                to, rx = (int(m.group(1)), m.group(2)) if m else (60, c[1:])
+                t.expect(rx, to, 'expected %r' % rx)
+                since = t.mark
+            elif c.startswith('!'):
+                t.quiet(1, 10)
+                if re.search(c[1:], t.buf[since:]):
+                    raise Failure('%r appeared' % c[1:])
+                since = len(t.buf)
+            elif c == '^C':
+                t.type('\x03')
+                t.expect(r'\n[@!]', 30, 'the EXEC after control-C')
+            elif c.startswith('quiet'):
+                t.quiet(float(c.split()[1]), 600)
+            else:
+                raise Failure('unknown line in %s: %r' % (script, c))
+    except Failure as e:
+        ok, why = False, str(e)
+    finally:
+        try:
+            t.quiet(1, 5)
+            t.type('\x03')
+            t.quiet(1, 5)
+            t.type('LOGOUT\r')
+            t.expect(r'KILLED JOB', 30, 'logout')
+        except Exception:
+            pass
+        t.close()
+    print('stuffed: check %s: %s%s' % (os.path.basename(script), 'PASS' if ok else 'FAIL',
+                                       '' if ok else ': ' + why))
+    print('stuffed: the session: %s' % log)
+    return ok
+
+
+def test(prog, verbose=False):
+    pd = progdir(prog)
+    return session(os.path.join(pd, 'test.exp'), pd, verbose=verbose)
+
+
+# ---------------------------------------------------------------------------
+# worker runtimes: one network (IMP 49, LINUX, BBN-TENEX) per worker
+
+BASE_RUN = os.environ.get('STUFFED_BASE_RUN', '/var/tmp/arpanet-zoo-stuffed')
+BASE_OFFSET = int(os.environ.get('STUFFED_BASE_OFFSET', '8600'))
+NODES = ['imp49', 'linux', 'bbn-tenex']
+
+
+def rt_env(n):
+    return {'ARPA_RUN': '%s-w%d' % (BASE_RUN, n), 'ARPA_PORTOFFSET': str(BASE_OFFSET + 100 * n)}
+
+
+def arpa(n, args, check=True):
+    need_az()
+    env = dict(os.environ, **rt_env(n))
+    r = subprocess.run(['nice', os.path.join(AZ, 'arpa')] + args, env=env)
+    if check and r.returncode:
+        die('arpa %s failed (worker %d)' % (' '.join(args), n))
+    return r.returncode
+
+
+def rt(args):
+    if not args:
+        die('stuffed rt up|down|status|make|remove|env N')
+    op, n = args[0], int(args[1]) if len(args) > 1 else 1
+    if n < 1:
+        die('worker numbers start at 1 (the base runtime %s is the lead\'s)' % BASE_RUN)
+    e = rt_env(n)
+    run = e['ARPA_RUN']
+    if op == 'env':
+        print('export ARPA_RUN=%s ARPA_PORTOFFSET=%s' % (run, e['ARPA_PORTOFFSET']))
+    elif op == 'make':
+        # the built simulators and tools of the base runtime, hard-linked;
+        # the disks of BBN-TENEX of its own, from the release image
+        if os.path.exists(run):
+            die('%s exists' % run)
+        if not os.path.isdir(os.path.join(BASE_RUN, 'ext')):
+            die('no %s/ext: the base runtime is built first (arpa build)' % BASE_RUN)
+        os.makedirs(run)
+        subprocess.run(['cp', '-al', os.path.join(BASE_RUN, 'ext'), os.path.join(run, 'ext')], check=True)
+        sysc = os.path.join(run, 'ext', 'tenex-zoo', 'system-c')
+        for f in ('media', 'line0.log', 'printer.txt'):
+            p = os.path.join(sysc, f)
+            if os.path.isdir(p):
+                shutil.rmtree(p)
+            elif os.path.exists(p):
+                os.unlink(p)
+        os.makedirs(os.path.join(sysc, 'media'))
+        arpa(n, ['gen'])
+        arpa(n, ['images', 'fetch', '--force', 'bbn-tenex'])
+        print('stuffed: worker %d runtime %s, port offset %s' % (n, run, e['ARPA_PORTOFFSET']))
+    elif op == 'up':
+        arpa(n, ['up'] + NODES)
+        for i in range(60):
+            out = subprocess.run([os.path.join(AZ, 'arpa'), 'status', 'bbn-tenex'], env=dict(os.environ, **e),
+                                 capture_output=True, text=True).stdout
+            if re.search(r'BBN-TENEX\s+\S+\s+up\s+on', out):
+                print('stuffed: worker %d: BBN-TENEX up, net on' % n)
+                return
+            time.sleep(5)
+        die('worker %d: BBN-TENEX not on the net after 5 minutes (arpa status)' % n)
+    elif op == 'down':
+        arpa(n, ['down'] + NODES, check=False)
+    elif op == 'status':
+        arpa(n, ['status'] + NODES, check=False)
+    elif op == 'remove':
+        arpa(n, ['down'] + NODES, check=False)
+        shutil.rmtree(run)
+    else:
+        die('stuffed rt up|down|status|make|remove|env N')
+
+
+def main():
+    a = sys.argv[1:]
+    verbose = '-v' in a
+    a = [x for x in a if x != '-v']
+    if not a:
+        print(__doc__)
+        return 2
+    op = a[0]
+    if op == 'prep' and len(a) == 2:
+        prep(a[1])
+        return 0
+    if op == 'build' and len(a) >= 2:
+        return build(a[1], a[2:])
+    if op == 'test' and len(a) == 2:
+        return 0 if test(a[1], verbose) else 1
+    if op == 'all' and len(a) == 2:
+        b = build(a[1])
+        ok = b == 0 and test(a[1], verbose)
+        print('stuffed: %s %s' % (a[1].upper(), 'PASS' if ok else 'FAIL'))
+        return 0 if ok else 1
+    if op == 'session' and len(a) == 2:
+        return 0 if session(a[1], verbose=verbose) else 1
+    if op == 'rt':
+        rt(a[1:])
+        return 0
+    print(__doc__)
+    return 2
+
+
+if __name__ == '__main__':
+    sys.exit(main())
