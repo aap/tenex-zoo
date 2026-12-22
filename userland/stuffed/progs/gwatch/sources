@@ -1,0 +1,4 @@
+GWATCH.MAC  tenex/cusps/gwatch.mac
+# the GTBLT stand-in (work list B2, ours): the prefix that makes GTBLT a call, and the routine
+GTBDEF.MAC zoo/userland/stuffed/lib/gtbdef.mac
+GTBLT.MAC  zoo/userland/stuffed/lib/gtblt.mac

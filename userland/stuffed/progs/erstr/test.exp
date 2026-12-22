@@ -1,0 +1,12 @@
+# ERSTR: reads an octal error number with PSTIN (the stand-in) and prints the
+# monitor's message for it.  A wrong character is typed and deleted with ^A
+# first: the stand-in shows it between [ and ] and stores the rest.
+@RUN ERSTR.SAV
+>>60X
+>>^A
+>0152
+?60X\[X\]0152
+?Unassigned JFN
+@RUN ERSTR.SAV
+>777777
+?ERSTR: Undefined error number

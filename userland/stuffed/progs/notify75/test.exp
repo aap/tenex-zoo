@@ -1,0 +1,11 @@
+# NOTIFY (SUMEX 1975): a message to terminals.  It reads the table TTYJOB
+# with GTBLT (our stand-in, lib/gtblt.mac: GETAB word by word) to know which
+# lines have jobs; GUEST sends to its own line (%TTY%: this session's
+# terminal, octal); the message ends with ^D (not echoed), and it comes
+# right after the echo of what was typed.
+@RUN NOTIFY.SAV
+?TTYS:
+>%TTY%
+?MESSAGE:
+>>HELLO FROM NOTIFY^D
+?HELLO FROM NOTIFYHELLO FROM NOTIFY

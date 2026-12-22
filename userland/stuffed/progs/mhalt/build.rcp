@@ -1,8 +1,14 @@
-# MHALT: cusps/mhalt.mac + shalt.mac, loaded together (SHALT's STAR is MHALT's JRST target)
+# MHALT: cusps/mhalt.mac with cusps/shalt.mac (MHALT ends by running SHALT's
+# STAR), with the PSTIN stand-in (lib/pstin.mac): PSTDEF in front of the
+# source makes PSTIN a JSR to PSTIN., which is loaded with the program.
+# MHALT is absolute (LOC 140, its edit page above): LOADER's /O puts the
+# relocatable parts, SHALT's code and PSTIN., at 20000 (else both at 140,
+# over MHALT; SHALT's data is absolute at 10000)
 @MACRO
-*MHALT_MHALT
+*PSTIN_PSTIN
+*MHALT_PSTDEF,MHALT
 *SHALT_SHALT
 @RESET
 @LOADER
-*MHALT,SHALT$
+*MHALT/20000O,SHALT,PSTIN$
 @SSAVE 0 777 MHALT.SAV

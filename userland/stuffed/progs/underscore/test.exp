@@ -1,0 +1,10 @@
+# _ (the system job communicator) as GUEST: it reads the command line with
+# PSTIN (our stand-in; a word deleted with ^W), then cannot write
+# <SYSTEM>SYSJOB.COMMANDS (GUEST has no WHEEL to enable): the GTJFN fails
+# and its error is printed.
+# As OPERATOR it puts the line there for SYSJOB (oper.exp).
+@RUN UNDSCR.SAV
+>>STATUX^W
+>STATUS
+?STATUX__ STATUS
+?GTJFN: 

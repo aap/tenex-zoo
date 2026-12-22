@@ -1,2 +1,5 @@
 MHALT.MAC  tenex/cusps/mhalt.mac
 SHALT.MAC  tenex/cusps/shalt.mac
+# the PSTIN stand-in (work list B1, ours): the prefix that makes PSTIN a call, and the routine
+PSTDEF.MAC zoo/userland/stuffed/lib/pstdef.mac
+PSTIN.MAC  zoo/userland/stuffed/lib/pstin.mac

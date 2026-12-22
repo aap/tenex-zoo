@@ -1,0 +1,13 @@
+# DO: adds a dated line to a list file (<login>NAME.LIST).  The line is read
+# with PSTIN (our stand-in, lib/pstin.mac): two wrong characters typed and
+# deleted with ^A show between [ and ] and are not in the file.
+@?DELETE TODO.LIST;*
+@?EXPUNGE
+@RUN DO.SAV
+>>TODO 
+quiet 2
+>buy mXX^A^Ailk
+?TODO BUY MXX\[XX\]ILK
+@TYPE TODO.LIST
+?\d\d/\d\d/75 \d\d:\d\d  BUY MILK
+!MXX

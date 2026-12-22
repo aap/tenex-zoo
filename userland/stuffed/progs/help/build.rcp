@@ -1,7 +1,10 @@
-# HELP: cusps/help.mac (SEARCH STENEX)  -- WAITING-B1: needs PSTIN
+# HELP: cusps/help.mac (SEARCH STENEX), with the PSTIN stand-in
+# (lib/pstin.mac): PSTDEF in front of the source makes PSTIN a JSR to PSTIN.,
+# which is loaded with the program
 @MACRO
-*HELP_HELP
+*PSTIN_PSTIN
+*HELP_PSTDEF,HELP
 @RESET
 @LOADER
-*HELP$
+*HELP,PSTIN$
 @SSAVE 0 777 HELP.SAV

@@ -1,0 +1,16 @@
+# DSKACC: totals the disk use of the directories whose default account is
+# the one asked for.  The account is read with PSTIN (our stand-in, lib/
+# pstin.mac), with a character deleted by ^A.  The run then stops, as it
+# must here: the default account of a directory comes from SUMEX's program
+# <SYSTEM>UACHK.SAV, which is in no collection (its GTJFN fails: the 0
+# after it is the ILLEG INST).
+@?DELETE DSKACT.TXT;*
+@?EXPUNGE
+@RUN DSKACC.SAV
+quiet 2
+>>1X^A
+>
+?account name: 1X\[X\]
+?output to file:
+>DSKACT.TXT
+?ILLEG INST 0 AT

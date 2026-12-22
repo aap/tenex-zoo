@@ -2,12 +2,22 @@
 
 "ERSTR" (no author or date, 25 lines): asks for an error number and prints the monitor's message for it (the ERSTR JSYS), or `ERSTR: Undefined error number.`
 
-* Source: `tenex/cusps/erstr.mac`.
-* Status: **WAITING-B1**.  The program uses the JSYS PSTIN (611), which System C
-  (1.34) lacks, at line(s) 10 of the source; STENEX 1.34 does not define it, so MACRO
-  reports `PSTIN UNASSIGNED, DEFINED AS IF EXTERNAL` and LOADER stops with
-  `?CANNOT FIND FILE FORLIB` (seen on MHALT, same pattern).  No substitute is invented here
-  (work list item B1).  Everything else the program needs: none.
-* Not built, no check.  The `build.rcp` is the intended recipe (as the siblings).
+* Source: `tenex/cusps/erstr.mac` (41 lines, no date, no author).
+* The PSTIN stand-in (work list B1): `../../lib/pstin.mac` (the routine,
+  ours, written from the JSYS's code in SUMEX's monitor) and
+  `../../lib/pstdef.mac` (a one-line prefix: `DEFINE PSTIN <JSR PSTIN.##>`),
+  assembled in front of the unchanged source (`*ERSTR_PSTDEF,ERSTR`) and loaded
+  with it.  The JSR needs no stack and keeps every AC but 1 and 2, as the
+  JSYS does; the editing is the JSYS's: ^A and RUBOUT delete a character
+  (shown between `[` and `]`), ^W a word (`__ `), ^X the line (`##`), ^R
+  types the line again.
+* Build (`build.rcp`): MACRO 53A (PSTIN, then PSTDEF+ERSTR), LOADER `ERSTR,PSTIN$`,
+  `SSAVE 0 777`.  No errors, nothing undefined.  About 35 s.  No edits.
+* Check (`test.exp`): `60X`, ^A, `0152`: the line shows `60X[X]0152` and the
+  program prints `Unassigned JFN` (the message of 600152); `777777` gives
+  `ERSTR: Undefined error number.`  PASS.
 
-RESULT: BLOCKED (WAITING-B1: PSTIN)
+**How to use it.**  `@ERSTR`, then an error number in octal and RETURN: it
+prints the monitor's message for that number.
+
+RESULT: DONE

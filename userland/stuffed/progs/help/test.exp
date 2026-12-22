@@ -1,0 +1,9 @@
+# HELP (NASA Ames 1975): looks up keywords in the index <SYSSUP>DOC.INDEX of
+# the documents in <DOC>, which the program BUILD makes (progs/build:
+# blocked, its table building loops on 1.34).  Without the index its GTJFN
+# fails before the question (read with PSTIN, our stand-in) and its error
+# path, which calls EOL before the stack is set (P is 0 there: a slip of the
+# original), ends at location 40.  The check is only that: built, stops
+# there, no index.
+@RUN HELP.SAV
+?ILLEG INST 0 AT 40

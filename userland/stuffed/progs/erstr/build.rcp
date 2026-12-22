@@ -1,7 +1,9 @@
-# ERSTR: cusps/erstr.mac (SEARCH STENEX)  -- WAITING-B1: needs PSTIN
+# ERSTR: cusps/erstr.mac (SEARCH STENEX), with the PSTIN stand-in (lib/pstin.mac):
+# PSTDEF in front of the source makes PSTIN a JSR to PSTIN., loaded with it
 @MACRO
-*ERSTR_ERSTR
+*PSTIN_PSTIN
+*ERSTR_PSTDEF,ERSTR
 @RESET
 @LOADER
-*ERSTR$
+*ERSTR,PSTIN$
 @SSAVE 0 777 ERSTR.SAV

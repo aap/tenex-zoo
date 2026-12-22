@@ -7,10 +7,26 @@ its capabilities.  The system job (the job that runs the operator's
 background programs) reads that file for commands.  Its name is the underscore,
 which is how the EXEC starts a program named `_`.
 
-* Status: **WAITING-B1**.  The source itself defines `OPDEF PSTIN [JSYS 611]` and
-  calls it at line 19, so it assembles, but System C has no JSYS 611: at run time it
-  would trap.  Also needs WHEEL-enabled capability grant it cannot get as GUEST,
-  and writes into `<SYSTEM>`.  Not built, no check; no `build.rcp` (the TENEX file name `_` is
-  not a legal MACRO name for the recipe: build as `UNDSCR`, install as `_.SAV`).
+**How to use it.**  As OPERATOR or a WHEEL: `ENABLE`, then `_` and a SYSJOB
+command (`STATUS`, `RUN <SYSTEM>NAME`, `KILL n` ...) and RETURN.  SYSJOB
+takes it within 15 seconds; its answer comes on the operator's terminal.
 
-RESULT: BLOCKED (WAITING-B1: PSTIN)
+* Source: `tenex/cusps/_.mac`, sent as `UNDSCR.MAC` (the name `_` is no
+  MACRO file name); installed as `<SUBSYS>_.SAV`.
+* The PSTIN stand-in (work list B1): `../../lib/pstin.mac`, with the prefix
+  `../../lib/pstdef.mac` (`DEFINE PSTIN <JSR PSTIN.##>`), loaded with the
+  program.  The program has no stack: the JSR needs none.
+* Edit (`edits.diff`), one: the source defines `OPDEF PSTIN [JSYS 611]`
+  itself, which would undo the prefix's PSTIN: that line is commented out.
+* Build (`build.rcp`): no errors; about 40 s.
+* Check (`test.exp`, GUEST): `STATUX`, ^W, `STATUS`: the line shows
+  `STATUX__ STATUS`; GUEST cannot write `<SYSTEM>SYSJOB.COMMANDS` and the
+  program says `GTJFN: Old file required`.  PASS.
+* `oper.exp` (OPERATOR): `ENABLE OPERATOR`, `_ STATUS`: the file is there,
+  and gone 40 s later (SYSJOB took it).  PASS.  Without ENABLE it fails as
+  for GUEST: the program's EPCAP may enable only what its fork may have, and
+  EXEC 1.54 gives a program fork what the user has enabled (FORKS.MAC
+  .EPCAP: for itself a fork's enabled set is ANDed with CAPMSK).  At SUMEX it
+  enabled WHEEL for any user who had it.
+
+RESULT: DONE

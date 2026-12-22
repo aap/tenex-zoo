@@ -1,0 +1,17 @@
+# _ as OPERATOR (STUFFED_USER=OPERATOR STUFFED_PASSWORD=OPERATOR tools/stuffed
+# session progs/underscore/oper.exp): ENABLE first.  The program enables
+# WHEEL itself (EPCAP), but on 1.34 a fork may enable only what the EXEC
+# gave it as possible, which is what the user has enabled: as plain
+# OPERATOR it fails as GUEST does ("GTJFN: Old file required").  It writes the line to <SYSTEM>SYSJOB.COMMANDS; SYSJOB reads
+# that file every 15 seconds, does the command (STATUS: a list on the
+# operator's terminal, line 0) and deletes it.  The check: the file is there
+# after the run and gone within a minute.
+@ENABLE OPERATOR
+@RUN <GUEST>UNDSCR.SAV
+>STATUS
+@DIRECTORY <SYSTEM>SYSJOB.COMMANDS
+?SYSJOB\.COMMANDS;1
+quiet 40
+@DIRECTORY <SYSTEM>SYSJOB.COMMANDS
+?<SYSTEM>
+!SYSJOB\.COMMANDS;

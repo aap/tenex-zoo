@@ -1,0 +1,8 @@
+# MHALT, the operator's program that writes the halt schedule
+# <SYSTEM>DOWNTIME. (SHALT then tells the monitor, HSYS: a system halt!).
+# Not run as OPERATOR here.  As GUEST it must refuse before anything is
+# written: the OPENF of <SYSTEM>DOWNTIME. for writing fails and the error
+# is reported.
+@RUN MHALT.SAV
+?(?i)GTJFN|OPENF|JSYS ERROR|ILLEG
+!MAKE HALTS

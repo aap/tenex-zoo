@@ -1,0 +1,10 @@
+# NOTIFY: cusps/notify.mac (SEARCH STENEX), with the GTBLT stand-in
+# (lib/gtblt.mac): GTBDEF in front of the source makes GTBLT a JSR to GTBLT.,
+# which is loaded with the program and reads the table with GETAB
+@MACRO
+*GTBLT_GTBLT
+*NOTIFY_GTBDEF,NOTIFY
+@RESET
+@LOADER
+*NOTIFY,GTBLT$
+@SSAVE 0 777 NOTIFY.SAV

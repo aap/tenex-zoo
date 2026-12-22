@@ -1,0 +1,14 @@
+# SIGN: a banner in big letters, to a file.  The text is read with PSTIN (our
+# stand-in, lib/pstin.mac): a wrong word deleted with ^W ("__ ") first.
+@?DELETE SIGNT.TXT;*
+@?EXPUNGE
+@RUN SIGN.SAV
+>SIGNT.TXT
+>
+>>HX^W
+>HI
+?Text of sign: HX__ HI
+?OK, all done
+@TYPE SIGNT.TXT
+?HHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHH
+!XXXXX

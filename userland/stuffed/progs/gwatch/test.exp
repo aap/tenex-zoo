@@ -1,0 +1,13 @@
+# GWATCH (SUMEX 1975): "sits under sysjob and looks at people": every 30
+# seconds it reads the job tables (SNAMES, JOBDIR, JOBNAM, JOBRT) with GTBLT
+# (our stand-in, lib/gtblt.mac: GETAB word by word) and appends a record to
+# <ACCOUNTS>FIB.  As GUEST it may not write there and goes on quietly: the
+# check is that it runs two rounds without a fault (before the edit for
+# 1.34's 80 jobs, the job tables ran over the stand-in: ILLEG INST AT 2).
+# It enables every capability it may have, ^C's too, and assigns ^C to no
+# channel: ^C does not stop it.  The session ends with it running; the
+# next session's login logs out the detached job (tools/stuffed does that).
+# With OPERATOR enabled it writes the file: oper.exp, then oper2.exp.
+@RUN GWATCH.SAV
+quiet 45
+!ILLEG|\?

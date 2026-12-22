@@ -1,0 +1,8 @@
+# GUESTS (SUMEX 1975) asks a guest who he is and keeps the answers in
+# <SYSTEM>GUESTS.WHO; it reads the answers with PSTIN (our stand-in).  It
+# starts from the name the guest gave at login, which SUMEX's EXEC wrote
+# into <SYSTEM>GUESTS.^C.; (a word per job): System C's EXEC has no such
+# login, the file is not there, and the program stops at its GTJFN with
+# its own error message.  So the check is only that.
+@RUN GUESTS.SAV
+?JSYS error at PC

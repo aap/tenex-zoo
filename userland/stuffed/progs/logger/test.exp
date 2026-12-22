@@ -1,0 +1,8 @@
+# LOGGER (SUMEX 1975): called by SUMEX's EXEC at each login, logout and
+# subsystem start, with the action in AC 1; it writes a line to the log
+# with the user's name from <SYSTEM>GUESTS..;, which SUMEX's EXEC kept.
+# Neither exists on System C (EXEC 1.54 does not call it): the check is
+# only that it builds with the GTBLT stand-in and stops at that GTJFN (the
+# 0 after it).
+@RUN LOGGER.SAV
+?ILLEG INST 0 AT

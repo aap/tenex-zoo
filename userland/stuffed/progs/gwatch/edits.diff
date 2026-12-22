@@ -1,0 +1,31 @@
+--- a/gwatch.mac	2026-12-22 11:51:52.566761018 +0100
++++ b/gwatch.mac	2026-12-22 11:51:52.568761062 +0100
+@@ -179,8 +179,8 @@
+ nsched:	0
+ nlost:	0
+ ncore:	0
+-nruntm:	block	100		;new runtime
+-ndirs:	block	100		;new login dir nums
++nruntm:	block	120		;new runtime
++ndirs:	block	120		;new login dir nums
+ upto==.				;----------------------
+ otad:	0
+ oidle:	0
+@@ -188,12 +188,12 @@
+ osched:	0
+ olost:	0
+ ocore:	0
+-oruntm:	block	100		;old runtime
+-odirs:	block	100		;old login dir nums
++oruntm:	block	120		;old runtime
++odirs:	block	120		;old login dir nums
+ upend==.-1			;----------------------
+ snames:	block	^d80		;subsys names for all the jobs
+-jobrt:	block	100		;job run time
+-jobdir:	block	100		;connected,,login   dir nums
+-jobnam:	block	100		;rh is index into snames for job name
++jobrt:	block	120		;job run time
++jobdir:	block	120		;connected,,login   dir nums
++jobnam:	block	120		;rh is index into snames for job name
+ 
+ 	end	start

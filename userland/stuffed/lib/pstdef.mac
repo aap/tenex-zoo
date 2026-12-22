@@ -1,0 +1,9 @@
+; PSTDEF.MAC: ours (2026), not a historical source.  Assembled in front of
+; a SUMEX program that calls the JSYS PSTIN (611), which BBN TENEX 1.34
+; lacks:  MACRO  *PROG_PSTDEF,PROG  and LOADER  *PROG,PSTIN  .  The name
+; PSTIN becomes a call of the user-mode stand-in in PSTIN.MAC (the same
+; directory: userland/stuffed/lib/pstin.mac, where the arguments and the
+; differences from the JSYS are described).  JSR: no stack and no AC is
+; needed, every AC but the returned 1 and 2 is kept, as with the JSYS.
+; (STENEX of 1.34 does not define PSTIN, so nothing is redefined.)
+	DEFINE	PSTIN	<JSR	PSTIN.##>

@@ -1,0 +1,33 @@
+# ALIAS: cusps/alias.mac (SEARCH STENEX), with the PSTIN stand-in
+# (lib/pstin.mac): PSTDEF in front of the source makes PSTIN a JSR to PSTIN.,
+# which is loaded with the program.  ALIAS is absolute (LOC 140): LOADER's
+# /O puts the relocatable PSTIN. at 20000, above the program's pages (else at
+# 140, over the program).  "RUN ONCE TO MAKE ALIAS SAVE ITSELF": START makes
+# ALIAS.SAV (the program moves its alias code to pages 771-772 and SAVEs
+# 140-771777), so this is a session, not a recipe.
+put PSTIN.MAC
+put PSTDEF.MAC
+put ALIAS.MAC
+@?DELETE ALIAS.SAV;*
+@?DELETE ALIAS.REL;*
+@?DELETE PSTIN.REL;*
+@?EXPUNGE
+@MACRO
+?\*
+>PSTIN_PSTIN
+?NO ERRORS DETECTED
+>ALIAS_PSTDEF,ALIAS
+?NO ERRORS DETECTED
+!UNDEFINED|\?
+^C
+@RESET
+@LOADER
+?\*
+>>ALIAS/20000O,PSTIN$
+?EXIT
+!UNDEFINED|\?
+@START
+?Ok, I'm saved as ALIAS.SAV
+get PSTIN.REL
+get ALIAS.REL
+get ALIAS.SAV

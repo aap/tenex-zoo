@@ -11,6 +11,17 @@ userland/stuffed (PLAYBOOK.md).
     stuffed session SCRIPT      run any check script (test.exp format) against TENEX
     stuffed rt up|down|status|make|remove|env N  a worker's runtime (N = 1, 2, ...)
 
+The installed userland (MANIFEST):
+    stuffed build-all [PROG...]     build every program of MANIFEST (or those
+                                    named) as progs/PROG/steps says (default:
+                                    build), GUEST's directory emptied first
+    stuffed collect [PROG...]       the installed products -> seed/userland-stuffed
+    stuffed verify-all [PROG...]    build-all, then compare with the seed
+    stuffed mktape OUT.tap          the install tape (seed + <DOC>), OUT.list
+    stuffed docs DIR                the <DOC> files, to read on the host
+    stuffed test-installed [PROG...]  each check against the installed copy
+                                    (on a System C installed with STUFFED=1)
+
 Needs arpanet-zoo (tools/tenex-build, lib/netbuild.py, the `arpa` program):
 ARPANET_ZOO=/path/to/arpanet-zoo (a checkout with `arpa build` done).  The
 network a command talks to is the runtime of ARPA_RUN/ARPA_PORTOFFSET
@@ -52,6 +63,7 @@ test.exp, one command a line (# comments):
   !REGEX            fail if REGEX appears in what was printed since the last ? or !
   ^C                type control-C and wait for the EXEC
   quiet N           wait until TENEX has said nothing for N seconds
+%TTY% in a line is the session's terminal number (octal, from the login).
 The session logs in as GUEST (SECRET, 1), connected to its directory, where
 build left the products; it logs out at the end.  STUFFED_USER and
 STUFFED_PASSWORD log in as someone else (OPERATOR OPERATOR for experiments
@@ -146,27 +158,12 @@ def build_session(prog, pd, src):
     """A build whose programs ask questions tenex-build cannot answer
     (MIDAS's PRINTX/.TTYMAC, RUNFIL, DUMPER): build.exp is a check script
     (same format as test.exp); `get NAME.EXT` lines fetch products."""
-    need_az()
-    from netbuild import ftp, net_to_words, write_wits, write_a5
-    script = os.path.join(pd, 'build.exp')
-    ok = session(script, pd, log=os.path.join(pd, 'work', 'build.log'))
     out = os.path.join(pd, 'work', 'out')
     shutil.rmtree(out, ignore_errors=True)
     os.makedirs(out)
-    host = os.environ.get('STUFFED_HOST', 'bbn-tenex')
-    for c in parse_script(script):
-        if c.startswith('get '):
-            name = c.split()[1].upper()
-            ok2, txt = ftp(host, ['login GUEST SECRET 1'], ['get %s get.net' % name], out)
-            if not ok2 or not re.search(r'^< 252', txt, re.M):
-                print('stuffed: could not fetch %s' % name)
-                ok = False
-                continue
-            w = net_to_words(open(os.path.join(out, 'get.net'), 'rb').read())
-            os.unlink(os.path.join(out, 'get.net'))
-            open(os.path.join(out, name.lower()), 'wb').write(write_wits(w))
-            open(os.path.join(out, name.lower() + '.a5'), 'wb').write(write_a5(w))
-            print('stuffed: fetched %s (%d words)' % (name, len(w)))
+    t0 = time.time()
+    ok = session(os.path.join(pd, 'build.exp'), pd, log=os.path.join(pd, 'work', 'build.log'))
+    print('stuffed: build of %s: %s in %.0f s' % (prog, 'ok' if ok else 'failed', time.time() - t0))
     return 0 if ok else 1
 
 
@@ -210,7 +207,7 @@ def ctl(text):
     return text.replace('$', '\x1b')
 
 
-def session(script, pd=None, log=None, verbose=False):
+def session(script, pd=None, log=None, verbose=False, user=None, pw=None):
     need_az()
     from netbuild import Telnet, Failure, ftp, text_to_words, words_to_net, read_wits, read_a5
     pd = pd or os.path.dirname(os.path.abspath(script))
@@ -219,8 +216,8 @@ def session(script, pd=None, log=None, verbose=False):
     os.makedirs(work, exist_ok=True)
     log = log or os.path.join(work, 'test.log')
     host = os.environ.get('STUFFED_HOST', 'bbn-tenex')
-    user = os.environ.get('STUFFED_USER', 'GUEST').upper()
-    pw = os.environ.get('STUFFED_PASSWORD', 'SECRET')
+    user = (user or os.environ.get('STUFFED_USER', 'GUEST')).upper()
+    pw = pw or os.environ.get('STUFFED_PASSWORD', 'SECRET')
     acct = '1'
     # transfers first
     puts = [c for c in cmds if c.startswith('put ')]
@@ -252,6 +249,8 @@ def session(script, pd=None, log=None, verbose=False):
         t.quiet(2, 10)
         t.type('LOGIN %s %s %s\r' % (user, pw, acct))
         t.expect(r'JOB \d+ ON TTY\d+', 60, 'login')
+        m = re.search(r'JOB \d+ ON TTY(\d+)', t.buf)
+        tty = m.group(1) if m else '?'
         t.expect(r'\n[@!]', 30, 'the EXEC prompt')
         # jobs an interrupted earlier session left detached (each worker has
         # a TENEX of its own: every detached job of the user is ours)
@@ -264,6 +263,7 @@ def session(script, pd=None, log=None, verbose=False):
         for c in cmds:
             if c.startswith('put ') or c.startswith('get '):
                 continue
+            c = c.replace('%TTY%', tty)
             if c.startswith('@'):
                 t.quiet(1, 10)
                 tail = t.buf.replace('\r', '').rstrip(' ')
@@ -324,6 +324,24 @@ def session(script, pd=None, log=None, verbose=False):
         except Exception:
             pass
         t.close()
+    # `get NAME.EXT`: fetched from the user's directory into work/out, in
+    # the evacuate form and as .a5
+    out = os.path.join(work, 'out')
+    for c in cmds:
+        if ok and c.startswith('get '):
+            from netbuild import net_to_words, write_wits, write_a5
+            os.makedirs(out, exist_ok=True)
+            name = c.split()[1].upper()
+            ok2, txt = ftp(host, ['login %s %s %s' % (user, pw, acct)], ['get %s get.net' % name], out)
+            if not ok2 or not re.search(r'^< 252', txt, re.M):
+                print('stuffed: could not fetch %s' % name)
+                ok, why = False, 'could not fetch %s' % name
+                continue
+            w = net_to_words(open(os.path.join(out, 'get.net'), 'rb').read())
+            os.unlink(os.path.join(out, 'get.net'))
+            open(os.path.join(out, name.lower()), 'wb').write(write_wits(w))
+            open(os.path.join(out, name.lower() + '.a5'), 'wb').write(write_a5(w))
+            print('stuffed: fetched %s (%d words)' % (name, len(w)))
     print('stuffed: check %s: %s%s' % (os.path.basename(script), 'PASS' if ok else 'FAIL',
                                        '' if ok else ': ' + why))
     print('stuffed: the session: %s' % log)
@@ -412,6 +430,419 @@ def rt(args):
         die('stuffed rt up|down|status|make|remove|env N')
 
 
+# ---------------------------------------------------------------------------
+# the installed userland: MANIFEST -> seed/userland-stuffed -> the tape
+
+MANIFEST = os.path.join(STUFFED, 'MANIFEST')
+SEED = os.path.join(ZOO, 'seed', 'userland-stuffed')
+
+
+def manifest():
+    """The lines of MANIFEST: dicts prog, product, name ('-': not
+    installed), status, comment."""
+    rows = []
+    for line in open(MANIFEST):
+        body, _, comment = line.partition('#')
+        f = body.split()
+        if not f:
+            continue
+        if len(f) != 4:
+            die('MANIFEST: not PROGRAM PRODUCT NAME STATUS: %r' % line)
+        rows.append({'prog': f[0], 'product': f[1], 'name': f[2], 'status': f[3],
+                     'comment': comment.strip()})
+    return rows
+
+
+def product_path(r):
+    """Where a MANIFEST line's product is after the program's build."""
+    pd = os.path.join(STUFFED, 'progs', r['prog'])
+    p = r['product']
+    if p.startswith('./'):
+        return os.path.join(pd, p[2:])
+    if p.startswith('work/'):
+        return os.path.join(pd, p)
+    if p.startswith('ext/'):
+        return os.path.join(EXT, p[4:])
+    return os.path.join(pd, 'work', 'out', p + '.a5')
+
+
+def seed_path(r):
+    p = r['product']
+    base = os.path.basename(p) if '/' in p else p + '.a5'
+    return os.path.join(SEED, r['prog'], base)
+
+
+def installed(rows=None):
+    return [r for r in (rows or manifest()) if r['name'] != '-']
+
+
+def collect(progs=()):
+    """The installed products of the last builds -> seed/userland-stuffed."""
+    n = 0
+    for r in installed():
+        if progs and r['prog'] not in progs:
+            continue
+        src = product_path(r)
+        if not os.path.exists(src):
+            die('%s: no %s (build it first)' % (r['prog'], src))
+        dst = seed_path(r)
+        os.makedirs(os.path.dirname(dst), exist_ok=True)
+        shutil.copyfile(src, dst)
+        n += 1
+    print('stuffed: %d files in %s' % (n, SEED))
+
+
+def split_name(name):
+    """<DIR>NAME.EXT;VER -> (dir, 'NAME.EXT', ver or None)."""
+    m = re.match(r'^<([A-Z0-9-]+)>([^;]+)(?:;(\d+))?$', name)
+    if not m:
+        die('MANIFEST: not <DIR>NAME.EXT[;VER]: %s' % name)
+    return m.group(1), m.group(2), m.group(3)
+
+
+def plain(md):
+    """A NOTES.md paragraph as plain text for TENEX's TYPE."""
+    t = re.sub(r'\*\*([^*]+)\*\*', r'\1', md)
+    t = re.sub(r'`([^`]*)`', r'\1', t)
+    t = re.sub(r'\[([^\]]+)\]\([^)]+\)', r'\1', t)
+    return t
+
+
+def wrap(text, width=70, indent=''):
+    import textwrap
+    out = []
+    for para in text.split('\n\n'):
+        para = ' '.join(para.split())
+        if para:
+            out.append(textwrap.fill(para, width, initial_indent=indent, subsequent_indent=indent))
+    return '\n\n'.join(out)
+
+
+def docname(prog, rows):
+    for r in rows:
+        if r['prog'] == prog and r['name'] != '-':
+            d, n, v = split_name(r['name'])
+            if d in ('SUBSYS', 'SYSTEM'):
+                b = n.split('.')[0]
+                return 'UNDERSCORE' if b == '_' else b
+    return prog.upper()
+
+
+def program_doc(prog, rows):
+    """What the program is and how to use it, from its NOTES.md: the
+    title, the paragraphs before the first list or section, a paragraph
+    that begins 'How to use it', the RESULT line; the install names."""
+    pd = os.path.join(STUFFED, 'progs', prog)
+    lines = open(os.path.join(pd, 'NOTES.md'), encoding='latin-1').read().replace('\r', '').split('\n')
+    title = lines[0].lstrip('# ').strip() if lines and lines[0].startswith('#') else prog.upper()
+    paras, cur, result = [], [], ''
+    stop = False
+    for l in lines[1:]:
+        if l.startswith('RESULT:'):
+            result = l
+        if stop:
+            continue
+        if l.startswith(('* ', '| ', '- ', '#')):
+            stop = True
+        elif not l.strip():
+            if cur:
+                paras.append(' '.join(cur))
+                cur = []
+        else:
+            cur.append(l.strip())
+    if cur:
+        paras.append(' '.join(cur))
+    # a "How to use it" paragraph runs to the next blank line
+    howtext = ''
+    for i, l in enumerate(lines):
+        if re.match(r'^\**How to use it', l):
+            buf = []
+            for m in lines[i:]:
+                if not m.strip():
+                    break
+                buf.append(m.strip())
+            howtext = ' '.join(buf)
+            break
+    paras = [p for p in paras if not re.match(r'^\**How to use it', p)]
+    out = [title, '=' * min(len(title), 70), '']
+    out.append(wrap(plain('\n\n'.join(paras[:3]))))
+    if howtext:
+        out += ['', wrap(plain(howtext))]
+    inst = [r for r in rows if r['prog'] == prog and r['name'] != '-']
+    out += ['', 'On this system:']
+    for r in inst:
+        out.append('  %-24s %s%s' % (r['name'], r['status'], ('  ' + r['comment']) if r['comment'] else ''))
+    src = []
+    sf = os.path.join(pd, 'sources')
+    if os.path.exists(sf):
+        for l in open(sf):
+            l = l.split('#')[0].split()
+            if len(l) >= 2:
+                src.append(l[1])
+    if src:
+        src = [('tenex-zoo ' + x[4:]) if x.startswith('zoo/') else
+               ('(ours) ' + x[2:]) if x.startswith('./') else x for x in src]
+        out += ['', wrap('Built on this system from: ' + ', '.join(src) + '.')]
+    if result:
+        out += ['', wrap(plain(result))]
+    out += ['', '(From userland/stuffed/progs/%s/NOTES.md of tenex-zoo, where the' % prog,
+            'recipe, the edits and the check are described.)', '']
+    return '\n'.join(out)
+
+
+def summary(prog, width=56):
+    """What a program does, in a line: the first paragraph of its NOTES.md
+    after the title's colon."""
+    t = open(os.path.join(STUFFED, 'progs', prog, 'NOTES.md'), encoding='latin-1').read()
+    para = ' '.join(t.replace('\r', '').split('\n\n')[1].split())
+    para = plain(para)
+    m = re.search(r'\):\s+|\.\s+|:\s+', para)
+    if m and m.end() < 120:
+        para = para[m.end():]
+    if len(para) > width:
+        para = para[:width].rsplit(' ', 1)[0] + ' ...'
+    return para
+
+
+def docs(rows):
+    """{<DOC> file name: text}: a file per installed program and the index."""
+    files = {}
+    progs = []
+    for r in installed(rows):
+        if r['prog'] not in progs:
+            progs.append(r['prog'])
+    idx = ['STUFFED.INDEX: the programs added to this System C by the "stuffed',
+           'TENEX" effort (2026): each built from source on BBN TENEX 1.34 itself,',
+           'with the tools on the system, and checked by a scripted session.',
+           'TYPE <DOC>NAME.TXT tells what a program is and how to use it.',
+           '',
+           'done: works as checked.  partial: works in part (the .TXT says what',
+           'not).  replaces: the from-source build of a binary that was installed',
+           '(the same program).  beside: another version of an installed program,',
+           'under a name of its own (the old binary stays).',
+           '']
+    for prog in progs:
+        name = docname(prog, rows)
+        files[name + '.TXT'] = program_doc(prog, rows)
+        r0 = [r for r in rows if r['prog'] == prog and r['name'] != '-'][0]
+        desc = r0['comment'] or summary(prog)
+        if len(desc) > 56:
+            desc = desc[:56].rsplit(' ', 1)[0] + ' ...'
+        idx.append('%-12s %-9s %s' % (name, r0['status'], desc))
+        idx.append(wrap(' '.join(r['name'] for r in rows if r['prog'] == prog and r['name'] != '-'),
+                        70, ' ' * 13))
+    out = [r for r in rows if r['name'] == '-']
+    if out:
+        idx += ['', 'Built and checked here, but not installed (see the work list):']
+        for r in out:
+            idx.append('%-12s %s' % (r['prog'].upper(), wrap(r['comment'], 57).replace('\n', '\n' + ' ' * 13)))
+    idx.append('')
+    files['STUFFED.INDEX'] = '\n'.join(idx)
+    return files
+
+
+def mktape(out):
+    """The install tape of the stuffed userland: every installed MANIFEST
+    line from seed/userland-stuffed, and <DOC>: OUT (a DUMPER tape, 7-track)
+    and OUT.list (where each file comes from)."""
+    rows = manifest()
+    tools = os.path.join(EXT, 'tools')
+    lib = os.path.join(ZOO, 'lib')
+    out = os.path.abspath(out)
+    w = out + '.tmp'
+    shutil.rmtree(w, ignore_errors=True)
+    os.makedirs(w)
+    files, lst = [], []
+    for r in installed(rows):
+        src = seed_path(r)
+        if not os.path.exists(src):
+            die('%s: no %s (tools/stuffed collect)' % (r['name'], src))
+        d, n, v = split_name(r['name'])
+        rel = '%s/%s%s' % (d.lower(), n.lower(), ';' + v if v else '')
+        dst = os.path.join(w, rel)
+        os.makedirs(os.path.dirname(dst), exist_ok=True)
+        if n.endswith('.SAV'):
+            subprocess.run([os.path.join(lib, 'ssave2sav.py'), '-p', src, dst], check=True)
+        else:
+            shutil.copyfile(src, dst)
+        files.append(rel)
+        lst.append('%s %s' % (os.path.relpath(src, ZOO), r['name']))
+    for name, text in docs(rows).items():
+        rel = 'doc/' + name.lower()
+        os.makedirs(os.path.join(w, 'doc'), exist_ok=True)
+        open(os.path.join(w, rel), 'wb').write(text.replace('\n', '\r\n').encode('ascii', 'replace'))
+        files.append(rel)
+        lst.append('(MANIFEST, progs/*/NOTES.md) <DOC>%s' % name)
+    dmp = out + '.dmp'
+    subprocess.run([os.path.join(tools, 'mini-dumper'), '-c0f', dmp] + files, cwd=w, check=True,
+                   stdout=subprocess.DEVNULL)
+    with open(out, 'wb') as f:
+        subprocess.run([os.path.join(tools, 'cat36'), '-Wtape', '-Xtape7', dmp], stdout=f,
+                       stdin=subprocess.DEVNULL, check=True)
+    os.unlink(dmp)
+    shutil.rmtree(w)
+    open(os.path.splitext(out)[0] + '.list', 'w').write('\n'.join(lst) + '\n')
+    print('stuffed: %s: %d files' % (out, len(files)))
+
+
+# ---------------------------------------------------------------------------
+# every program from source, and the installed system's checks
+
+def run_steps(prog, verbose=False):
+    """Build PROG as its progs/PROG/steps says (one step a line: build,
+    session SCRIPT, operator SCRIPT (as OPERATOR), run COMMAND (in
+    progs/PROG); `try STEP` goes on when STEP fails); without that file:
+    build."""
+    pd = progdir(prog)
+    sf = os.path.join(pd, 'steps')
+    steps = ['build']
+    if os.path.exists(sf):
+        steps = [l.split('#')[0].strip() for l in open(sf) if l.split('#')[0].strip()]
+    for st in steps:
+        tryit = st.startswith('try ')
+        if tryit:
+            st = st[4:]
+        op, _, arg = st.partition(' ')
+        if op == 'build':
+            ok = build(prog) == 0
+        elif op == 'session':
+            ok = session(os.path.join(pd, arg), pd, log=os.path.join(pd, 'work', arg + '.log'))
+        elif op == 'operator':
+            ok = session(os.path.join(pd, arg), pd, log=os.path.join(pd, 'work', arg + '.log'),
+                         user='OPERATOR', pw='OPERATOR')
+        elif op == 'run':
+            ok = subprocess.run(arg, shell=True, cwd=pd).returncode == 0
+        else:
+            die('%s: unknown step %r' % (sf, st))
+        if not ok and not tryit:
+            return False
+    return True
+
+
+def build_all(progs, verbose=False):
+    """Build each program (all of MANIFEST if none are named), GUEST's
+    directory emptied before each; a table of results and times."""
+    rows = manifest()
+    allp = []
+    for r in rows:
+        if r['prog'] not in allp:
+            allp.append(r['prog'])
+    progs = progs or allp
+    clean = os.path.join(HERE, 'clean.exp')
+    res = []
+    t00 = time.time()
+    for p in progs:
+        t0 = time.time()
+        session(clean, os.path.join(STUFFED, 'progs', p), log=os.path.join(STUFFED, 'progs', p, 'work', 'clean.log'))
+        ok = run_steps(p, verbose)
+        res.append((p, ok, time.time() - t0))
+        print('stuffed: build-all: %s %s in %.0f s' % (p, 'ok' if ok else 'FAILED', time.time() - t0), flush=True)
+    print('stuffed: build-all: %d of %d built in %.0f s' % (sum(1 for x in res if x[1]), len(res), time.time() - t00))
+    for p, ok, t in res:
+        print('  %-12s %-6s %5.0f s' % (p, 'ok' if ok else 'FAILED', t))
+    return all(x[1] for x in res)
+
+
+def compare(a, b):
+    """(same?, words that differ) of two .a5 files."""
+    sys.path.insert(0, os.path.join(AZ or '.', 'lib'))
+    from netbuild import read_a5
+    wa, wb = read_a5(open(a, 'rb').read()), read_a5(open(b, 'rb').read())
+    n = sum(1 for x, y in zip(wa, wb) if x != y) + abs(len(wa) - len(wb))
+    return n == 0, n
+
+
+def verify_all(progs, verbose=False):
+    """build-all, then each installed product against seed/userland-stuffed."""
+    need_az()
+    build_all(progs, verbose)
+    same = True
+    for r in installed():
+        if progs and r['prog'] not in progs:
+            continue
+        a, b = product_path(r), seed_path(r)
+        if not os.path.exists(a):
+            print('  %-24s not built' % r['name'])
+            same = False
+            continue
+        ok, n = compare(a, b)
+        print('  %-24s %s' % (r['name'], 'identical' if ok else 'differs (%d words)' % n))
+        same = same and ok
+    return same
+
+
+def installed_script(prog, script, rows):
+    """A check script made to use the installed programs: each product of
+    PROG that is installed, named in a line typed (@, @?, >, >>), becomes its
+    installed name; a file of the program's build that the script names and
+    that is not installed (a .REL to look at, a test program) is sent."""
+    pd = os.path.join(STUFFED, 'progs', prog)
+    mine = [r for r in rows if r['prog'] == prog and r['name'] != '-' and '/' not in r['product']]
+    names = {}
+    for r in mine:
+        k = r['product'].upper()
+        if k not in names or r['name'].startswith('<SUBSYS>'):
+            names[k] = r['name']
+    text = open(script, encoding='latin-1').read()
+    out, puts = [], []
+    outdir = os.path.join(pd, 'work', 'out')
+    have = {f[:-3].upper(): f for f in os.listdir(outdir) if f.endswith('.a5')} if os.path.isdir(outdir) else {}
+    for line in text.split('\n'):
+        if line.startswith(('@', '>')):
+            for k, v in names.items():
+                line = re.sub(r'(?<![<>\w.])%s(?![\w.])' % re.escape(k), lambda m: v, line, flags=re.I)
+            for k, f in have.items():
+                if k not in names and re.search(r'(?<![\w.])%s(?![\w.])' % re.escape(k), line, re.I) \
+                        and k not in [p[1] for p in puts]:
+                    puts.append(('work/out/' + f, k))
+        elif line.startswith('put '):
+            w = line.split()
+            # a product of another program: the copy that was installed (the seed)
+            m = re.match(r'^zoo/userland/stuffed/progs/([^/]+)/work/out/(.+)$', w[1])
+            if m and os.path.exists(os.path.join(SEED, m.group(1), m.group(2))):
+                w[1] = os.path.join(SEED, m.group(1), m.group(2))
+                line = ' '.join(w)
+        out.append(line)
+    head = ['# made by tools/stuffed test-installed from %s' % os.path.relpath(script, STUFFED)]
+    head += ['put %s %s a5' % (p, k) for p, k in puts]
+    return '\n'.join(head + out)
+
+
+def test_installed(progs, verbose=False):
+    """Each installed program's check (test.exp as GUEST, then oper*.exp as
+    OPERATOR) against the installed copy; a table."""
+    rows = manifest()
+    allp = []
+    for r in installed(rows):
+        if r['prog'] not in allp:
+            allp.append(r['prog'])
+    res = []
+    for p in (progs or allp):
+        pd = os.path.join(STUFFED, 'progs', p)
+        scripts = [('test.exp', 'GUEST', 'SECRET')]
+        scripts += [(f, 'OPERATOR', 'OPERATOR') for f in sorted(os.listdir(pd))
+                    if re.match(r'^oper\w*\.exp$', f)]
+        result = []
+        for f, u, pw in scripts:
+            src = os.path.join(pd, f)
+            if not os.path.exists(src):
+                result.append('no %s' % f)
+                continue
+            dst = os.path.join(pd, 'work', 'installed-' + f)
+            os.makedirs(os.path.dirname(dst), exist_ok=True)
+            open(dst, 'w', encoding='latin-1').write(installed_script(p, src, rows))
+            ok = session(dst, pd, log=os.path.join(pd, 'work', 'installed-' + f + '.log'), verbose=verbose,
+                         user=u, pw=pw)
+            result.append('%s %s' % (f, 'PASS' if ok else 'FAIL'))
+        names = ', '.join(r['name'] for r in rows if r['prog'] == p and r['name'] != '-')
+        res.append((p, names, '; '.join(result)))
+        print('stuffed: installed %s: %s' % (p, '; '.join(result)), flush=True)
+    print('stuffed: test-installed:')
+    for p, n, r in res:
+        print('  %-11s %-40s %s' % (p, n[:40], r))
+    return all('FAIL' not in r and 'no test' not in r for _, _, r in res)
+
+
 def main():
     a = sys.argv[1:]
     verbose = '-v' in a
@@ -437,6 +868,23 @@ def main():
     if op == 'rt':
         rt(a[1:])
         return 0
+    if op == 'build-all':
+        return 0 if build_all(a[1:], verbose) else 1
+    if op == 'verify-all':
+        return 0 if verify_all(a[1:], verbose) else 1
+    if op == 'collect':
+        collect(a[1:])
+        return 0
+    if op == 'mktape' and len(a) == 2:
+        mktape(a[1])
+        return 0
+    if op == 'docs' and len(a) == 2:
+        os.makedirs(a[1], exist_ok=True)
+        for n, t in docs(manifest()).items():
+            open(os.path.join(a[1], n.lower()), 'w').write(t)
+        return 0
+    if op == 'test-installed':
+        return 0 if test_installed(a[1:], verbose) else 1
     print(__doc__)
     return 2
 

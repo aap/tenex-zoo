@@ -1,0 +1,6 @@
+; CALRET.MAC: ours (2026).  GUESTS uses CALL and RET as PUSHJ/POPJ on its
+; stack P==17 without defining them (SUMEX's assembler or a universal of
+; theirs did; 1.34's STENEX does not, and to MACRO 53A CALL is the TOPS-10
+; UUO 040).  Assembled in front of the source.
+	OPDEF	CALL	[PUSHJ	17,0]
+	OPDEF	RET	[POPJ	17,0]

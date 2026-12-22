@@ -1,0 +1,15 @@
+# GWATCH as OPERATOR, enabled (STUFFED_USER=OPERATOR STUFFED_PASSWORD=OPERATOR
+# tools/stuffed session progs/gwatch/oper.exp, then oper2.exp): the first
+# round only reads, each round after it (every 30 s) appends a record to
+# <ACCOUNTS>FIB., which is made empty here first.  The program cannot be
+# stopped with ^C while it waits (test.exp): this session ends with it
+# running, oper2.exp's login logs that job out and looks at the file.
+@ENABLE OPERATOR
+@?DELETE <ACCOUNTS>FIB.;*
+@?EXPUNGE
+@COPY TTY: <ACCOUNTS>FIB.
+>>^Z
+quiet 2
+@RUN <GUEST>GWATCH.SAV
+quiet 75
+!ILLEG

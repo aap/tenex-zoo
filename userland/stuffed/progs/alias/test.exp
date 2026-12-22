@@ -1,0 +1,31 @@
+# ALIAS makes WHAT.SAV, an alias of DO (progs/do) that starts at its entry 1
+# (WHAT: list the list) and runs under account 1.  The account is read with
+# PSTIN (our stand-in): a character typed wrong and deleted with ^A.
+put zoo/userland/stuffed/progs/do/work/out/do.sav.a5 DO.SAV a5
+@?DELETE TODO.LIST;*
+@?DELETE WHAT.SAV;*
+@?EXPUNGE
+@RUN DO.SAV
+>>TODO 
+quiet 2
+>first item
+quiet 2
+@RUN ALIAS.SAV
+>>WHAT.SAV DO.SAV,
+>
+?@@
+>>A 
+>>X^A1
+>
+?A X\[X\]1
+?@@
+>>E 1
+>
+?@@
+>
+?is now an alias of .*DO\.SAV
+?entry vector index of 1
+@RUN WHAT.SAV
+>>TODO
+>
+?1\) \d\d/\d\d/75 \d\d:\d\d  FIRST ITEM

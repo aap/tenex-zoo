@@ -1,1 +1,6 @@
 GUESTS.MAC  tenex/cusps/guests.mac
+# the PSTIN stand-in (work list B1, ours): the prefix that makes PSTIN a call, and the routine
+PSTDEF.MAC zoo/userland/stuffed/lib/pstdef.mac
+PSTIN.MAC  zoo/userland/stuffed/lib/pstin.mac
+# ours: CALL and RET as PUSHJ/POPJ 17 (see the file)
+CALRET.MAC ./calret.mac

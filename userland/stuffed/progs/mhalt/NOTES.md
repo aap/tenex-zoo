@@ -13,12 +13,22 @@ without privileges, and to describe it).  The program has a command table
 with PSTIN: day and time of the halt, the time up, the reason.
 
 * Sources: `tenex/cusps/mhalt.mac` and `shalt.mac` (see `progs/shalt`).
-* Build attempt (`build.rcp`: MACRO of both, LOADER `MHALT,SHALT$`, `SSAVE 0 777`):
-  MACRO says `?2 ERRORS DETECTED`: `U 000441 PSTIN` at GETSTR+3 (source line 302) and
-  `U 000667 PSTIN` at GHNUM+5 (line 461/464), `PSTIN UNASSIGNED, DEFINED AS IF EXTERNAL`;
-  LOADER: `?CANNOT FIND FILE FORLIB`.  PSTIN (611) is missing from 1.34 (work list B1).
-  SHALT alone builds (`progs/shalt`).
-* No check (nothing to run).  After B1 the check is the refusal: GUEST must
-  be stopped before anything is written (the file is in `<SYSTEM>`).
+* The PSTIN stand-in (work list B1): `../../lib/pstin.mac` (the routine,
+  ours, written from the JSYS's code in SUMEX's monitor) and
+  `../../lib/pstdef.mac` (a one-line prefix: `DEFINE PSTIN <JSR PSTIN.##>`),
+  assembled in front of the unchanged source (`*MHALT_PSTDEF,MHALT`) and loaded
+  with it.  The JSR needs no stack and keeps every AC but 1 and 2, as the
+  JSYS does; the editing is the JSYS's: ^A and RUBOUT delete a character
+  (shown between `[` and `]`), ^W a word (`__ `), ^X the line (`##`), ^R
+  types the line again.
+* MHALT is absolute (`LOC 140`); SHALT's code is relocatable (its data
+  absolute at 10000).  LOADER puts relocatable code at 140, over MHALT (also
+  SHALT's, so the old recipe `MHALT,SHALT$` could not have worked either):
+  `build.rcp` loads `MHALT/20000O,SHALT,PSTIN$`, SHALT's code and PSTIN. from
+  20000.  No errors, nothing undefined; about 55 s.  No edits.
+* Check (`test.exp`), as the work list asks, only the refusal: as GUEST,
+  `RUN MHALT.SAV` stops at once with ` Jsys error 600104 @ 163` (the GTJFN of
+  `<SYSTEM>DOWNTIME.`), before its `MAKE HALTS` header: nothing written.
+  PASS.  Not run as OPERATOR: SHALT would schedule a halt of the system.
 
-RESULT: BLOCKED (WAITING-B1: PSTIN)
+RESULT: PARTIAL (builds with the PSTIN stand-in; only the refusal without privileges is checked, by design)

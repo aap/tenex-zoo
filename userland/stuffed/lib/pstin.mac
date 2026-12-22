@@ -1,0 +1,374 @@
+	TITLE	PSTIN. - A USER-MODE STAND-IN FOR SUMEX'S PSTIN JSYS
+	SUBTTL	OURS (2026), NOT A HISTORICAL SOURCE
+
+; A user-mode stand-in for SUMEX's PSTIN JSYS (611, "string input with
+; editing"), written 2026 from the JSYS's definition in the public SUMEX
+; monitor source (build-tenex mon/isys.mac;2, module ISYS, routine .PSTIN,
+; IMSSS 1973-77: the argument description at "string input jsys (psin)",
+; the editing table CTRTAB, PSIN0-PSEND), for running SUMEX programs on BBN
+; TENEX 1.34, which has no JSYS 611.  Not a historical program: ours, made
+; for the stuffed System C (tenex-zoo userland/stuffed, work list item B1).
+;
+; Use: a program says PSTIN as before; userland/stuffed/lib/pstdef.mac,
+; assembled in front of the program's source, makes that a
+;	JSR	PSTIN.
+; and this module is loaded with the program.  JSR needs no stack and no
+; accumulator: like the JSYS, the call keeps every AC but those it returns
+; (1 and 2) and the flags.  The routine has its own save area and stack.
+; Not reentrant (a JSYS is, between forks; a program that calls PSTIN from
+; an interrupt routine while PSTIN runs would need more).
+;
+; Arguments (as in isys.mac):
+;   1	string pointer (-1,,ADR means 440700,,ADR, and AC 1 is set so)
+;   2	the most characters to read
+;   3	LH  B0: the caller's break table (RH of AC 4) instead of CTRTAB (the
+;		JSYS's comment says "break on ctrls"; its code takes B0 so)
+;		B1: a prompt string in AC 5, typed again after ^X and ^R
+;		B2: LH of AC 4 characters are already in the buffer
+;		B10-B17: a time limit for the line in seconds: IGNORED, as in
+;		the SUMEX monitor (isys.mac reads it only IFN IMSSS; SUMEX
+;		has IMSSS==0)
+;	RH  B18-B26, B27-B35: two more characters to break on (7 bits each;
+;	    a zero field breaks on NUL, as the JSYS does)
+;   4	LH  characters already in the buffer (B2 of 3); RH  the address of a
+;	    break table (B0 of 3): 32 words of four 9-bit bytes, one per
+;	    character 0-177, in the form of CTRTAB below
+;   5	the prompt string (B1 of 3)
+; Returns +1 always: 1 the pointer to the last character stored (the
+; break character, stored too), 2 the count left.  3, 4, 5 unchanged.
+;
+; Editing (CTRTAB: the same as the JSYS's): ^A and RUBOUT delete a
+; character (typed back between [ and ]), ^W a word ("__ "), ^X the line
+; ("##" and a new line; the prompt again with B1), ^R types the line
+; again.  LF is stored and does not break (a CR is typed before it).  EOL
+; and CR are stored as CR and break, as do the other control characters
+; but TAB and ^V, and ALTMODE.  The terminal wakes up on every character
+; while the call runs and gets its modes back at the end (RFMOD/SFMOD,
+; RFCOC/SFCOC: the CCOC bits the JSYS cleared are cleared here too).
+;
+; What differs from the JSYS, and why:
+; * Display terminals: the JSYS erases characters on an IMLAC, a TEC or a
+;   Datamedia (GTTYP 9-11 at SUMEX) with the SUMEX JSYS DELCH (625), which
+;   1.34 has not either: here every terminal gets the hard-copy form.
+; * The time limit is ignored (see above).
+; * Characters are taken as 7 bits (ANDI 1,177): the JSYS would index past
+;   its table with a parity bit.
+; * Index and indirect bits of the pointers are cleared (TLZ 37, the
+;   KI10 branch of the JSYS; its KA10 branch cleared only the indirect bit):
+;   in user mode an index would name this routine's ACs, not the caller's.
+;   A string in the caller's ACs (DO reads into AC 4) goes to their copy
+;   here (PSMAP), as the JSYS's XCTBU stored into the user's ACs.
+
+	SEARCH	STENEX
+	ENTRY	PSTIN.
+
+P=17
+
+PSTIN.:	0			;JSR PSTIN.: flags,,return
+	MOVEM	17,PSSAV+17	;the caller's ACs, all of them
+	MOVEI	17,PSSAV
+	BLT	17,PSSAV+16
+	MOVE	P,[IOWD PSPDLN,PSPDL]
+	SETZ	15,		;no echo mode saved (PSMOD/PSRMOD)
+	MOVEI	1,100
+	RFMOD
+	PUSH	P,2		;the modes, for the end
+	TRO	2,17B23		;wake up on every character
+	SFMOD
+	RFCOC
+	PUSH	P,2
+	PUSH	P,3
+	TLZ	2,140000	;the CCOC bits the JSYS clears
+	TLZ	3,600360
+	TRZ	3,600000
+	SFCOC
+	SETZ	7,		;flags: B0 break, B1 rubout in progress,
+				;RH B35 a character found (^W)
+	MOVE	5,PSSAV+1
+	HRLZI	1,440700
+	JUMPG	5,PSIN0
+	CAML	5,[777777000000]
+	HLLM	1,PSSAV+1	;-1,,ADR: the caller's AC 1 becomes 440700,,ADR
+PSIN0:	MOVE	4,PSSAV+1	;the pointer
+	PUSHJ	P,PSMAP
+	MOVE	5,4		;where the line starts
+	MOVE	6,PSSAV+3	;the flags
+	MOVE	16,PSSAV+2	;the count
+	TLNN	6,(1B2)		;characters in the buffer already?
+	JRST	PSIN1
+	MOVE	10,5
+	HLRZ	11,PSSAV+4
+	JUMPLE	11,PSIN1
+	SUB	16,11
+	PUSHJ	P,BPPLUS
+	MOVE	4,11
+PSIN1:	SKIPG	16
+	TLO	7,(1B0)		;no room: done
+PSIN2:	TLNE	7,(1B0)
+	JRST	PSEND
+	PBIN
+	ANDI	1,177
+	LDB	2,[POINT 7,6,26]	;the two break characters of AC 3
+	LDB	3,[POINT 7,6,35]
+	CAIE	2,(1)
+	CAIN	3,(1)
+	TLO	7,(1B0)
+	IDIVI	1,4
+	TLNN	6,(1B0)		;the caller's table?
+	JRST	[MOVE	3,CTRTAB(1)
+		JRST	PSIN23]
+	HRRZ	3,PSSAV+4
+	ADDI	1,(3)
+	MOVE	3,(1)
+PSIN23:	XCT	PSINB(2)	;the character's byte
+	TRZE	1,400
+	JRST	PSIN4		;an editing character
+	PUSHJ	P,PSCHA
+	JRST	PSIN2
+
+PSIN4:	CAIL	1,PSEDL
+	SETZ	1,
+	XCT	PSEDR(1)
+	JRST	PSIN2
+
+PSINB:	LDB	1,[POINT 9,3,8]
+	LDB	1,[POINT 9,3,17]
+	LDB	1,[POINT 9,3,26]
+	LDB	1,[POINT 9,3,35]
+
+PSEDR:	JFCL			;nothing
+	PUSHJ	P,PSDEL		;a character
+	PUSHJ	P,PSBAW		;a word
+	PUSHJ	P,PSBAL		;the line
+	PUSHJ	P,PSRET		;type the line again
+	PUSHJ	P,PSLF		;LF
+PSEDL==.-PSEDR
+
+; the table of isys.mac: a byte per character; 400 = editing (the low
+; bits index PSEDR), 200 = break, the rest is the character stored
+CTRTAB:	BYTE	(9)400,401,202,203
+	BYTE	(9)204,205,206,207
+	BYTE	(9)210,011,405,213
+	BYTE	(9)214,215,216,217
+	BYTE	(9)220,221,404,223
+	BYTE	(9)224,225,026,402
+	BYTE	(9)403,231,232,233
+	BYTE	(9)234,235,236,215
+XXX==40
+REPEAT	27,<
+	BYTE	(9)XXX,XXX+1,XXX+2,XXX+3
+	XXX==XXX+4>
+	BYTE	(9)174,175,176,401
+
+BP1==10
+BP2==11
+CNT==11
+TMP1==12
+TMP2==13
+
+; BPPLUS: BP1 a pointer, CNT a count -> CNT the pointer CNT bytes on
+; (as isys.mac)
+BPPLUS:	ADDI	CNT,500004
+	IDIVI	CNT,5
+	SUBI	CNT,100001
+	ADD	CNT,BP1
+	IBP	CNT
+	SOJGE	CNT+1,.-1
+	POPJ	P,
+
+; DBP: BP1 one byte back
+DBP:	ADD	BP1,[XWD 70000,0]
+	TLNE	BP1,400000
+	SUB	BP1,[XWD 430000,1]
+	POPJ	P,
+
+; COUNTB: BP2 the number of bytes from BP1 to BP2
+COUNTB:	LDB	TMP1,[POINT 6,BP1,5]
+	LDB	TMP2,[POINT 6,BP2,5]
+	SUBI	TMP1,(TMP2)
+	IDIVI	TMP1,7
+	SUBI	BP2,(BP1)
+	HRRE	BP2,BP2
+	IMULI	BP2,5
+	ADD	BP2,TMP1
+	POPJ	P,
+
+; store a character (1), break on a break character or a full count
+PSCHA:	TLZE	7,(1B1)		;after a rubout: "]", echo on, the character
+	JRST	[PUSH	P,1
+		MOVEI	1,"]"
+		PBOUT
+		POP	P,1
+		PUSHJ	P,PSRMOD
+		PBOUT
+		CAIE	1,215
+		JRST	.+1
+		MOVEI	1,12	;a CR after a rubout: LF too
+		PBOUT
+		MOVEI	1,215
+		JRST	.+1]
+	IDPB	1,4
+	SOSLE	16
+	TRNE	1,200
+	TLO	7,(1B0)
+	POPJ	P,
+
+; ^A, RUBOUT: delete a character
+PSDEL:	MOVE	10,5
+	MOVE	11,4
+	PUSHJ	P,COUNTB
+	JUMPE	11,PSBAL	;nothing left: the line
+	PUSHJ	P,PSMOD		;echo off
+	MOVEI	1,"["
+	TLNN	7,(1B1)
+	PBOUT
+	TLO	7,(1B1)
+	AOS	16
+	LDB	1,4
+	CAIN	1,12
+	JRST	PSDEL2
+	PBOUT			;the character deleted
+PSDEL1:	MOVE	10,4
+	PUSHJ	P,DBP
+	MOVE	4,10
+	POPJ	P,
+
+PSDEL2:	HRROI	1,[ASCIZ /^^
+/]
+	PSOUT
+	JRST	PSDEL1
+
+; ^W: delete a word (and the spaces after it)
+PSBAW:	TRZ	7,1
+	MOVE	10,5
+	MOVE	11,4
+	PUSHJ	P,COUNTB
+	JUMPE	11,PSBAL
+	HRROI	1,[ASCIZ /__ /]
+	PSOUT
+PSBAW1:	LDB	1,4
+	CAIN	1,12
+	JRST	PSBAW3
+	CAIE	1,40
+	CAIN	1,11
+	JRST	[TRNN	7,1
+		JRST	.+2
+		POPJ	P,]
+	TRO	7,1
+PSBAW2:	AOS	16
+	MOVE	10,4
+	PUSHJ	P,DBP
+	MOVE	4,10
+	MOVE	10,5
+	MOVE	11,4
+	PUSHJ	P,COUNTB
+	JUMPN	11,PSBAW1
+	POPJ	P,
+
+PSBAW3:	TRNE	7,1
+	POPJ	P,
+	HRROI	1,[ASCIZ /^^
+/]
+	PSOUT
+	JRST	PSBAW2
+
+; LF: a CR before it, stored, no break
+PSLF:	MOVEI	1,15
+	PBOUT
+	MOVEI	1,12
+	JRST	PSCHA
+
+; echo off while characters are deleted, and on again
+PSMOD:	TLNE	7,(1B1)
+	POPJ	P,
+	MOVEI	1,100
+	RFMOD
+	MOVE	15,2
+	TRZ	2,3B25
+	SFMOD
+	POPJ	P,
+
+PSRMOD:	SKIPN	2,15
+	POPJ	P,
+	PUSH	P,1
+	MOVEI	1,100
+	SFMOD
+	SETZ	15,
+	POP	P,1
+	POPJ	P,
+
+; ^X: delete the line
+PSBAL:	MOVE	4,PSSAV+1
+	PUSHJ	P,PSMAP
+	MOVE	5,4
+	MOVE	16,PSSAV+2
+PSBAL1:	MOVEI	1,"#"
+	PBOUT
+	PBOUT
+	MOVEI	1,37
+	PBOUT
+	TLZ	7,(1B1)
+	PUSHJ	P,PSRMOD
+	TLNN	6,(1B1)		;a prompt to type again?
+	POPJ	P,
+	MOVE	2,PSSAV+5
+	JUMPG	2,PSBAL2
+	CAML	2,[777777000000]
+	HRLI	2,440700
+	EXCH	2,4
+	PUSHJ	P,PSMAP
+	EXCH	2,4
+PSBAL2:	ILDB	1,2
+	JUMPE	1,CPOPJ
+	PBOUT
+	JRST	PSBAL2
+
+; ^R: type the line again
+PSRET:	PUSHJ	P,PSBAL1
+	MOVE	10,5
+	MOVE	11,4
+	PUSHJ	P,COUNTB
+	MOVE	2,5
+PSRET1:	SOJL	11,CPOPJ
+	ILDB	1,2
+	CAIN	1,12
+	MOVEI	1,37
+	PBOUT
+	JRST	PSRET1
+
+CPOPJ:	POPJ	P,
+
+; PSMAP: the pointer in 4 without index and indirect bits; one into the
+; caller's ACs (DO reads a number into AC 4 and 5) points into their copy
+; in PSSAV, which goes back to the ACs at the end
+PSMAP:	TLZ	4,37
+	HRRZ	1,4
+	CAIG	1,17
+	HRRI	4,PSSAV(1)
+	POPJ	P,
+
+; the end: pointer and count to the caller's 1 and 2, the terminal as it
+; was, the caller's ACs, back
+PSEND:	HRRZ	1,4		;a pointer into the caller's ACs: back
+	CAIL	1,PSSAV
+	CAILE	1,PSSAV+17
+	SKIPA
+	SUBI	4,PSSAV
+	MOVEM	4,PSSAV+1
+	MOVEM	16,PSSAV+2
+	POP	P,3
+	POP	P,2
+	MOVEI	1,100
+	SFCOC
+	POP	P,2
+	SFMOD
+	MOVSI	17,PSSAV
+	BLT	17,17
+	JRSTF	@PSTIN.
+
+	LIT
+PSPDLN==20
+PSPDL:	BLOCK	PSPDLN
+PSSAV:	BLOCK	20
+
+	END

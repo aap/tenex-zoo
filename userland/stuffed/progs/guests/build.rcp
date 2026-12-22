@@ -1,7 +1,10 @@
-# GUESTS: cusps/guests.mac (SEARCH STENEX)  -- WAITING-B1: needs PSTIN
+# GUESTS: cusps/guests.mac (SEARCH STENEX), with the PSTIN stand-in
+# (lib/pstin.mac): PSTDEF in front of the source makes PSTIN a JSR to PSTIN.,
+# which is loaded with the program; CALRET (ours) defines CALL and RET
 @MACRO
-*GUESTS_GUESTS
+*PSTIN_PSTIN
+*GUESTS_PSTDEF,CALRET,GUESTS
 @RESET
 @LOADER
-*GUESTS$
+*GUESTS,PSTIN$
 @SSAVE 0 777 GUESTS.SAV

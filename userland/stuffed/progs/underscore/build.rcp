@@ -1,0 +1,11 @@
+# _ (SYSJOB COMMUNICATOR): cusps/_.mac as UNDSCR.MAC (SEARCH STENEX), with the
+# PSTIN stand-in (lib/pstin.mac).  The source defines OPDEF PSTIN [JSYS 611]
+# itself: edits.diff comments that line out, so that PSTDEF's PSTIN (a JSR to
+# PSTIN.) is used.  The program has no stack: the JSR needs none.
+@MACRO
+*PSTIN_PSTIN
+*UNDSCR_PSTDEF,UNDSCR
+@RESET
+@LOADER
+*UNDSCR,PSTIN$
+@SSAVE 0 777 UNDSCR.SAV

@@ -1,0 +1,8 @@
+# after oper.exp, as OPERATOR: GWATCH's job was logged out at this login;
+# the records it wrote are in <ACCOUNTS>FIB. (a new version: its OPENF
+# for appending makes one; 36-bit words: length and
+# time, then a pair of words per job).
+@DIRECTORY <ACCOUNTS>FIB.,
+>SIZE
+>
+?FIB\.\s*;\d+\s+[1-9]
