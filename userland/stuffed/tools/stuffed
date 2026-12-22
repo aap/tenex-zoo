@@ -578,14 +578,17 @@ def program_doc(prog, rows):
             howtext = ' '.join(buf)
             break
     paras = [p for p in paras if not re.match(r'^\**How to use it', p)]
-    out = [title, '=' * min(len(title), 70), '']
+    title = wrap(plain(title), 70)
+    out = [title, '=' * min(max(len(l) for l in title.split('\n')), 70), '']
     out.append(wrap(plain('\n\n'.join(paras[:3]))))
     if howtext:
         out += ['', wrap(plain(howtext))]
     inst = [r for r in rows if r['prog'] == prog and r['name'] != '-']
     out += ['', 'On this system:']
     for r in inst:
-        out.append('  %-24s %s%s' % (r['name'], r['status'], ('  ' + r['comment']) if r['comment'] else ''))
+        out.append('  %s  (%s)' % (r['name'], r['status']))
+        if r['comment']:
+            out.append(wrap(plain(r['comment']), 70, '    '))
     src = []
     sf = os.path.join(pd, 'sources')
     if os.path.exists(sf):
@@ -599,8 +602,8 @@ def program_doc(prog, rows):
         out += ['', wrap('Built on this system from: ' + ', '.join(src) + '.')]
     if result:
         out += ['', wrap(plain(result))]
-    out += ['', '(From userland/stuffed/progs/%s/NOTES.md of tenex-zoo, where the' % prog,
-            'recipe, the edits and the check are described.)', '']
+    out += ['', wrap('(From userland/stuffed/progs/%s/NOTES.md of tenex-zoo, where the recipe, '
+                     'the edits and the check are described.)' % prog, 70), '']
     return '\n'.join(out)
 
 
@@ -640,8 +643,8 @@ def docs(rows):
         files[name + '.TXT'] = program_doc(prog, rows)
         r0 = [r for r in rows if r['prog'] == prog and r['name'] != '-'][0]
         desc = r0['comment'] or summary(prog)
-        if len(desc) > 56:
-            desc = desc[:56].rsplit(' ', 1)[0] + ' ...'
+        if len(desc) > 45:          # TENEX's terminals: 72 columns
+            desc = desc[:45].rsplit(' ', 1)[0] + ' ...'
         idx.append('%-12s %-9s %s' % (name, r0['status'], desc))
         idx.append(wrap(' '.join(r['name'] for r in rows if r['prog'] == prog and r['name'] != '-'),
                         70, ' ' * 13))
@@ -649,7 +652,7 @@ def docs(rows):
     if out:
         idx += ['', 'Built and checked here, but not installed (see the work list):']
         for r in out:
-            idx.append('%-12s %s' % (r['prog'].upper(), wrap(r['comment'], 57).replace('\n', '\n' + ' ' * 13)))
+            idx.append('%-12s %s' % (r['prog'].upper(), wrap(r['comment'], 56).replace('\n', '\n' + ' ' * 13)))
     idx.append('')
     files['STUFFED.INDEX'] = '\n'.join(idx)
     return files

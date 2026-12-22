@@ -4,8 +4,8 @@
 `@_ text` (or runs it): it enables WHEEL (EPCAP), reads one edited line (PSTIN, break
 on carriage return, 120 bytes), appends it to `<SYSTEM>SYSJOB.COMMANDS`, and restores
 its capabilities.  The system job (the job that runs the operator's
-background programs) reads that file for commands.  Its name is the underscore,
-which is how the EXEC starts a program named `_`.
+background programs) reads that file for commands.  Its name is the underscore:
+at SUMEX one typed `_ text` to the EXEC.
 
 **How to use it.**  As OPERATOR or a WHEEL: `ENABLE`, then `SJ` and a SYSJOB
 command (`STATUS`, `RUN <SYSTEM>NAME`, `KILL n` ...) and RETURN.  SYSJOB
