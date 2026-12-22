@@ -237,4 +237,15 @@ From a fresh System C image (`rt remove 5`, `rt make 5`), measured
 `mklibs.py` under a second, `install.exp` (with the dump) 136 s, `test`
 63 s: 522 s in all, every step PASS.
 
+## Installed (third round, 22 Dec 2026)
+
+`tools/stuffed build-all` makes EMACS with `steps` (mkdir.exp, build,
+mklibs.py, install.exp, which now also fetches the dump, 433 s), `collect`
+takes TECO.SAV and TECPUR.SAV (886), the repaired `[PURE]`, EINIT, PATCH,
+EMACS.INIT and the dump into `seed/userland-stuffed/emacs`, and
+`STUFFED=1 system-c/run.sh install` puts them into `<EMACS>` (and the dump
+as `<SUBSYS>EMACS.SAV`) from the tape.  The check passes on the installed
+system with the patched ncp-telnet; with arpa's own client the job hangs
+at its first screen, as described above.
+
 RESULT: PARTIAL (EMACS 133 runs and edits/saves on 1.34 over TELNET, TECO from source, [PURE] compiled from the tape (repaired), EINIT from source; needs ncp-telnet-tenex.patch in arpanet-zoo; no INFO/TAGS/RMAIL)

@@ -48,16 +48,16 @@ here); see the plan.
 
 | # | Item | What | D | W |
 |---|---|---|---|---|
-| B1 | PSTIN substitute | 1.34 lacks SUMEX's PSTIN (611).  Read its definition (SUMEX/IMSSS monitor source: `imsss/files/mon/`, `build-tenex/monitor/jsys.mac`?) and write `PSTIN.MAC`, a subroutine with the same arguments built on PBIN/PBOUT (and the conventions of 1.34), plus a macro that replaces the JSYS by a call.  One file of ours, used by ALIAS, DO, HELP, GUESTS, MHALT, SIGN, DSKACC, ERSTR, `_` | 3 | O |
-| B2 | GTBLT -> GETAB | which monitor tables GWATCH, LOGGER, NOTIFY 1975, FINGER read with GTBLT (634), and how 1.34's GETAB gives the same | 3 | O |
-| B3 | MANIFEST -> rebuild | make `../rebuild.sh`'s successor read `MANIFEST` (or fold done programs into `../mksrc.sh`): the userland tape installs them | 2 | L |
+| B1 | PSTIN substitute | **done** (third round): `lib/pstin.mac` (ours, from SUMEX's isys.mac) and the prefix `lib/pstdef.mac` (PSTIN -> `JSR PSTIN.`); ERSTR, DO, ALIAS, SIGN, `_`, MHALT installed; HELP, GUESTS, DSKACC built (they need SUMEX pieces) | 3 | O |
+| B2 | GTBLT -> GETAB | **done**: `lib/gtblt.mac` (GETAB word by word) and `lib/gtbdef.mac`; GWATCH (one edit: 80 jobs), NOTIFY 1975 installed; LOGGER built; FINGER needs SYSDAT.PMAP too | 3 | O |
+| B3 | MANIFEST -> rebuild | **done**: `STUFFED=1 system-c/run.sh install` installs MANIFEST from `../../seed/userland-stuffed`; `tools/stuffed build-all`, `collect`, `verify-all`, `mktape`, `test-installed` (`../README.md`) | 2 | L |
 | B4 | A tape for workers | `MTA0:` on each worker's System C with a scratch tape file, for DUMPER, BSYS, MTCOPY checks | 2 | L |
 
 ## C. Languages
 
 | # | Program | Source | Recipe hints | Needs | D | W |
 |---|---|---|---|---|---|---|
-| C1 | **TENEX BASIC** (BCOM, BRTP, BDBG) | `tenex/cusps/bcom.mac`, `brtp.mac`, `bdbg.mac`, `bgbl.mac`, `brsyms.mac`, `tbasic.run` | follow `tbasic.run` (RUNFIL: MACRO with CREF, LINK-10, UDDT for XBRTP); BRTP goes to `<SYSSUP>` (make it, or say where); check: `tenex/doc/tbasic.sample` runs | LINK-10, CREF | 2 | O |
+| C1 | **TENEX BASIC** (BCOM, BRTP, BDBG): **done** (third round: the simulator's JSA fix, one edit for /G) | `tenex/cusps/bcom.mac`, `brtp.mac`, `bdbg.mac`, `bgbl.mac`, `brsyms.mac`, `tbasic.run` | follow `tbasic.run` (RUNFIL: MACRO with CREF, LINK-10, UDDT for XBRTP); BRTP goes to `<SYSSUP>` (make it, or say where); check: `tenex/doc/tbasic.sample` runs | LINK-10, CREF | 2 | O |
 | C2 | DEC BASIC V17E | `tenex/deccusps/basich.mac`, `basicl.mac` | 10/50: MACRO 50, LINK-10; check: a program with FOR/PRINT/INPUT | PA1050 | 2 | S |
 | C3 | F40 V27 | `tenex/deccusps/exec.mac`, `fx1.mac`, `f.2.mac` (FX2), `fx3.mac`, `fx4.mac`; `f40.ctl` is the build (REENTR.MAC from TECO; `f.2.mac` is FX2) | MACRO 50 and LINK-10 as in `f40.ctl`; check: compile `f40tst.f4`; linking it needs C4 or IMSSS `lib40.rel.4` (say which) | PA1050 | 3 | O |
 | C4 | FOROTS 4A / FORLIB | `tenex/deccusps/forots.mac`, `for*.mac`, `forots.ctl`, `forprm.ki` | `forots.ctl`; MAKLIB (C5) for the library; check: an F40 program that prints and reads a file | PA1050 | 3 | O |
@@ -110,8 +110,8 @@ here); see the plan.
 | F12 | SORT 6A | `tenex/cusps/sort.mac`, `sort.doc` | 10/50 | 2 | S |
 | F13 | MTCOPY, MTACPY, TAPCNV | `tenex/deccusps/mtcopy.mac`, `tenex/cusps/mtacpy.mac`, `tapcnv.mac` | after B4 | 2 | S |
 | F14 | BSYS | `tenex/bsys/`, `make-bsys.run`, `doc/bsys.manual` | after B4 | 3 | O |
-| F15 | ALIAS, DO, HELP, GUESTS, MHALT, SHALT, SIGN, DSKACC, ERSTR, `_` | `tenex/cusps/` | after B1 (PSTIN) | 3 | S |
-| F16 | LOGGER, GWATCH, NOTIFY 1975 | `tenex/cusps/` | after B2 (GTBLT) | 3 | S |
+| F15 | ALIAS, DO, HELP, GUESTS, MHALT, SHALT, SIGN, DSKACC, ERSTR, `_` | `tenex/cusps/` | **done** with B1: ALIAS, DO, SIGN, ERSTR, `_`; MHALT, SHALT partial (refusal); HELP, GUESTS, DSKACC built, not installed | 3 | S |
+| F16 | LOGGER, GWATCH, NOTIFY 1975 | `tenex/cusps/` | **done** with B2: GWATCH, NOTIFY 1975; LOGGER built, not installed | 3 | S |
 | F17 | PRINTR, SPOOLR | `tenex/cusps/printr.mac`, `spoolr.mac.11` | System C's LPT (hangs today: findings/18) | 3 | O |
 | F18 | FILEX | `tenex/deccusps/filex.mac` | 10/50, SCAN/WILD | 3 | S |
 | F19 | GCRASH, CHECKD | `tenex/cusps/` | monitor parameters (findings/18 §3: CHECKD) | 4 | O |

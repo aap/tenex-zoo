@@ -27,19 +27,32 @@ BBN's FTP server of 1975.
     sumex/rebuild.sh           on the installed (halted) SUMEX: rebuild its monitor, under two minutes
     sumex/test.sh              install SUMEX afresh and smoke-test it, about 2 minutes
 
+## The stuffed System C
+
+    STUFFED=1 system-c/run.sh install    System C with the stuffed userland, about 70 seconds
+
+adds 47 programs, each built from source on System C itself and checked
+there by a scripted session (`userland/stuffed/`, `doc/stuffed-tenex-plan.md`):
+TENEX BASIC, EMACS 133 on ITS TECO 886, TECO 1.30, SOS from source, the
+SUMEX operator's tools (with stand-ins of ours for two SUMEX JSYSes), mail
+and network programs of 1974-76, and a text for each in `<DOC>` (`TYPE
+<DOC>STUFFED.INDEX` on the system).  It needs a simulator with
+`lib/simh-patches` (`./setup.sh` applies it).  The programs are rebuilt
+from source over a simulated ARPANET of arpanet-zoo (`userland/README.md`).
+
 | Directory | |
 |---|---|
 | `system-c/` | BBN TENEX 1.34.0, BBN-SYSTEM-C (ARPANET host 241, Dec 1975): SA-10 with five 3330-1 packs, DC10 lines, real-time clock.  `src/` has the edits to BBN's sources (`sysc.diff`, with the parameter file), the assembly and link lists; `rebuild.sh` rebuilds the monitor on the system. |
 | `sri-ai/` | SRI-AIC TENEX 1.33.23, SRI-AI (ARPANET host 66, May 1975): RP10 with eight RP02 packs, DC10 lines, no clock with the date (the do-files type it), no drum, PDP-15 or TV.  `src/` has the edits to SRI's sources (`sri.diff`, with the parameter file), the new files, the assembly and link lists; `rebuild.sh` rebuilds the monitor on the system. |
 | `sumex/` | SUMEX-AIM TENEX 1.31.82, SUMEX-AIM (ARPANET host 56, 1977) on the KI10 (`pdp10-ki`): 512K, RP10 with seven RP03 packs, two RES-10 drums, DK10 clock, DC10 lines; no network.  `src/` has the one edit to SUMEX's sources (`sumex.diff`: SUMEX's own DDMP fix of 1978); `rebuild.sh` rebuilds the monitor on the system; its userland is Lars Brinkhoff's and IMSSS's 1.31 binaries with EXEC 1.51 (`README.md`). |
-| `userland/` | what goes into `<SYSTEM>`, `<SUBSYS>` and `<LISP>` (`mktape.sh` lists every file and its origin), host table; `rebuild.sh` rebuilds the seed's userland files on System C (`README.md`); `USERLAND=userland/work/bin system-c/run.sh install` installs with the result |
-| `seed/` | binaries this project produced on TENEX from the sources in `ext/tenex` (SUMEX's: `ext/build-tenex`); the build starts from them: the System C, SRI-AI and SUMEX monitors, EXEC 1.54, SYSJOB, NETSER, the FTP server, TELNET, FTP, mail programs, PA1050, FAIL 12, INTERLISP's BOOT |
+| `userland/` | what goes into `<SYSTEM>`, `<SUBSYS>` and `<LISP>` (`mktape.sh` lists every file and its origin), host table; `rebuild.sh` rebuilds the seed's userland files on System C (`README.md`); `USERLAND=userland/work/bin system-c/run.sh install` installs with the result ; `stuffed/`: the stuffed userland (`STUFFED=1`) |
+| `seed/` | binaries this project produced on TENEX from the sources in `ext/tenex` (SUMEX's: `ext/build-tenex`); the build starts from them: the System C, SRI-AI and SUMEX monitors, EXEC 1.54, SYSJOB, NETSER, the FTP server, TELNET, FTP, mail programs, PA1050, FAIL 12, INTERLISP's BOOT ; `userland-stuffed/`: the stuffed userland's programs, each built on System C over the simulated network (`userland/stuffed/MANIFEST`) |
 | `net/` | the network: two IMPs (original IMP program, simulated H316) and the line between them, `arpanet.sh`, the network test (`README.md`) |
 | `lib/` | host-side helpers (`ssave2sav.py`, `cmp36.py`), patches to the host tools, do-files both systems use (`dumphalt.do`, `halted.do`) |
 | `ext/tenex` | PDP-10/tenex: monitor sources 1.33 (SRI-AIC), 1.34, EXEC, utilities |
 | `ext/imsss` | PDP-10/imsss: the IMSSS TENEX 1.31 tape (MACRO 53A, DDT, PIP ...) |
 | `ext/build-tenex` | larsbrinkhoff/build-tenex: the SUMEX-AIM monitor sources, DECtape bootstrap, EXEC 1.51, DLUSER, DUMPER, LOADER, TECO |
-| `ext/ka10-simh` | aap/ka10-simh, branch `fable/imp`: the simulator (`pdp10-ka`; `pdp10-ki` for SUMEX) |
+| `ext/ka10-simh` | aap/ka10-simh, branch `fable/imp`: the simulator (`pdp10-ka`; `pdp10-ki` for SUMEX), with `lib/simh-patches` applied by `setup.sh` |
 | `ext/tools` | larsbrinkhoff/pdp10-its-disassembler: tendmp, mini-dumper, cat36 |
 
 Users after an install: OPERATOR/OPERATOR, GUEST/SECRET, account 1.  The

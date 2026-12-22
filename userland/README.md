@@ -111,6 +111,85 @@ and on a network whose BBN-TENEX was installed with `STUFFED=1`,
 installed copy (`RUN <SUBSYS>NAME.SAV` for the product's name; files of the
 build a check reads, a `.REL` to look at, are sent along).
 
+### Result (22 December 2026)
+
+* **build-all**: every program of MANIFEST (54, the 7 not installed
+  included) built on two worker networks in 40 minutes (1780 s and 2388 s;
+  70 minutes of builds), all ok; EMACS's steps take 433 s, TENEX BASIC's
+  227 s, ITS TECO's 195 s, a small MACRO program 50-60 s (mostly the
+  transfers).
+* **verify-all** of the 47 installed programs on one worker: 62 minutes.
+  46 of the 57 installed files came out identical to the seed; 11 differ
+  in one word each: nine small programs at location 1031 (past the
+  program, a word LOADER leaves that changes with the time of the load),
+  SOS at 3424 (the date its START writes before the save) and EMACS.SAV
+  (one word of the dump: its time).
+* **The install**: `STUFFED=1 system-c/run.sh install` 70 s; through
+  arpanet-zoo's cage (a scratch copy with the setting, see
+  `../doc/stuffed-tenex-plan.md`) 80-90 s.  `test.sh` passes on it.
+* **The checks on the installed system** (`tools/stuffed
+  test-installed`, 31 minutes; a second System C installed afresh after
+  the first run had shown five checks that depended on the build's
+  directory, since made independent): all 47 programs pass.  EMACS's
+  check needs ncp-telnet with `stuffed/progs/emacs/ncp-telnet-tenex.patch`
+  (run through an `arpa` wrapper whose `telnet` is that client).
+
+| Program | Installed as | Check on the installed system |
+|---|---|---|
+| typrel | `<SUBSYS>TYPREL.SAV` | test PASS |
+| typbin | `<SUBSYS>TYPBIN.SAV` | test PASS |
+| clean | `<SUBSYS>CLEAN.SAV` | test PASS |
+| crfile | `<SUBSYS>CRFILE.SAV` | test PASS |
+| crsref | `<SUBSYS>CRSREF.SAV` | test PASS |
+| extr | `<SUBSYS>EXTR.SAV` | test PASS |
+| ttytst | `<SUBSYS>TTYTST.SAV` | test PASS |
+| subsys | `<SUBSYS>SUBSYS.SAV` | test PASS |
+| alias | `<SUBSYS>ALIAS.SAV` | test PASS |
+| access | `<SUBSYS>ACCESS.SAV` | test PASS |
+| talk | `<SUBSYS>TALK.SAV` | test PASS |
+| pcsamp | `<SUBSYS>PCSAMP.SAV` | test PASS |
+| rundet | `<SUBSYS>RUNDET.SAV` | test PASS |
+| erstr | `<SUBSYS>ERSTR.SAV` | test PASS |
+| do | `<SUBSYS>DO.SAV` | test PASS |
+| sign | `<SUBSYS>SIGN.SAV` | test PASS |
+| myaccounts | `<SUBSYS>MY-ACCOUNTS.SAV` `<ACCOUNTS>NAMES.TXT` | test PASS |
+| groups | `<SUBSYS>GROUPS.SAV` | test PASS |
+| setmrp | `<SUBSYS>SETMRP.SAV` | test PASS |
+| glup | `<SUBSYS>GLUP.SAV` | test PASS |
+| settim | `<SUBSYS>SETTIM.SAV` | test PASS |
+| multi | `<SUBSYS>MULTI.SAV` | test PASS |
+| underscore | `<SUBSYS>SJ.SAV` | test PASS; oper PASS |
+| shalt | `<SUBSYS>SHALT.SAV` | test PASS |
+| mhalt | `<SUBSYS>MHALT.SAV` | test PASS |
+| gwatch | `<SYSTEM>GWATCH.SAV` | test PASS; oper PASS; oper2 PASS |
+| dluser | `<SYSTEM>DLUSER.SAV` | test PASS; oper PASS |
+| runfil | `<SUBSYS>RUNFIL.SAV;2` | test PASS |
+| ccl | `<SUBSYS>CCL.SAV;2` | test PASS |
+| sos | `<SUBSYS>SOS.SAV;2` | test PASS |
+| delver | `<SUBSYS>DELVER-BBN.SAV` | test PASS |
+| copym | `<SUBSYS>COPYM-BBN.SAV` | test PASS |
+| srccom | `<SUBSYS>SRCCOM-BBN.SAV` | test PASS |
+| cref | `<SUBSYS>CREF52.SAV` | test PASS |
+| pip | `<SUBSYS>PIP33A.SAV` | test PASS |
+| runoff | `<SUBSYS>RUNOFF10.SAV` | test PASS |
+| teco130 | `<SUBSYS>TECO.SAV;2` | test PASS |
+| teco129 | `<SUBSYS>TECO129.SAV` | test PASS |
+| teco130n | `<SUBSYS>STECO.SAV` | test PASS |
+| teco-its | `<SUBSYS>ITECO.SAV` | test PASS |
+| rd | `<SUBSYS>RD.SAV` | test PASS |
+| telnet76 | `<SUBSYS>TELN76.SAV` | test PASS |
+| osndms | `<SUBSYS>OSNDMS.SAV` | test PASS |
+| notify75 | `<SUBSYS>NOTIFY.SAV` | test PASS |
+| notify | `<SUBSYS>NOTIFY70.SAV` | test PASS |
+| tbasic | `<SUBSYS>TBASIC.SAV` `<SYSSUP>BRTP.SAV` `<DOC>TBASIC.HELP` | test PASS |
+| emacs | `<EMACS>TECO.SAV;886` `<EMACS>TECPUR.SAV;886` `<EMACS>EMACS.:EJ;133` `<EMACS>EINIT.:EJ;142` `<EMACS>PATCH.:EJ;1` `<EMACS>EMACS.INIT` `<EMACS>EMACS.SAV` `<SUBSYS>EMACS.SAV` | test PASS (with the patched ncp-telnet) |
+
+* **Disk**: `<SUBSYS>` 1058 pages of its 4096 (411 without the stuffed
+  userland), `<EMACS>` 186 of 4096, `<SYSTEM>` 135 (127), `<DOC>` 51 of
+  512, `<SYSSUP>` 26 of 512, `<ACCOUNTS>` 4; the system: 2417 pages used,
+  184828 left (DSKSTAT, after the checks).  The arpanet-zoo image of the
+  stuffed System C is 1.8 MB (xz) against 1.2 MB.
+
 ## Rebuilding on System C
 
     ../system-c/run.sh install       (once; then halt it)

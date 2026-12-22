@@ -6,6 +6,13 @@ whether a binary exists and runs on 1.34, and how hard "builds from source on
 1.34 and works" looks.  Made for the "stuffed TENEX" effort
 (`../userland/stuffed/`, `stuffed-tenex-plan.md`).  State 22 December 2026.
 
+**State of the third round (22 December 2026)**: the status column says
+**installed** for what the stuffed System C carries (`STUFFED=1
+system-c/run.sh install`, `../userland/stuffed/MANIFEST`), each checked on
+the installed system; "built" for what was built and checked but is not
+installed; `stuffed-tenex-plan.md` has the summary.  The rest of this file
+is the inventory of the first round.
+
 **E** = seen on System C (a check ran); **I** = inferred from the source or
 the binary, not run.  Sizes are source lines.  Difficulty 1-5:
 1 assemble, load, save, done; 2 a small edit or an unusual recipe; 3 a
@@ -85,20 +92,20 @@ source) emulates the UUOs.
 | DDT10X: UDDT, SDDT | TENEX DDT | MACRO | `tenex/cusps/ddt10x.mac` (+ `.par`, `.run`, `ddtnew.run`), `imsss/sources/ddt10x.mac.1` | 18 Feb 1971 | 3120 | MACRO | IMSSS `uddt.sav.8`, `sddt.sav.7`, installed: yes (E) | 2 (seed) |
 | IDDT | invisible DDT (a fork) | MACRO | `tenex/cusps/iddt.mac` (`iddt.runfil`, `iddt.infile`) | 1 Apr 1974, Plummer | 5219 | MACRO; GFRKS (166) absent in 1.34 | IMSSS `iddt.sav.1`, installed, starts (E) | 3 (seed) |
 | MDDT, EDDT | monitor DDTs | MACRO | `imsss/sources/mddt.mac.1`, `mddt56.mac.1`, `eddt.mac.1` | 1976-79 | 3200 | MACRO | IMSSS `system/mddt*.sav` | 3 (monitor work, not userland) |
-| CREF 51 | cross-reference lister | MACRO | `tenex/deccusps/cref.mac` (TENEX features), `imsss/sources/cref.mac.2` (FAIL/Stanford) | 12 Mar 1974 | 2153 | MACRO | IMSSS `cref.sav.2`, installed: yes (E) | 2 (seed) |
-| CCL / COMPILE V22 | compile-load-go command processor | MACRO | `tenex/cusps/ccl.mac` (= build-tenex), DEC `deccusps/compil.mac` 22B | 29 Jan 1974, Clements | 3839 | MACRO | build-tenex `ccl.sav`, installed (E starts) | 2 (seed) |
-| RUNFIL | commands from a file | MACRO | `tenex/cusps/runfil.mac` (+ `.2`, `imsss/sources/runfil.mac.1`) | 8 Feb 1972, Murphy | 276 | MACRO | build-tenex `runfil.sav`, installed (E) | 1 (seed) |
-| EXTR | extract the labels of MACRO/FAIL sources | FAIL | `tenex/cusps/extr.fai` | - | 467 | FAIL | none | 1 |
-| CRSREF | cross-referenced listing | MACRO | `tenex/cusps/crsref.mac` | 11 Dec 1974, Lieb | 1069 | MACRO | none | 1 |
+| CREF 51 | cross-reference lister | MACRO | `tenex/deccusps/cref.mac` (TENEX features), `imsss/sources/cref.mac.2` (FAIL/Stanford) | 12 Mar 1974 | 2153 | MACRO | IMSSS `cref.sav.2`, installed: yes (E) | **installed** as CREF52 (52(21) of deccusps, beside the IMSSS 51(20)) (E) |
+| CCL / COMPILE V22 | compile-load-go command processor | MACRO | `tenex/cusps/ccl.mac` (= build-tenex), DEC `deccusps/compil.mac` 22B | 29 Jan 1974, Clements | 3839 | MACRO | build-tenex `ccl.sav`, installed (E starts) | **installed** (replaces: code identical) (E) |
+| RUNFIL | commands from a file | MACRO | `tenex/cusps/runfil.mac` (+ `.2`, `imsss/sources/runfil.mac.1`) | 8 Feb 1972, Murphy | 276 | MACRO | build-tenex `runfil.sav`, installed (E) | **installed** (replaces: code identical) (E) |
+| EXTR | extract the labels of MACRO/FAIL sources | FAIL | `tenex/cusps/extr.fai` | - | 467 | FAIL | none | **installed** (E) |
+| CRSREF | cross-referenced listing | MACRO | `tenex/cusps/crsref.mac` | 11 Dec 1974, Lieb | 1069 | MACRO | none | **installed** (E) |
 | GLOB | global cross-reference | MACRO | `tenex/deccusps/glob.mac` | DEC 1972 | 1564 | MACRO, PA1050 | none | 2 |
-| TYPREL | analyses a REL file | MACRO | `tenex/cusps/typrel.mac` | Burchfiel 1970 | 447 | MACRO | IMSSS `typrel.sav.1` | **done, pilot (E)** |
-| TYPBIN | octal dump of a file | MACRO | `tenex/cusps/typbin.mac` | Burchfiel 1971 | 162 | MACRO | IMSSS `typbin.sav.1` | **done, pilot (E)** |
+| TYPREL | analyses a REL file | MACRO | `tenex/cusps/typrel.mac` | Burchfiel 1970 | 447 | MACRO | IMSSS `typrel.sav.1` | **installed** (E) |
+| TYPBIN | octal dump of a file | MACRO | `tenex/cusps/typbin.mac` | Burchfiel 1971 | 162 | MACRO | IMSSS `typbin.sav.1` | **installed** (E) |
 
 ### 1.2 Compilers and their libraries
 
 | Program | What | Lang | Source | Date / authors | Lines | Needs to build | Needs to run | Binary, runs? | Diff |
 |---|---|---|---|---|---|---|---|---|---|
-| **TENEX BASIC** (TBASIC): BCOM compiler, BRTP run-time, BDBG debugger | BBN's BASIC for TENEX | MACRO | `tenex/cusps/bcom.mac`, `brtp.mac`, `bdbg.mac`, `bgbl.mac`, `brsyms.mac`, `tbasic.run` (the RUNFIL build); `doc/tbasic.manual`, `tbasic.help`, `tbasic.sample` | Lieb, 15 Oct 1974 | 13288 + 8636 + 2088 | MACRO, CREF, LINK-10, UDDT | `<SYSSUP>BRTP.SAV` | none | 2 |
+| **TENEX BASIC** (TBASIC): BCOM compiler, BRTP run-time, BDBG debugger | BBN's BASIC for TENEX | MACRO | `tenex/cusps/bcom.mac`, `brtp.mac`, `bdbg.mac`, `bgbl.mac`, `brsyms.mac`, `tbasic.run` (the RUNFIL build); `doc/tbasic.manual`, `tbasic.help`, `tbasic.sample` | Lieb, 15 Oct 1974 | 13288 + 8636 + 2088 | MACRO, CREF, LINK-10, UDDT | `<SYSSUP>BRTP.SAV` | none | **installed**: compile and go, save, debugger (one edit; the simulator needs the JSA fix) (E) |
 | DEC BASIC V17E | DEC's BASIC (10/50, PA1050) | MACRO | `tenex/deccusps/basich.mac`, `basicl.mac` | 2 Oct 1974 | 14064 | MACRO | PA1050 | IMSSS `basic.sav.1` (I: a 10/50 program) | 2 |
 | F40 V27 | DEC's FORTRAN IV compiler (10/50) | MACRO | `tenex/deccusps/exec.mac`, `fx1.mac`, `f.2.mac` (FX2), `fx3.mac`, `fx4.mac`, `f40.ctl` (the build) | 12 Nov 1974 | 14700 | MACRO, LINK-10 | PA1050, a library | IMSSS `f40.sav.3` (I) | 3 |
 | FOROTS 4A + LIB40 functions | DEC FORTRAN object-time system (also F40 programs) | MACRO | `tenex/deccusps/forots.mac`, `for*.mac` (17 modules), `forots.ctl` | 16 Oct 1974 | ~20000 | MACRO, MAKLIB | PA1050 | IMSSS `lib40.rel.4`, `forlib.rel.1` | 3 |
@@ -170,44 +177,44 @@ extracted segment (binary-only, like INTERLISP).
 
 | Program | What | Lang | Source | Date / authors | Lines | Needs | Binary, runs? | Diff |
 |---|---|---|---|---|---|---|---|---|
-| TECO 1.29 | BBN TENEX TECO | MACRO | `tenex/cusps/teco.mac` = `other/teco/teco-129.mac` = build-tenex | 7 Jun 1974, Plummer | 4224 | MACRO | build-tenex `teco.sav`, installed (E) | 1 (seed) |
-| TECO 1.30 | later BBN TECO | MACRO | `tenex/other/teco/teco-130.mac` (26 Jan 1976), `nteco-130.mac` (19 Sep 1977) | Plummer | 4388 / 4911 | MACRO | IMSSS `teco.sav.2` is 1.29.03 | 1 |
+| TECO 1.29 | BBN TENEX TECO | MACRO | `tenex/cusps/teco.mac` = `other/teco/teco-129.mac` = build-tenex | 7 Jun 1974, Plummer | 4224 | MACRO | build-tenex `teco.sav`, installed (E) | **installed** as TECO129 (code identical to the binary) (E) |
+| TECO 1.30 | later BBN TECO | MACRO | `tenex/other/teco/teco-130.mac` (26 Jan 1976), `nteco-130.mac` (19 Sep 1977) | Plummer | 4388 / 4911 | MACRO | IMSSS `teco.sav.2` is 1.29.03 | **installed** as TECO.SAV;2 (E) |
 | DEC TECO 23B | TOPS-10 TECO (PA1050) | MACRO | `tenex/other/teco/teco-162.mac` | DEC 1975 | 4721 | MACRO | none | 2 |
-| **ITS TECO 886 / 783 / 714 / 877** | MIT TECO, the engine of EMACS, with TENEX (`10X`) and TWENEX conditionals | MIDAS | `tenex/other/emacs/142/teco.mid.886`, `teco.mid.783`, `teco.mid`; `tenex/other/teco/teco-714.mac`, `teco-877.mac` (MIDAS sources despite the name) | MIT, 1978-80 | 21000-23000 | MIDAS (IMSSS 419 runs, E) | IIT optional (answer 0) | none | 3 (pilot 4: assembles, E) |
-| **EMACS 142** | EMACS for TWENEX/TENEX | TECO libraries | `tenex/other/emacs/142/`: `emacs._ej` (the main library, compiled), 25 more `._ej` libraries (DIRED, KBDMAC, WORDAB, PAGE, GRIND, CHESS, MAZLIB, PL1LIB ...), sources of a few (`einit.`, `page.`, `wordab.`, `kbdmac.`, `intermacs.`, `datamedia.`, `record.`, `qp.`, `newwin.`, `tvedit.`, `patch.`, `enews.`), `emacs.init`, `teco.init`, docs (`teach-emacs.txt`, `emacs.odoc`, `nemacs.doc`, `twenex.instal`, `teco.files`, `emacs.ctl`) | Rubenstein et al., MIT, 1979 | - | TECO 886 built for 10X; IDDT; `PURIFY.:EJ` (named in `emacs.ctl`, **absent**); the EMACS1 sources of `emacs._ej` (absent: the compiled library has to serve) | display terminal types (GTTYP) | none | 4 (pilot 4) |
-| SOS | Son of Stopgap, line editor (TENEX version) | FAIL | `tenex/cusps/sos.fai` (8652), `imsss/sources/sos.fai.1` (7514, line-numbered) | (TENEX SOS) | 8652 | FAIL 12 (one edit), BBN JOBDAT | PA1050 not needed | IMSSS `sos.sav.5` installed (E) | **done, pilot 2 (E)**: seed replaced |
+| **ITS TECO 886 / 783 / 714 / 877** | MIT TECO, the engine of EMACS, with TENEX (`10X`) and TWENEX conditionals | MIDAS | `tenex/other/emacs/142/teco.mid.886`, `teco.mid.783`, `teco.mid`; `tenex/other/teco/teco-714.mac`, `teco-877.mac` (MIDAS sources despite the name) | MIT, 1978-80 | 21000-23000 | MIDAS (IMSSS 419 runs, E) | IIT optional (answer 0) | none | **installed**: 886 as ITECO and EMACS's TECO (E) |
+| **EMACS 142** | EMACS for TWENEX/TENEX | TECO libraries | `tenex/other/emacs/142/`: `emacs._ej` (the main library, compiled), 25 more `._ej` libraries (DIRED, KBDMAC, WORDAB, PAGE, GRIND, CHESS, MAZLIB, PL1LIB ...), sources of a few (`einit.`, `page.`, `wordab.`, `kbdmac.`, `intermacs.`, `datamedia.`, `record.`, `qp.`, `newwin.`, `tvedit.`, `patch.`, `enews.`), `emacs.init`, `teco.init`, docs (`teach-emacs.txt`, `emacs.odoc`, `nemacs.doc`, `twenex.instal`, `teco.files`, `emacs.ctl`) | Rubenstein et al., MIT, 1979 | - | TECO 886 built for 10X; IDDT; `PURIFY.:EJ` (named in `emacs.ctl`, **absent**); the EMACS1 sources of `emacs._ej` (absent: the compiled library has to serve) | display terminal types (GTTYP) | none | **installed**, partial: EMACS 133 (no INFO/TAGS/RMAIL) (E) |
+| SOS | Son of Stopgap, line editor (TENEX version) | FAIL | `tenex/cusps/sos.fai` (8652), `imsss/sources/sos.fai.1` (7514, line-numbered) | (TENEX SOS) | 8652 | FAIL 12 (one edit), BBN JOBDAT | PA1050 not needed | IMSSS `sos.sav.5` installed (E) | **installed** (replaces) (E) |
 | NSOS | (newer SOS) | - | none | - | - | GTINF | IMSSS `nsos.sav.1` | binary only |
 | TV / TVEDIT | Kanerva's display editor (Datamedia/TEC/Imlac) | SAIL + FAIL | `tenex/tv/*.sai` (19 files), `dpy.fai`, `tvpsi.fai`, `iosym.fai`, `tv.manual.1`, `tv.update.3`; IMSSS `sources/tvedit..3` (FAIL, the PDP-10 part) | 1976-80 | ~14000 | SAIL (section 1.3) | T-7-HGHSG8 | IMSSS `tv.sav.13`, `tv75.sav.39`, `tvedit.sav.46` (need HGHSG8: no) | 4 |
 | DED | display editor | - | none (`tenex/doc/ded.manual`, `ded.info`) | - | - | - | IMSSS `ded.sav.1` "DED VERSION 2" (I) | binary only |
 | EDIT | (line editor) | - | none | - | - | GTINF | IMSSS `edit.sav.7` | binary only |
-| RD, ORD | mail reader written as TECO macros | TECO | `tenex/cusps/rd.tecomacros`, `ord.tecomacros`, `rd.instructions` (how to build: load Q-registers, ;H, SSAVE) | 1975 (I) | - | TECO 1.29 | IMSSS `rd.sav.1` | 2 |
+| RD, ORD | mail reader written as TECO macros | TECO | `tenex/cusps/rd.tecomacros`, `ord.tecomacros`, `rd.instructions` (how to build: load Q-registers, ;H, SSAVE) | 1975 (I) | - | TECO 1.29 | IMSSS `rd.sav.1` | **installed**, partial: RD (source reconstructed) (E) |
 
 ## 4. Mail
 
 | Program | What | Lang | Source | Date / authors | Needs to run | Binary | State / Diff |
 |---|---|---|---|---|---|---|---|
 | SNDMSG | send mail | MACRO | `tenex/cusps/sndmsg.mac` (`SUMEX=0`) | 20 May 1975 Hedberg | MAILER for the net | - | installed, built (E) |
-| SNDMSG (1974) | Durham's SNDMSG | MACRO | `tenex/cusps/osndms.mac`, IMSSS `sources/sndmsg.mac.2` (21 Feb 1975), `sndmsg.new.1` | 1974-75 | DELCH (IMSSS one) | IMSSS `sndmsg.sav.8` | 2 |
+| SNDMSG (1974) | Durham's SNDMSG | MACRO | `tenex/cusps/osndms.mac`, IMSSS `sources/sndmsg.mac.2` (21 Feb 1975), `sndmsg.new.1` | 1974-75 | DELCH (IMSSS one) | IMSSS `sndmsg.sav.8` | **installed** as OSNDMS (E) |
 | READMAIL | read `MESSAGE.TXT` | MACRO | `tenex/cusps/readmail.mac` | 12 Apr 1975 Cower | - | IMSSS `readmail.sav.3` | installed, built (E) |
 | MAILER | network mail daemon | MACRO | `tenex/cusps/mailer.mac` | 23 Dec 1974 Sussman | SYSJOB, net | - | installed, built (E) |
 | MSG | the MSG mail reader | SAIL | none | 15 Jun 1977 | T-6-SAISG8 (from HISAIL), DELCH in some commands | IMSSS `msg.sav.7`: **starts (E)** | binary only; 2 to install with the extracted segment |
 | MM | MM 1.6(247) mail system | MACRO | `tenex/other/mm/mm.mac` (`doc/mm.*`) | TOPS-20 (Crispin), `SEARCH MONSYM` | TOPS-20 JSYSes (GTBLT, SFPOS ...) | none | 5 (a port, not a build) |
-| MAILBOX | NIC ident lookup (not mail) | MACRO | `imsss/sources/mailbox.mac.1` (+ `subsys/mailbox.build.1`, `.hash`, `.text`) | IMSSS | its data files | IMSSS `mailbox.sav.3` (starts, E) | 2 |
+| MAILBOX | NIC ident lookup (not mail) | MACRO | `imsss/sources/mailbox.mac.1` (+ `subsys/mailbox.build.1`, `.hash`, `.text`) | IMSSS | its data files | IMSSS `mailbox.sav.3` (starts, E) | blocked: the tape's source is a disassembly with undefined literals |
 | XMAILR, NETMSG, ADDMSG, MSGFIX, POST, BBD/BBNEWS/BBREAD | IMSSS mail daemon, bulletin board (BBD, SAIL), POST | SAIL / - | `tenex/bbd/*.sai` (Rindfleisch), `bbd.help`, `.info`, `.impl` | 1979 | SAIL, PSTIN | IMSSS binaries | 4 (SAIL) |
-| RD | see 3 | | | | | | 2 |
+| RD | see 3 | | | | | | **installed**, partial (source reconstructed) (E) |
 
 ## 5. Network programs
 
 | Program | What | Lang | Source | Date | Needs | Binary | State / Diff |
 |---|---|---|---|---|---|---|---|
 | TELNET 3.5 | user Telnet | MACRO | `tenex/cusps/telnet.mac` | 14 Jun 1974 Dodds | net | - | installed, built (E) |
-| TELNET (1976), NTELNE | later SUMEX TELNET; Dodds's new TELNET | MACRO | `tenex/cusps/telnet.mac.5` (8 Jul 1976), `ntelne.mac` (28 Jun 1974), `telnet.ptr`, `ntelnet.runfil`, `telnet.rnfisi` | 1974-76 | net | - | 2 |
+| TELNET (1976), NTELNE | later SUMEX TELNET; Dodds's new TELNET | MACRO | `tenex/cusps/telnet.mac.5` (8 Jul 1976), `ntelne.mac` (28 Jun 1974), `telnet.ptr`, `ntelnet.runfil`, `telnet.rnfisi` | 1974-76 | net | - | 1976: **installed** as TELN76 (E); NTELNET: blocked (BCPL) |
 | FTP 1.22 | user FTP | MACRO | `tenex/cusps/ftp.mac` | 24 Jun 1975 Clements | net | - | installed (E) |
 | FTPSRV 1.43 | FTP server | MACRO | `tenex/cusps/fts*.mac` | 1975 | net | - | installed (E) |
 | NETSER | network server (job 0) | FAIL | `tenex/cusps/netser.fai` | 19 Jun 1975 | net | - | installed (E) |
-| IMPTST | IMP interface test | MACRO | `tenex/cusps/imptst.mac` | 5 Apr 1975 Lieb, Tomlinson | the IMP, privileges | - | 2 |
+| IMPTST | IMP interface test | MACRO | `tenex/cusps/imptst.mac` | 5 Apr 1975 Lieb, Tomlinson | the IMP, privileges | - | built; refuses while the net is on: not installed (E) |
 | TIPCPY | copy files to/from a TIP | MACRO | `tenex/cusps/tipcpy.mac` (`tipcopy.runfil`, `doc/tipcpy.rno`) | 8 Aug 1975 Lieb, Levin | a TIP (none on the net) | - | 2 (runs, nothing to talk to) |
-| FINGER | who is logged in (AI project style) | FAIL | `imsss/ron/finger..1` | 30 Jul 1975 | GTBLT (634) | IMSSS `finger.sav.10` is a SAIL FINGER (HGHSG8) | 3 |
+| FINGER | who is logged in (AI project style) | FAIL | `imsss/ron/finger..1` | 30 Jul 1975 | GTBLT (634) | IMSSS `finger.sav.10` is a SAIL FINGER (HGHSG8) | built (GTBLT stand-in); needs SUMEX's SYSDAT.PMAP: not installed |
 | TYMSTA | Tymnet response measure | MACRO | `tenex/cusps/tymsta.mac` | - | Tymnet | - | 5 (no Tymnet) |
 | HOSTS2 | host table compiler (MIT format) | MIDAS | `imsss/sources/hosts2.mid.1` (+ `hosts.txt.2`, `host-*.txt`) | MIT | MIDAS 419 | IMSSS `hosts2.sav.1` | 3 |
 | XNETLD | EXEC's network load command (I) | MACRO | `imsss/exec/xnetld.mac.1` | IMSSS | EXEC build | - | 3 |
@@ -220,43 +227,43 @@ All MACRO unless noted, all `SEARCH STENEX` (on 1.34 `SYS:STENEX.UNV`).
 
 | Program | What (its header) | Source | Date / authors | Lines | Needs to run | Binary | Diff |
 |---|---|---|---|---|---|---|---|
-| CLEAN | clean up a directory, file by file | `cusps/clean.mac` | SUMEX 5/75 Heathman | 311 | - | IMSSS `clean.sav.1` (SAIL, other program) | **done, pilot (E)** |
-| DELVER | delete old versions | `cusps/delver.mac`, `imsss/sources/delver.mac.1` | 12 Sep 1974 Mann | 256 | - | IMSSS `delver.sav.2`, installed (E) | 1 (seed) |
-| COPYM | copy many files | `cusps/copym.mac` (`copym.runfil`) | 1972-74 | 582 | - | IMSSS `copym.sav.1`, installed | 1 (seed) |
+| CLEAN | clean up a directory, file by file | `cusps/clean.mac` | SUMEX 5/75 Heathman | 311 | - | IMSSS `clean.sav.1` (SAIL, other program) | **installed** (E) |
+| DELVER | delete old versions | `cusps/delver.mac`, `imsss/sources/delver.mac.1` | 12 Sep 1974 Mann | 256 | - | IMSSS `delver.sav.2`, installed (E) | **installed** as DELVER-BBN, beside IMSSS's (E) |
+| COPYM | copy many files | `cusps/copym.mac` (`copym.runfil`) | 1972-74 | 582 | - | IMSSS `copym.sav.1`, installed | **installed** as COPYM-BBN, beside IMSSS's (E) |
 | FILES | file commands (rename, copy, protect ...) | none | 8 Feb 1977 | - | - | IMSSS `files.sav.2`, installed (E) | binary seed |
-| PIP 33A | DEC PIP (10/50) | `deccusps/pip.mac` (`pip.ctl`, `pip33.doc`) | 8 Apr 1974 | 4920 | PA1050 | IMSSS `pip.sav.1` (33B), installed (E) | 2 (seed: 33A vs installed 33B) |
-| SRCCOM | compare sources | `cusps/srccom.mac` (MACRO, Clements 1974), `imsss/sources/srccom.fai.1` (FAIL 1970) | 1970-74 | 986 | - | IMSSS `srccom.sav.1` "TENEX SRCCOM." installed (E) | 1-2 (seed) |
-| RUNOFF 10 | DEC RUNOFF (10/50) | `deccusps/runoff.mac` | 15 Jan 1975 | 7605 | PA1050 | IMSSS `runoff.sav.2` (V7), installed (E) | 2 (newer than the seed) |
+| PIP 33A | DEC PIP (10/50) | `deccusps/pip.mac` (`pip.ctl`, `pip33.doc`) | 8 Apr 1974 | 4920 | PA1050 | IMSSS `pip.sav.1` (33B), installed (E) | **installed** as PIP33A, beside 33B (E) |
+| SRCCOM | compare sources | `cusps/srccom.mac` (MACRO, Clements 1974), `imsss/sources/srccom.fai.1` (FAIL 1970) | 1970-74 | 986 | - | IMSSS `srccom.sav.1` "TENEX SRCCOM." installed (E) | **installed** as SRCCOM-BBN, beside IMSSS's (E) |
+| RUNOFF 10 | DEC RUNOFF (10/50) | `deccusps/runoff.mac` | 15 Jan 1975 | 7605 | PA1050 | IMSSS `runoff.sav.2` (V7), installed (E) | **installed** as RUNOFF10, beside V7 (E) |
 | FILEX | file transfer between formats (DECtape, disk) | `deccusps/filex.mac` | 29 Jun 1975 DEC | 6077 | PA1050, SCAN/WILD | IMSSS `filex.sav.1` | 3 |
 | MTCOPY | copy and verify magtapes | `deccusps/mtcopy.mac` | 13 Oct 1974 | 938 | PA1050 | - | 2 |
 | SORT 6A | DEC SORT | `cusps/sort.mac` (`sort.doc`, `sort.ctl`) | DEC 1972 | 1823 | PA1050 | - | 2 |
 | DUMPER | file dump/restore to magtape | `cusps/dumper.fai` (12 Dec 1975 Cower), `build-tenex/sources/dumper.fai` (1971 Murphy), `imsss/sources/dumper.fai.2`, `imsss/nor/dumper..3` (1983, PSTIN) | 1971-83 | 2684 | magtape; LPT for listings | build-tenex `dumper.sav` (MINI-DUMPER 13 APR 71), installed (E) | 2 (seed) |
-| DLUSER | dump/load the user list | `cusps/dluser.mac` = build-tenex | 15 Apr 1975 Clements | 447 | privileges | build-tenex `dluser.sav` (boot DECtape) | 1 (seed) |
+| DLUSER | dump/load the user list | `cusps/dluser.mac` = build-tenex | 15 Apr 1975 Clements | 447 | privileges | build-tenex `dluser.sav` (boot DECtape) | **installed** in `<SYSTEM>` (code identical) (E) |
 | CHECKD | disk check | `cusps/checkd.mac`, `checkd.old`, `imsss/sources/checkd.mac.2` | 1972-75 | 2567 | the monitor's disk parameters; IIT | IMSSS `system/checkdsk.sav.11` | 4 (findings/18: 201 errors, swap bands) |
 | SYSJOB | system job | `cusps/sysjob.mac` | 1975 | 1001 | job 0 | - | installed (E) |
 | PA1050 | 10/50 compatibility | `cusps/pat.mac.10` | 1975 | 5097 | - | - | installed (E) |
-| ALIAS | log in under another name (SUMEX) | `cusps/alias.mac` | 9 May 1975 Hedberg | 286 | PSTIN | - | 3 |
-| DO | (SUMEX command macro) | `cusps/do.mac` | 19 Jun 1975 Hedberg | 563 | PSTIN | - | 3 |
-| HELP | help system | `cusps/help.mac` | 9 Jul 1975 Cower | 804 | PSTIN; help files | - | 3 |
-| BUILD | (keyword file builder) | `cusps/build.mac` | 9 Jul 1975 Cower | 381 | - | - | 1 |
-| CRFILE | create a file | `cusps/crfile.mac` | 16 Sep 1974 Allen | 120 | - | - | 1 |
-| MATRIX | matrix file alter and display | `cusps/matrix.mac` | 2 Oct 1974 Allen | 981 | - | - | 1 |
-| MY-ACCOUNTS | tell a user his accounts | `cusps/myaccounts.mac` | 7 Nov 1974 Lieb | 227 | 1.34 account JSYSes (I) | - | 2 |
-| GROUPS | (group membership) | `cusps/groups.mac` | Hedberg | 311 | 1.34 group JSYSes | - | 2 |
-| GUESTS | keep track of visitors | `cusps/guests.mac` | 10 Jun 1975 Hedberg | 449 | PSTIN | - | 3 |
-| GLUP | guest log updater | `cusps/glup.mac` | 27 Jun 1975 Hedberg | 52 | - | - | 1 |
-| LOGGER | log logins | `cusps/logger.mac` | 10 Jun 1975 Hedberg | 300 | GTBLT | - | 3 |
-| GWATCH | (watch the system) | `cusps/gwatch.mac` | 25 Jun 1975 Hedberg | 199 | GTBLT | - | 3 |
-| NOTIFY | notify users | `cusps/notify.mac`, `imsss/sources/notify.mac.1` (31 Oct 1970) | 1970-75 | 296 / 174 | GTBLT (1975 one) | IMSSS `system/notify.sav.1` | 1 (1970 one) / 3 |
-| MHALT, SHALT | operator: halt the system with messages | `cusps/mhalt.mac`, `shalt.mac` | 1975 Hedberg, Cower | 623 / 187 | PSTIN; WHEEL | - | 3 |
-| SETTIM | set the time | `cusps/settim.mac` | 10 Jun 1975 Hedberg | 319 | WHEEL | - | 2 |
-| SETMRP | set minimum CPU percentage | `cusps/setmrp.mac` | 9 Apr 1971 Murphy | 93 | WHEEL | - | 1 |
-| SIGN | (sign-on banner?) | `cusps/sign.mac` | 12 May 1975 Hedberg | 1140 | PSTIN | - | 3 |
-| SUBSYS | indirect subsystem maker | `cusps/subsys.mac` | 28 Jun 1974 | 188 | - | - | 1 |
-| RUNDET | run a detached system job | `cusps/rundet.mac` (`rundet.runfil`) | - | 67 | WHEEL | - | 1 |
-| `_` (SYSJOB communicator) | send commands to SYSJOB | `cusps/_.mac` | - | 62 | PSTIN | - | 2 |
-| ACCESS, TALK, MULTI, ERSTR | small tools | `cusps/access.mac`, `talk.mac`, `multi.mac`, `erstr.mac` | - | 10-136 | (ERSTR: PSTIN) | IMSSS `talk.sav.2` | 1 |
-| PCSAMP | PC sampling of a fork | `cusps/pcsamp.mac` (`pcsamp.runfil`) | - | 483 | - | IMSSS `pcsamp.sav.1` | 1 |
+| ALIAS | log in under another name (SUMEX) | `cusps/alias.mac` | 9 May 1975 Hedberg | 286 | PSTIN | - | **installed** (PSTIN stand-in) (E) |
+| DO | (SUMEX command macro) | `cusps/do.mac` | 19 Jun 1975 Hedberg | 563 | PSTIN | - | **installed** (PSTIN stand-in) (E) |
+| HELP | help system | `cusps/help.mac` | 9 Jul 1975 Cower | 804 | PSTIN; help files | - | built (PSTIN stand-in); needs BUILD's index: not installed (E) |
+| BUILD | (keyword file builder) | `cusps/build.mac` | 9 Jul 1975 Cower | 381 | - | - | blocked: loops on 1.34 (E) |
+| CRFILE | create a file | `cusps/crfile.mac` | 16 Sep 1974 Allen | 120 | - | - | **installed** (E) |
+| MATRIX | matrix file alter and display | `cusps/matrix.mac` | 2 Oct 1974 Allen | 981 | - | - | blocked: universal MATPRO and five routines missing |
+| MY-ACCOUNTS | tell a user his accounts | `cusps/myaccounts.mac` | 7 Nov 1974 Lieb | 227 | 1.34 account JSYSes (I) | - | **installed**, with `<ACCOUNTS>NAMES.TXT` (E) |
+| GROUPS | (group membership) | `cusps/groups.mac` | Hedberg | 311 | 1.34 group JSYSes | - | **installed** (E) |
+| GUESTS | keep track of visitors | `cusps/guests.mac` | 10 Jun 1975 Hedberg | 449 | PSTIN | - | built (PSTIN stand-in); needs SUMEX's EXEC: not installed (E) |
+| GLUP | guest log updater | `cusps/glup.mac` | 27 Jun 1975 Hedberg | 52 | - | - | **installed** (E) |
+| LOGGER | log logins | `cusps/logger.mac` | 10 Jun 1975 Hedberg | 300 | GTBLT | - | built (GTBLT stand-in); SUMEX's EXEC calls it: not installed (E) |
+| GWATCH | (watch the system) | `cusps/gwatch.mac` | 25 Jun 1975 Hedberg | 199 | GTBLT | - | **installed** in `<SYSTEM>` (GTBLT stand-in, one edit) (E) |
+| NOTIFY | notify users | `cusps/notify.mac`, `imsss/sources/notify.mac.1` (31 Oct 1970) | 1970-75 | 296 / 174 | GTBLT (1975 one) | IMSSS `system/notify.sav.1` | **installed**: the 1975 one as NOTIFY (GTBLT stand-in), 1970 as NOTIFY70 (E) |
+| MHALT, SHALT | operator: halt the system with messages | `cusps/mhalt.mac`, `shalt.mac` | 1975 Hedberg, Cower | 623 / 187 | PSTIN; WHEEL | - | **installed** (PSTIN stand-in); the refusal checked (E) |
+| SETTIM | set the time | `cusps/settim.mac` | 10 Jun 1975 Hedberg | 319 | WHEEL | - | **installed**, partial (no time server on the net) (E) |
+| SETMRP | set minimum CPU percentage | `cusps/setmrp.mac` | 9 Apr 1971 Murphy | 93 | WHEEL | - | **installed** (E) |
+| SIGN | (sign-on banner?) | `cusps/sign.mac` | 12 May 1975 Hedberg | 1140 | PSTIN | - | **installed** (PSTIN stand-in) (E) |
+| SUBSYS | indirect subsystem maker | `cusps/subsys.mac` | 28 Jun 1974 | 188 | - | - | **installed** (E) |
+| RUNDET | run a detached system job | `cusps/rundet.mac` (`rundet.runfil`) | - | 67 | WHEEL | - | **installed** (E) |
+| `_` (SYSJOB communicator) | send commands to SYSJOB | `cusps/_.mac` | - | 62 | PSTIN | - | **installed** as SJ (`_` at SUMEX; PSTIN stand-in; ENABLE first) (E) |
+| ACCESS, TALK, MULTI, ERSTR | small tools | `cusps/access.mac`, `talk.mac`, `multi.mac`, `erstr.mac` | - | 10-136 | (ERSTR: PSTIN) | IMSSS `talk.sav.2` | **installed** (MULTI partial; ERSTR with the PSTIN stand-in) (E) |
+| PCSAMP | PC sampling of a fork | `cusps/pcsamp.mac` (`pcsamp.runfil`) | - | 483 | - | IMSSS `pcsamp.sav.1` | **installed** (E) |
 | GCRASH | save the image of a crashed monitor | `cusps/gcrash.mac` | 10 Jul 1974 | 275 | WHEEL, monitor layout | - | 3 |
 | BACKUP, DITTO | (backup helpers) | `cusps/backup.mac`, `ditto.mac` | - | 159 | - | IMSSS `backup.sav.1` (another) | 2 |
 | SAVEID / RSTORE | (save/restore disk ID) | `cusps/saveid.mac` | 1974 Heathman | 288 | disk | - | 4 |
@@ -265,7 +272,7 @@ All MACRO unless noted, all `SEARCH STENEX` (on 1.34 `SYS:STENEX.UNV`).
 | SA10F, SACOPY, SAIO, SATIMR | SA-10 diagnostics (SUMEX) | `cusps/sa10f.mac` ... | 1977-78 Rindfleisch | 12000 | the SA-10 (System C has an SA-10!) | - | 4 (stand-alone, interesting) |
 | DTBOOT, TENDMP, BOOTS | bootstraps | `cusps/dtboot.mac`, `build-tenex/sources/tendmp.mac`, `tenex/boot/sumex-boots/` | 1971-78 | - | stand-alone | build-tenex | 2 (not userland) |
 | MTACPY, TAPCNV, IBM, CASET, RUNCNV, TABLE | tape and code conversions (10/50 tapes, IBM tapes, cassette, FLEXO) | `cusps/` | 1970-74 | 120-1308 | devices | - | 2-3 |
-| DSKACC | storage by account | `cusps/dskacc.mac` | SUMEX 5/75 | 314 | PSTIN | - | 3 |
+| DSKACC | storage by account | `cusps/dskacc.mac` | SUMEX 5/75 | 314 | PSTIN | - | built (PSTIN stand-in); needs SUMEX's UACHK.SAV: not installed (E) |
 | ACCT10, BUDGET | accounting reports | `cusps/acct/acct.mac` + `acct10.f4`, `budget.for` | - | 2994 / 1654 | F40 + FOROTS | - | 4 |
 | BATCON, SUBMIT, SUBCTL, VACCT | the batch system | `cusps/batch/` | 1975-77 | 20000 | PTY JSYSes (not in 1.34) | IMSSS `batcon.sav.10` | 5 |
 | SPOOLR, PRINTR, SPOOL, SPLSYS, LPTDRV, LINEPR | line printer spooling | `cusps/spoolr.mac.11` (1980), `printr.mac` (1974-75), IMSSS `spool.fai.3`, `splsys.fai.2`, `lptdrv.sai`, `linepr.sai` | 1974-80 | 500-2400 | LPT (System C's spooled LPT hangs, findings/18) | IMSSS binaries | 3 |
