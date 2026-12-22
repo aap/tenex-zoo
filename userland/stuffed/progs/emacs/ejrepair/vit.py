@@ -3,6 +3,10 @@
 alignments the one whose 7-bit text reads most like TECO code (a character
 bigram model from TECO sources) with the fifth octet < 0x10."""
 import sys, math, glob, os
+import os
+# a checkout of github.com/PDP-10/its (model text for the repair) and the EMACS 142 directory of the tenex collection
+ITS = os.environ.get('ITS_REPO', 'its')
+EMACS142 = os.environ.get('EMACS142', os.path.join(os.path.dirname(os.path.abspath(__file__)), '..', '..', '..', '..', '..', 'ext', 'tenex', 'other', 'emacs', '142'))
 BEAM = int(os.environ.get("BEAM", "64"))
 from collections import defaultdict
 
@@ -79,7 +83,7 @@ def run(b, lp, pen35=3.0):
     return bytes(out), kept
 
 if __name__ == '__main__':
-    srcs = glob.glob('/u/aap/othersrc/its/src/emacs1/*') + ['/u/aap/fun/tenex/tenex/other/emacs/142/einit.']
+    srcs = glob.glob(ITS + '/src/emacs1/*') + [EMACS142 + '/einit.']
     lp = model(srcs)
     b = open(sys.argv[1], 'rb').read()
     out, kept = run(b, lp)

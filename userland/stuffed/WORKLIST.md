@@ -161,7 +161,7 @@ Fill in the `{...}` and give it to one worker:
 >
 > Rules: the sources are historical documents: minimal edits, each with
 > its reason in NOTES.md; no modernising.  Nothing from
-> `/u/aap/fun/tenex/bbn-tenex` or `/u/aap/fun/tenex/fable-run`.  Commit
+> the lead's private work areas.  Commit
 > nothing; the lead commits.  Never kill processes by name; only your own
 > PIDs.  Scratch in `/var/tmp/{scratch}`.  "Works" only when your check ran
 > and passed.  Stop after about two hours on the program and report

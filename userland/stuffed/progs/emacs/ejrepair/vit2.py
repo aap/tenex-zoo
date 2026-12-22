@@ -7,6 +7,10 @@ is scored by a character bigram model of TECO sources; the words of the
 q-vector (the library's name table) must point to string starts, as found
 by a first pass (QV=1)."""
 import sys, math, glob, os
+import os
+# a checkout of github.com/PDP-10/its (model text for the repair) and the EMACS 142 directory of the tenex collection
+ITS = os.environ.get('ITS_REPO', 'its')
+EMACS142 = os.environ.get('EMACS142', os.path.join(os.path.dirname(os.path.abspath(__file__)), '..', '..', '..', '..', '..', 'ext', 'tenex', 'other', 'emacs', '142'))
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 from vit import model, toks, wordof
 BEAM = int(os.environ.get('BEAM', '200'))
@@ -77,7 +81,7 @@ def chain(out):
     return s, w, starts, p, L0, (q + 4) // 5, (Lq - 4) // 5
 
 if __name__ == '__main__':
-    srcs = glob.glob('/u/aap/othersrc/its/src/emacs1/*') + glob.glob('/u/aap/othersrc/its/src/emacs/*') + ['/u/aap/fun/tenex/tenex/other/emacs/142/' + f for f in ('einit.', 'page.', 'wordab.', 'kbdmac.', 'intermacs.', 'datamedia.', 'conv.', 'emacs.odoc', 'teach-emacs.txt')]
+    srcs = glob.glob(ITS + '/src/emacs1/*') + glob.glob(ITS + '/src/emacs/*') + [EMACS142 + '/' + f for f in ('einit.', 'page.', 'wordab.', 'kbdmac.', 'intermacs.', 'datamedia.', 'conv.', 'emacs.odoc', 'teach-emacs.txt')]
     from ngram import NG
     lp = NG(srcs)
     b = open(sys.argv[1], 'rb').read()

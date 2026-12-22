@@ -37,7 +37,7 @@ Commands defined in the EMACS editor (as of 01/06/80)").
 | `emacs.odoc` | the self-documentation printout of this EMACS (01/06/80) | the reference for the name changes in EINIT |
 | `kbdmac._ej`, `dired._ej`, `grind._ej`, `wordab._ej`, ... (25) | other compiled libraries, some with sources | 12 repaired (same method), **not installed** |
 
-The ITS repository (`/u/aap/othersrc/its`) has EMACS sources (`src/emacs1/`)
+The ITS repository (github.com/PDP-10/its, a checkout named by `ITS_REPO`) has EMACS sources (`src/emacs1/`)
 and TECO 1213, but of 1981-86 (EMACS 162-170): too new for TECO 886
 (TECO 1213 itself needs `CONFIG`, `TECTRM`, `TNXDFS`... insert files that
 are not anywhere).  Used only as text: CCL's `Dump Environment` for the
