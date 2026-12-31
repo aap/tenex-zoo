@@ -1,0 +1,65 @@
+#!/bin/sh
+# test.sh: a scripted session on the installed, halted UTAH-10 (test.do):
+# boots it; as GUEST: DAYTIME, VERSION, SYSTAT, COPY from the terminal, TYPE,
+# COPY, RENAME, DIRECTORY, DELETE, UNDELETE, EXPUNGE, DSKSTAT, USESTAT,
+# TRMSTAT, TERMINAL WIDTH and TYPE, ADVISE (not in 1.28), MEMSTAT, GET,
+# SAVE, RESET, RUN (DDT), control-C, CONTINUE, MOUNT, DIRECTORY and COPY of
+# a DECtape, UNMOUNT, LOGOUT; as OPERATOR: ENABLE, CONNECT, ^E PRINT, ^E
+# CREATE of a new user, HALT (not in 1.28), DISABLE, LOGOUT; halts TENEX.
+# Prints a PASS or FAIL line for each.  Console: work/test.log.  PORTOFFSET
+# as for run.sh; TIMEOUT=seconds (600).
+cd "$(dirname "$0")" || exit 1
+T=$PWD/../ext/tools W=work
+[ -s media/pack0.rp02 ] || { echo "UTAH-10 is not installed: ./run.sh install"; exit 1; }
+for p in $(pgrep -x pdp10-ka); do
+    [ "$(readlink /proc/$p/cwd)" = "$PWD" ] && { echo "a simulator (pid $p) has the packs open"; exit 1; }
+done
+mkdir -p $W/tt; rm -f $W/test.log $W/tt/*
+printf 'A FILE FROM DECTAPE\r\n' > $W/tt/TESTFL.TXT
+( cd $W/tt && $T/tendmp -T -L TEST -c ../test.dta TESTFL.TXT ) > /dev/null || exit 1
+LOG=$PWD/$W/test.log TESTTAPE=$PWD/$W/test.dta; export LOG TESTTAPE
+./run.sh test < /dev/null > $W/test.out 2>&1 &
+RUN=$!; n=0
+while kill -0 $RUN 2>/dev/null; do
+    sleep 2; n=$((n + 2))
+    if [ $n -ge ${TIMEOUT:-600} ]; then
+        echo "no end after $n s; the last lines of $W/test.log:"; tr -d '\r\177' < $W/test.log | tail -15
+        for p in $(pgrep -P $RUN -x pdp10-ka); do kill -9 $p; done
+        wait $RUN; exit 1
+    fi
+done
+wait $RUN
+L=$(tr -d '\r\0\177' < $W/test.log)
+ok=0 bad=0
+t() {   # t NAME REGEXP: PASS if the log has it
+    if echo "$L" | grep -aq -e "$2"; then echo "PASS $1"; ok=$((ok + 1)); else echo "FAIL $1"; bad=$((bad + 1)); fi
+}
+t login        ' JOB [0-9]* ON TTY10'
+t daytime      '^ [A-Z]*DAY, [A-Z]* [0-9]*, 1972'
+t version      'BBN-TENEX 1\.28, UTAH-10 EXEC 1\.54 FOR TENEX 1\.28'
+t systat       '^ [0-9]* *10 *GUEST *EXEC'
+t copy-type    '<GUEST>FOO\.TXT;1'
+t copy-rename  'BAZ\.TXT \[New file\]'
+t directory    '^ BAZ\.TXT;1'
+t undelete     '<GUEST>BAZ\.TXT;1'
+t dskstat      'TOTAL PAGES IN USE'
+t usestat      ' USED .* IN '
+t trmstat      'MECHANICAL FORMFEED'
+t terminal     '\[TERMINAL TYPES ARE NOT IN TENEX 1\.28\]'
+t advise       'NOT IN TENEX 1\.28$'
+t memstat      'ENTRY VECTOR'
+t save         'DDT\.SAV \[New file\]'
+t run-ddt      '1+1=2'
+t continue     '2+2=4'
+t mount-dta    '^ *TESTFL\.TXT'
+t copy-dta     'A FILE FROM DECTAPE'
+t logout       'KILLED JOB [0-9]*, USER GUEST'
+t enable       '^!CONNECT GUEST'
+t connect      'CONNECT GUEST'
+t print        'DIRECTORY NUMBER 6'
+t create       'NEWUSR \[NEW\]'
+t print-new    'OTHER FILE RETENTION'
+t halt         'QUIT TO THE MINI-EXEC, THEN H'
+t shutdown     'HALT TENEX\.'
+echo "$ok passed, $bad failed (console: $W/test.log)"
+[ $bad = 0 ]
