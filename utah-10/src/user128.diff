@@ -1,0 +1,108 @@
+# The other programs of UTAH-10's seed, for the TENEX 1.28 monitor of 1971:
+# every change to their sources, each under the switch T128 (T128.MAC /
+# T128.FAI, assembled first, sets it; without it they are as they were).
+# mkuser.sh applies this file with patch -p1.  Lines starting with # are
+# comments; patch ignores them.
+#
+#   DLUSER.MAC   ext/build-tenex/install/sources/dluser.mac (Murphy 1971,
+#                Plummer and Clements to Apr 1975)
+#   NETSER.FAI   ext/tenex/cusps/netser.fai (Tomlinson, edits to Jun 1975;
+#                the 1971 NETSER does not survive)
+#   TELNET.MAC   ext/tenex/cusps/telnet.mac (User Telnet, Tomlinson 1972-73,
+#                Dodds 1973-74): the old Telnet protocol, the host names of
+#                the monitor's GETAB tables HOSTN and HOSTAB, as in 1.28
+
+--- a/DLUSER.MAC
++++ b/DLUSER.MAC
+@@ -16,6 +16,7 @@
+ 	TITLE DLUSER
+ 
+ 	SEARCH	STENEX		;ADDED  06MAR74  SRS
++IFNDEF T128,<T128==0>	;1: FOR THE TENEX 1.28 MONITOR OF 1971 (2026)
+ 
+ F=0
+ P=17
+@@ -306,7 +307,12 @@
+ 	TRNN F,MBXF		;WANT MAILBOX?
+ 	TLO 2,(1B15)		;NO.
+ 	CRDIR
+-	 JRST CRDERR
++IFE T128,<	 JRST CRDERR>
++IFN T128,<			;1.28: CRDIR RETURNS +1 ALSO WHEN IT HAS MADE THE
++				;DIRECTORY (JSYS.MAC: .CRDIR ENDS WITH JRST MRETN);
++				;AN ERROR PUTS ITS CODE IN 1, SUCCESS LEAVES 1 ALONE
++	CAME 1,[-1,,NAMBUF]
++	 JRST CRDERR>
+ 	JRST LODUSR
+ 
+ LODEND:	GTSTS
+--- a/NETSER.FAI
++++ b/NETSER.FAI
+@@ -62,6 +62,7 @@
+ ;<TOMLINSON>NETSER.FAI;7    12-JUL-72 16:09:16	EDIT BY TOMLINSON
+ 
+ 	TITLE	NETSER
++IFNDEF T128,<?T128__0>	; 1: FOR THE TENEX 1.28 MONITOR OF 1971 (2026)
+ 	SUBTTL	R.S.TOMLINSON 13 FEB 72
+ 
+ IFNDEF STRUCTURE,<
+@@ -297,8 +298,8 @@
+ 	IDPB T1,1
+ 	MOVE 2,FHOST
+ 	MOVEI 3,10
+-	CVHST			; CONVERT HOST NUMBER TO STRING
+-	 NOUT			; OR TO NUMBER
++IFE T128,<CVHST>		; CONVERT HOST NUMBER TO STRING
++	 NOUT			; OR TO NUMBER (1.28: NO CVHST, THE NUMBER ALWAYS)
+ 	 JFCL
+ 	MOVEI T1,"-"
+ 	IDPB T1,1
+--- a/TELNET.MAC
++++ b/TELNET.MAC
+@@ -63,6 +63,7 @@
+ 	SUBTTL	R.S.Tomlinson
+ 
+ 	SEARCH STENEX
++IFNDEF T128,<T128==0>	;1: FOR THE TENEX 1.28 MONITOR OF 1971 (2026)
+ 
+ VERNUM:	ASCIZ \3.5 14-Jun-74\
+ 	BLOCK 3
+@@ -345,6 +346,7 @@
+ 	SKIPE XPARNT(CNX)
+ 	 TRZ B,3B29
+ 	SFMOD			; Set tty mode for remote
++IFE T128,<
+ 	MOVEI A,101
+ 	GTTYP
+ 	SETZ C,
+@@ -352,6 +354,8 @@
+ 	 JRST [ EXCH C,B
+ 		STTYP		; yes, save & set to 33 for remote
+ 		JRST .+1 ]
++>
++IFN T128,<	SETZ C,>		; 1.28: no terminal types (no GTTYP, STTYP)
+ 	MOVEM C,REALTT		; save terminal type or 0 if not scope
+ 	MOVE A,RCVFRK(CNX)
+ 	FFORK			; Freeze it
+@@ -2166,7 +2170,8 @@
+ SETLW1:	ANDCAM B,TTMODR
+ 	ANDCAB B,TTMODC
+ SETLW2:	MOVEI A,101
+-	STPAR
++IFE T128,<	STPAR>
++IFN T128,<	SFMOD>			; 1.28: SFMOD sets the terminal parameters
+ 	POPJ P,
+ 
+ SNDSNC:	SKIPN A,SNDJFN(CNX)
+@@ -2596,7 +2601,10 @@
+ 	TRO C,600000
+ 	EPCAP
+ 	POP P,A
+-	FLHST
++IFE T128,<	FLHST>
++IFN T128,<	HRROI A,[ASCIZ / NOT IN TENEX 1.28 (NO FLHST)
++/]
++	PSOUT>
+ 	MOVEI A,400000
+ 	POP P,C
+ 	EPCAP

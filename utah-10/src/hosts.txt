@@ -1,0 +1,19 @@
+; Host names that UTAH-10's monitor knows besides the 40 of its 1971 table
+; (NETAC1.FAI HOSTAB/HOSTN: UCLA 1 ... BBNTIP 236): new file of 2026.  One
+; host a line: NAME (at most 6 letters or digits: the monitor keeps a name
+; as one SIXBIT word, and "-" ends a name in NET:host-socket) and the host's
+; number in octal.  mksrc.sh adds them to the table (HOSTS=file for another
+; list); they are assembled into the monitor, as host names were in 1971.
+; Hosts with a name in the 1971 table keep it: SRIAI (102, SRI-AI), BBN
+; (105, BBN-TENEXA), BBNB (205), UTAH (4, UTAH-10 itself), MULTCS (6,
+; MIT-MULTICS), MITDG (106, MIT-DMS), STAN (13, SU-AI), ILL (14, ILLINOIS).
+; The others are the hosts of tenex-zoo's System C and of arpanet-zoo's
+; network (where UTAH-10 can be a node), named in the 1971 manner.
+BBNC   361	; BBN-TENEX, System C (../system-c)
+UTAH20 304	; UTAH-20, TOPS-20
+ELF    161	; ELF
+LINUX  261	; LINUX, the Linux NCP host
+UCB    142	; UCB
+NCC      5	; BBN-NCC
+MITAI  206	; MIT-AI
+MITML  306	; MIT-ML

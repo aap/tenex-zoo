@@ -1,0 +1,165 @@
+# Every change to the 1971 TENEX 1.28 sources (ext/tenex/128-tenex, the
+# BBN monitor of Nov-Dec 1971 from the MIT tape) for UTAH-10 on the simh
+# KA10, and to the one later file the build takes (TENDMP).
+#
+# mksrc.sh copies the sources under their TENEX names (the file system's as
+# .FAI), makes PARAMU.MAC from paramb.mac (BBN System B, 24 Nov 71) and
+# FSSYSU.MAC from fssysa.mac (System A's file system parameters), applies
+# this file with patch -p1, and adds our new files from src/ (LDI0.MAC,
+# LDI1.MAC, STEN0.MAC, ZLAST.FAI).  Lines starting with # are comments;
+# patch ignores them.
+#
+# Every value in PARAMU.MAC and FSSYSU.MAC that differs from BBN's is a
+# CHOICE of 2026: no Utah parameter file survives (README, "Why UTAH-10").
+
+# PARAMU.MAC = paramb.mac, BBN System B (10 jobs, RP02 packs, dummy drum:
+# swapping on the disk), the 1971 configuration nearest to what the emulator
+# has.  Changed: the herald (System B -> UTAH-10); the terminals: 8 DC10
+# lines and the CTY (TTY10) plus the 8 network terminals of FSSYSU (NLINES
+# counts all, NTTYS the real ones); Mountain time for Salt Lake City (7 hours
+# behind GMT, the 1971 DATIM convention); the TM10 magtape on, at System A's
+# PI channels (parama.mac); the DC10 is DEC's standard scanner, which the
+# emulator has, not BBN's modified one (BBNDLS); no E&S LDS-1 display.
+--- a/PARAMU.MAC
++++ b/PARAMU.MAC
+@@ -1,39 +1,40 @@
+ 
+ ;24 NOV 71, 1740:
+ ;PARAMETERS FOR SYSTEM B
++;UTAH-10 (2026, CHOSEN): SYSTEM B MADE TO FIT THE EMULATED KA10, SEE UTAH-10/README
+ 
+ DEFINE SYSTXT
+-<	FOO <BBN-TENEX 1.28, SYSTEM-B>>
++<	FOO <BBN-TENEX 1.28, UTAH-10>>
+ SVNM==^D128
+ 
+ NJOBS==^D10		;NUMBER OF JOBS ON SYSTEM
+-NLINES=^D22		;NUMBER OF TTY LINES INCLUDING CTY AND PTY'S
++NLINES=^D17		;NUMBER OF TTY LINES INCLUDING CTY AND PTY'S
+ 			;CHANGE INIDVT IN DIRECT.FAI IF NLINES CHANGED
+-NTTYS==^D17		;NUMBER OF TTY LINES EXCLUDING PTY'S
++NTTYS==^D9		;NUMBER OF TTY LINES EXCLUDING PTY'S
+ NTTBF==^D50		;NUMBER OF TTY BUFFERS
+ TTSIZ==20		;SIZE OF INDIVIDUAL TTY BUFFER (POWER OF 2)
+ SSPT==2400		;SIZE OF SPT (H'WARE MAX IS 20000)
+ NDST==^D2500		;50 TRACKS OF 50 PAGES EACH
+-TMZONE==5	;LOCAL TIME ZONE, NUMBER OF HRS LAGS GMT, SEE DATIME
++TMZONE==7	;LOCAL TIME ZONE, NUMBER OF HRS LAGS GMT, SEE DATIME
+ 
+ ;IF PI CHANNEL FOR DEVICE IS NOT DEFINED, CODE FOR THAT DEVICE
+ ;IS NOT ASSEMBLED
+ 
+-;MTDCHN==1		;MAG TAPE DATA CHANNEL
+-;MTACHN==4		;MAG TAPE FLAGS CHANNEL
++MTDCHN==1		;MAG TAPE DATA CHANNEL
++MTACHN==4		;MAG TAPE FLAGS CHANNEL
+ DTDCHN==2		;DECTAPE DATA
+ DTACHN==4		;DECTAPE CONTROL
+ DSKCHN==4		;DISK
+ ;DRMCHN==4		;DRUM
+ DLSCHN==5		;DLS AND TTY PI CHANNEL
+- BBNDLS==1		;FOR BBN-MODIFIED SCANNER
++ BBNDLS==0		;DEC STANDARD SCANNER (THE EMULATOR'S)
+ PTRCHN==5		;PAPER TAPE READER
+ IMPCHN==5		;IMP (NETWORK)
+ PTPCHN==6		;PAPER TAPE PUNCH
+ ;PLTCHN==6		;PLOTTER
+ ;LPTCHN==6		;LINE PRINTER PI CHANNEL
+-DSPCHN==6		; DISPLAY CHANNEL
+- DSPBIT==1B<DSPCHN+^D28> ; BIT FOR CONTROLLING PI ON DSP CHN
++;DSPCHN==6		; DISPLAY CHANNEL
++; DSPBIT==1B<DSPCHN+^D28> ; BIT FOR CONTROLLING PI ON DSP CHN
+ 
+ ;STORAGE BOUNDARIES, JUGGLED TO USE SPACE BETWEEN CST0 AND SPT
+ 
+
+# FSSYSU.MAC = fssysa.mac (FPARAM, System A).  Changed: the PRINTX text;
+# two magtape units, no line printer (BBN's own printer interface) and no
+# plotter; the local host 4 (UTAH-10 = IMP 4, host 0, RFC 597); fewer network
+# sockets and buffers for 10 jobs and 8 network terminals (24 sockets: two
+# per network terminal and eight for programs; 12 buffers, about System A's
+# proportion of 20 to 46); NLINES as in PARAMU.MAC.
+--- a/FSSYSU.MAC
++++ b/FSSYSU.MAC
+@@ -1,6 +1,6 @@
+ 
+ PRINTX /
+-FILE SYSTEM ASSEMBLED FOR BBN SYSTEM A
++FILE SYSTEM ASSEMBLED FOR UTAH-10
+ /
+ 
+ ?SWPMP0_240		; First swappable monitor page
+@@ -8,14 +8,12 @@
+ INTERN	SWPMP0
+ 
+ ?DTAN__4		; 4 dectape units
+-?MTAN__4		; 4 mag tape units 
+-?LPTN__1		; Line printer exists
++?MTAN__2		; 2 mag tape units
+ ?NETN__1		; We have a network
+-?NSKT__=46		; Number of network sockets
+-?NNETBF__=20		; Number of network buffers
+-?LHOSTN__105		; Local host number for bbn
+-?PLTN__1		; Plotter exists
++?NSKT__=24		; Number of network sockets
++?NNETBF__=12		; Number of network buffers
++?LHOSTN__4		; Local host number: UTAH-10 (IMP 4, host 0)
+ ?PTPN__1		; Paper tape punch exists
+ ?PTRN__1		; Paper tape reader exists
+-?NLINES__=73		; Number of scanner lines plus cty plus network tty's
++?NLINES__=17		; Number of scanner lines plus cty plus network tty's
+ 
+\ No newline at end of file
+
+# FSDEF.FAI: an assembler-capacity change.  The 1971 text collects the bug
+# strings in one GDEFINE (BUGCON) that grows with every BUGHLT/BUGCHK and is
+# expanded by ZLAST; the early FAIL (IMSSS fail.sav.1, the only FAIL here
+# that takes the 1971 dialect) breaks on it at the 38th bug ("UNREC SPC
+# CHR", then garbage).  Instead every bug gets its own GDEFINE BUGSn with its
+# string, and ZLAST.FAI (src/) puts XWD BUGn,[BUGSn] in order: the same words
+# in the same place.
+--- a/FSDEF.FAI
++++ b/FSDEF.FAI
+@@ -89,11 +89,8 @@
+ 
+ DEFINE	BUGGER'(TYP,STR,N)
+ <^BUG'N:	JSR BUG'TYP
+-BUGREM(<XWD BUG'N,[ASCIZ \STR\]
+->)
++GDEFINE BUGS'N<ASCIZ \STR\>
+ >
+-DEFINE	BUGREM(C)<BUGCON(<GDEFINE BUGCON"(..A..,..B..)><..A..",<C>"..B..>)>
+-GDEFINE	BUGCON"(..A..,..B..)<..A.."..B..>
+ 
+ BUGN__0
+ 
+
+# NETAC1.FAI (NETWRK): a stray line "L" after CONNEC's POPJ, a typing slip:
+# FAIL makes it a word holding the undefined symbol L ("L UNDEF").  Dropped.
+--- a/NETAC1.FAI
++++ b/NETAC1.FAI
+@@ -1581,7 +1581,6 @@
+ 	IMPON
+ 	MOVEI A,OPNX22		; Bad byte size error
+ 	POPJ P,
+-L
+ ; Check if host is available
+ 
+ HSTCHK:	SKIPL IMPRDY
+
+# TENDMP.MAC = the IMSSS tape's <MON>TENDMP.10X;1 (Murphy, 9 Oct 72; no 1971
+# TENDMP survives).  CORE=24 -> CORE=20, a TENDMP ending at 400000: the 1.28
+# monitor moves TENDMP there itself before it calls it to read TENEX.SWP
+# from the boot DECtape (swpmon.mac, GETSWM: MOVE 1,[XWD BGTEND,LWTEND] /
+# BLT 1,377777).
+--- a/TENDMP.MAC
++++ b/TENDMP.MAC
+@@ -5,7 +5,7 @@
+ 
+ 	INTERN	LWTEND,BGTEND,ENDTND,TENDMP
+ 
+-CORE=24		; TENDMP ENDING AT 500000
++CORE=20		; TENDMP ENDING AT 400000
+ DTC=320
+ DTS=324
+ BGTEND:	PHASE 17176+<<CORE-1>*20000>
