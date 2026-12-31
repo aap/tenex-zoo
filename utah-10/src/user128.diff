@@ -7,7 +7,10 @@
 #   DLUSER.MAC   ext/build-tenex/install/sources/dluser.mac (Murphy 1971,
 #                Plummer and Clements to Apr 1975)
 #   NETSER.FAI   ext/tenex/cusps/netser.fai (Tomlinson, edits to Jun 1975;
-#                the 1971 NETSER does not survive)
+#                the 1971 NETSER does not survive): no CVHST; RESET, which
+#                on 1.28 waits for a terminal in a detached job (job 1
+#                starts NETSER detached), done without the terminal (RST128);
+#                and NETSER starts the FTP server (FTP128: 1.28 has no SYSJOB)
 #   TELNET.MAC   ext/tenex/cusps/telnet.mac (User Telnet, Tomlinson 1972-73,
 #                Dodds 1973-74): the old Telnet protocol, the host names of
 #                the monitor's GETAB tables HOSTN and HOSTAB, as in 1.28;
@@ -61,6 +64,80 @@
  	 JFCL
  	MOVEI T1,"-"
  	IDPB T1,1
+@@ -1628,7 +1629,9 @@
+ 	MOVEM 1,DTACHF
+ 	MOVE P,[XWD -LPDL,PDL-1]
+ 	MOVE FREG,P
+-MLOOP:	RESET
++MLOOP:
++IFE T128,<	RESET>
++IFN T128,<	PUSHJ P,RST128>		; 1.28: RESET WAITS FOR A TERMINAL (SEE RST128)
+ 	MOVEI 1,400000
+ 	RPCAP
+ 	IORI 3,600000
+@@ -1652,6 +1655,7 @@
+ 		DISMS
+ 		JRST .-2]
+ 	CALL(LOGMESSAGE,<<<[POINT 7,[ASCIZ \NETSER 3.3 7/19/72 IN OPERATION\]]>>>)
++IFN T128,<	PUSHJ P,FTP128>		; 1.28: NO SYSJOB, NETSER STARTS THE FTP SERVER
+ 	MOVE T1,[XWD TASKS,TASKS]
+ 	MOVEM T1,TASKS
+ 	MOVE T1,[XWD PRLST,PRLST]
+@@ -1712,6 +1716,54 @@
+ 	DISMS
+ 	JRST MLOOP
+ 
++IFN T128,<
++; 1.28's RESET (jsys.mac .RESET) begins with RFMOD and SFMOD of the
++; primary output, 101.  In a job without a terminal that is the job's
++; controlling terminal, -1, and for -1 CHKJFN (io.mac CHKJF4) waits until
++; the job has one: RESET returns only when the job is attached.  Job 1
++; starts NETSER detached (swpmon.mac RUNNET), so NETSER stood in RESET and
++; never opened a socket.  Without a terminal, RST128 does what RESET does
++; apart from the terminal: inferior forks killed, interrupt system off and
++; cleared, files closed.
++RST128:	GJINF			; 4: THE JOB'S TERMINAL, -1 IF DETACHED
++	JUMPGE 4,[RESET
++		POPJ P,]
++	MOVNI 1,4		; ALL INFERIOR FORKS
++	KFORK
++	MOVEI 1,400000
++	CIS
++	DIR
++	MOVNI 2,1
++	DIC
++	MOVEI 1,400000
++	CLZFF			; (CLOSES ALL BUT THE PRIMARY FILES)
++	POPJ P,
++
++; The FTP server (FTPSRV 1.43, 1975): on the later systems SYSJOB starts it
++; in job 0 beside NETSER; 1.28 has no SYSJOB, and job 1 runs NETSER.  So
++; NETSER starts <SYSTEM>FTPSRV.SAV, if there is one, in a fork of its own
++; with its capabilities (FTPSRV listens on socket 3 itself); RESET above
++; kills it when NETSER starts again after the IMP went down.
++FTP128:	MOVSI 1,100001		; AN OLD FILE, SHORT FORM
++	HRROI 2,[ASCIZ /<SYSTEM>FTPSRV.SAV/]
++	GTJFN
++	 POPJ P,		; NONE: NO FTP SERVER
++	PUSH P,1
++	MOVSI 1,(1B1)		; THIS FORK'S CAPABILITIES
++	CFORK
++	 JRST [	POP P,1
++		RLJFN
++		 JFCL
++		POPJ P,]
++	EXCH 1,0(P)		; THE JFN; THE FORK HANDLE ON THE STACK
++	HRL 1,0(P)
++	GET
++	POP P,1
++	SETZ 2,
++	SFRKV			; STARTED AT ITS ENTRY VECTOR
++	POPJ P,
++>
++
+ LOGDES:	377777
+ 
+ LIT
 --- a/TELNET.MAC
 +++ b/TELNET.MAC
 @@ -63,6 +63,7 @@

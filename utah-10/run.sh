@@ -10,7 +10,8 @@
 #   run.sh eddt      fresh packs, monitor loaded, stops in EDDT (SYSLOD$G next)
 #   run.sh rebuild   boot and rebuild the monitor on UTAH-10 (rebuild.sh)
 #   run.sh test      boot and run the scripted session of test.do (test.sh)
-# "net" as a further argument connects the IMP interface (IMP 4, host 0).
+# "net" as a further argument connects the IMP interface (IMP 4, host 0);
+# job 1 runs <SYSTEM>NETSER.SAV, NETSER the FTP server (README, "FTP").
 # MON=dir takes the monitor and the programs from there instead of
 # ../seed/utah-10 (install, eddt); the other modes take the ones the packs
 # were installed from (media/installed-mon) unless MON is given.
@@ -27,6 +28,11 @@ NET=; MODE=
 for a in "$@"; do case "$a" in net) NET=1;; *) MODE=$a;; esac; done
 SIM=${PDP10KA:-../ext/ka10-simh/BIN/pdp10-ka}
 [ -x $SIM ] || { echo "run ../setup.sh first"; exit 1; }
+# one simulator on these packs at a time (as test.sh): another one that has
+# them open (its directory is this one) is not disturbed
+for p in $(pgrep -x "$(basename $SIM)"); do
+    [ "$(readlink /proc/$p/cwd)" = "$PWD" ] && { echo "a simulator (pid $p) has the packs open"; exit 1; }
+done
 O=${PORTOFFSET:-0}
 case "$MODE" in
     install|eddt) ;;
@@ -71,21 +77,10 @@ cp $SYSTAPE media/dta0.dta && SYSTAPE=media/dta0.dta && export SYSTAPE
 # the operator's job; what the system prints there goes to line0.log.
 setsid sh -c "sleep 3; tail -f /dev/null | nc 127.0.0.1 $DCPORT > line0.log 2>&1" &
 HELPER=$!
-# On the net: NETSER on DC10 line 1, logged in as OPERATOR, once the EXEC has
-# the date (restart.do touches media/up).  1.28's own way, job 1 starting
-# <SYSTEM>NETSER.SAV detached at boot (swpmon.mac RUNNET), does not serve
-# here: this NETSER opens its sockets only in a job with a terminal
-# (README, "The network").  What NETSER's line shows goes to netser.log.
-rm -f media/up; NHELPER=
-if [ -z "$MODE" ] && [ -s media/net.do ]; then
-    setsid sh -c "while [ ! -e media/up ]; do sleep 1; done; sleep 3
-        { sleep 2; printf '\\003'; sleep 5; printf 'LOGIN OPERATOR OPERATOR 1\\r'; sleep 5
-          printf 'ENABLE\\r'; sleep 2; printf 'RUN <SUBSYS>NETSER.SAV\\r'; exec tail -f /dev/null; } |
-        nc 127.0.0.1 $DCPORT > netser.log 2>&1" &
-    NHELPER=$!
-fi
-cleanup() { pkill -s $HELPER 2>/dev/null; kill $HELPER 2>/dev/null
-            [ -n "$NHELPER" ] && { pkill -s $NHELPER 2>/dev/null; kill $NHELPER 2>/dev/null; }; }
+rm -f media/up
+# On the net, job 1 starts <SYSTEM>NETSER.SAV detached at boot (swpmon.mac
+# RUNNET), and NETSER the FTP server (README, "The network").
+cleanup() { pkill -s $HELPER 2>/dev/null; kill $HELPER 2>/dev/null; }
 trap cleanup EXIT INT TERM HUP
 T0=$(date +%s)
 case "$MODE" in

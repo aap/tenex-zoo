@@ -4,13 +4,15 @@ TENEX 1.28 is the earliest TENEX monitor whose sources survive: BBN's
 monitor of November and December 1971 (Tomlinson and Murphy), from a tape
 of MIT's (`../ext/tenex/128-tenex`).  Here it is assembled and loaded from
 those sources, runs on the emulated KA10 with BBN pager, has an EXEC, keeps
-users and files, is on the ARPANET with the old Telnet protocol, and
+users and files, is on the ARPANET with the old Telnet protocol and with
+BBN's FTP server of 1975 and the user FTP (made to run on it), and
 rebuilds its own monitor, identical to the seed.  The herald:
 
      BBN-TENEX 1.28, UTAH-10 EXEC 1.54 FOR TENEX 1.28
 
 Nothing here comes from BBN's private 1972 tape: the 1971 sources, the
-later public TENEX sources of `../ext/tenex` (EXEC 1.54, NETSER, TELNET),
+later public TENEX sources of `../ext/tenex` (EXEC 1.54, NETSER, TELNET,
+the FTP server and the user FTP),
 the IMSSS tape (`../ext/imsss`: TENDMP's source, MACRO 53A, the early FAIL,
 LOADER 55(64), PA1050, UDDT), build-tenex (DLUSER's source, RUNFIL) and
 files of our own, each marked as such.
@@ -21,8 +23,8 @@ files of our own, each marked as such.
                         ends logged in as OPERATOR at !
     ./run.sh            boot the installed packs (SYSGO1: the resident monitor loaded by simh,
                         the swappable one from the boot DECtape); the date is typed for you
-    ./run.sh ... net    the same with the IMP interface (IMP 4, host 0); NETSER then runs on
-                        DC10 line 1 (see "The network")
+    ./run.sh ... net    the same with the IMP interface (IMP 4, host 0); job 1 runs NETSER,
+                        NETSER the FTP server (see "The network", "FTP")
     ./run.sh eddt       fresh packs, the monitor loaded, stops in EDDT (SYSLOD$G is next)
     ./rebuild.sh        on the installed, halted UTAH-10: the monitor rebuilt on itself (3 min)
     ./test.sh           on the installed, halted UTAH-10: a scripted session of the EXEC's
@@ -82,7 +84,9 @@ this is BBN's 1.28 configured for host 4.
 | ours | 50 (+ the host list) | `src/LDI0.MAC`, `LDI1.MAC`, `STEN0.MAC`, `ZLAST.FAI`; 8 host names from `src/hosts.txt` |
 | EXEC 1.54 | 17 107 | `154-exec` (Plummer, Oct 1975) |
 | its changes for 1.28 (`src/exec128.diff`) | 39 places, under `T128` | ours |
-| DLUSER, NETSER, TELNET changes (`src/user128.diff`) | 14 places, under `T128` | ours |
+| DLUSER, NETSER, TELNET changes (`src/user128.diff`) | 17 places, under `T128` | ours |
+| FTP server 1.43 (five files), user FTP 1.22 | 4 666, 3 098 | `cusps` (Clements and Sussman, BBN, 1974-75) |
+| their changes for 1.28 (`src/ftp128.diff`) | 25 places, under `T128` | ours |
 
 Every change says why where it is made (the comments in the `.diff`
 files).  The research workspace has the full list of inputs
@@ -95,7 +99,7 @@ booting (`tenex.sav`, resident 20-177777, loaded by simh; `tenex.swp`,
 swappable 240000-272777, read by TENDMP from the boot DECtape), POSTLD's
 `bugtable.img`, `monsyms.tbl`, `rlrmon.sav`, `bugstrings.txt`, and the
 programs: `exec.sav` (the EXEC), `dluser.sav`, `dumper.sav`, `netser.sav`,
-`telnet.sav` (438 442 bytes).
+`telnet.sav`, `ftpsrv.sav`, `ftp.sav` (13 files, 496 725 bytes).
 
 `mkseed.sh` makes all of it from source on System C (BBN 1.34, `../system-c`):
 `mksrc.sh` and `mkuser.sh` put the sources and the tools on a DUMPER tape;
@@ -103,8 +107,10 @@ System C loads it into `<UTAH10>`, and RUNFIL types `MONITOR.CMD` and
 `USER.CMD` at an EXEC: MACRO 53A for the monitor group (10 assemblies),
 the early FAIL for the file system (one assembly) and for the 1971 DUMPER,
 LOADER 55(64) for the monitor, the storage check in DDT, POSTLD, SSAVE and
-two plain saves; then EXEC, DLUSER (MACRO 53A), NETSER (FAIL 12), TELNET,
-loaded with LOADER 57.  About 70 seconds.
+two plain saves; then EXEC, DLUSER, TELNET, the FTP server and the user
+FTP (MACRO 53A), NETSER (FAIL 12), loaded with LOADER 57.  About 70
+seconds.  The programs are built on System C only; the rebuild on 1.28
+(below) is the monitor's.
 
 `rebuild.sh` does the monitor part on UTAH-10 itself, with the same tools
 (MACRO 53A and LOADER 55 are 10/50 programs; the IMSSS PA1050 runs them on
@@ -194,7 +200,10 @@ ASSIGN/DEASSIGN, REENTER.
 - DUMPER is the 1971 tape's own (`128-tenex/dumper.mac`, Mini-Dumper of 13
   April 71, the early FAIL): it reads the tapes of `../ext/tools`'
   mini-dumper and loads the programs at the install.
-- NETSER (`cusps/netser.fai`, Tomlinson, to 1975): without CVHST.
+- NETSER (`cusps/netser.fai`, Tomlinson, to 1975): without CVHST; its
+  RESET done without the terminal when the job has none, and it starts
+  the FTP server (both under "The network").
+- The FTP server and the user FTP: "FTP" below.
 - TELNET (`cusps/telnet.mac`, User Telnet 3.5 of 1972-74, the old Telnet
   protocol): it read the host table from the monitor's GETAB tables
   already; for 1.28 it reads HOSTN and HOSTAB (1.28's format) instead of
@@ -213,12 +222,108 @@ MITAI, MITML; `HOSTS=file` for another list) in the 1971 form; a host not
 in the table is reached by its octal number.
 
 At boot, 1.28's job 1 starts `<SYSTEM>NETSER.SAV` detached (swpmon.mac
-RUNNET).  The NETSER that survives (1975) does not open its listening
-sockets in a job without a terminal (found here: the same NETSER, attached
-to a terminal with ATTACH, serves at once; started detached by hand it does
-not); why was not found.  So NETSER is installed as `<SUBSYS>NETSER.SAV`
-(job 1 says `NO NETSER`), and `run.sh ... net` logs in as OPERATOR on DC10
-line 1 once the EXEC has the date and runs it there (`netser.log`).
+RUNNET, at the entry vector's second word), and NETSER serves the network's
+logins from then on.  That took one change: the NETSER that survives (1975)
+begins with RESET, and 1.28's RESET (jsys.mac .RESET) begins with RFMOD and
+SFMOD of the primary output, 101.  In a job without a terminal 101 is the
+controlling terminal, -1, and for -1 CHKJFN (io.mac CHKJF4) waits until the
+job has one (a dismiss on JOBPT): job 1's NETSER stood in its first JSYS,
+and an attached copy went on at once (which is what was seen before, when
+NETSER ran on DC10 line 1 instead).  Without a terminal NETSER now does
+what RESET does apart from the terminal: inferior forks killed, the
+interrupt system off and cleared, files closed (`src/user128.diff`,
+RST128).  It sets its primary files to TTY line 0 itself (NETSER's own
+REENT path), so what it and the FTP server type goes to the operator's
+log (`line0.log`).  NETSER then starts the FTP server ("FTP").
+
+## FTP
+
+UTAH-10 runs the FTP server System C runs, BBN's FTPSRV 1.43 (Clements and
+Sussman, July 1974 to May 1975, `cusps/fts*.mac`), and has the user FTP
+1.22 (Clements, June 1975, `cusps/ftp.mac`); their changes for 1.28 are in
+`src/ftp128.diff`, 25 places under `T128`.  They are as much an anachronism
+as EXEC 1.54: the FTP of late 1971 was the protocol of RFC 172 and RFC 265,
+which nothing here speaks; FTPSRV and FTP speak the later one (RFC 354 and
+542), as System C, SRI-AI and the Linux host's `ncp-ftp` do.  One thing
+fits: FTPSRV's own table of sites (ftstop.mac SWVECT) has an entry for host
+4, Utah, so UTAH-10 gets Utah's switches of 1975: anonymous users allowed,
+an account wanted at login and for files, a binary log (only if
+`<SYSTEM>FTPSRV.BLOG` exists), mail for unknown users to general delivery
+(`<SECRETARY>MESSAGE.TXT`, ftsmal.mac UNMLT; there is no such directory).
+
+**How it is started.**  On the later systems SYSJOB starts NETSER and
+FTPSRV in job 0; 1.28 has no SYSJOB, and job 1 runs NETSER.  So NETSER
+(`src/user128.diff`, FTP128) starts `<SYSTEM>FTPSRV.SAV`, if there is one,
+in a fork of its own with its capabilities once the network is up, and
+again when it starts over after the IMP went down.  FTPSRV listens on
+socket 3 itself and makes a fork for each connection, as on System C.
+
+**What 1.28 lacks** and what the server and the user FTP do instead:
+
+| | FTPSRV and FTP use it for | On 1.28 |
+|---|---|---|
+| RESET (its behaviour) | the start of the server and of each connection's fork | waits for a terminal in a detached job ("The network"): RST128 does the rest of RESET's work (FTSTOP) |
+| CVHST (6 places, 3 in FTP) | host names in the greeting, replies, mail headers | CVH128: the name from the monitor's GETAB tables HOSTN and HOSTAB, else the number |
+| GETAB LHOSTN | the local host | none in 1.28: 4 assembled in (FSSYSU's LHOSTN is assembled into the monitor) |
+| GETAB HSTNAM (FTP) | the host names the user may type | the table made from HOSTN and HOSTAB (names, no system types: FTP assumes 8-bit bytes until told) |
+| CNDIR with bit 0 | the password check | refused for a job that is logged in (jsys.mac CNCHK), and the server's is: GTDIR, which copies a directory's password for a wheel, and a comparison as CNDIR's |
+| CHFDB of FDBCTL bit 17 | the end of a paged transfer (TYPE X) | 1.34's "ephemeral" bit is not in 1.28 and CHFDB refuses it, for a wheel too: only the temporary bit is set (the user FTP's data fork died at the first paged GET) |
+| VACCT, GDACC | account validation, default account | not reached: only on a monitor whose GETAB VERNUM says 1.33 or later, and 1.28 has no VERNUM; any account is taken |
+| GETAB ENTFLG | refusing users | none in 1.28: users are always taken |
+| SOUT before the connection is open | the greeting | 1.28 loses a byte ("Finds on the way"): the server waits until its Telnet send connection is open |
+
+**Logins**: as on the system, GUEST/SECRET and OPERATOR/OPERATOR, with an
+account (`ACCT 1`; any number is taken); ANONYMOUS with any password, as on
+System C: logged in, but the directories' protection has no anonymous bit
+(ftsufk.mac CHKACC), so it finds no files.
+
+**Transfers** between UTAH-10 and BBN-TENEX (1.28 and 1.34 file systems),
+both ways, checked word for word: ASCII (TYPE A), 36-bit words (TYPE I,
+BYTE 36: the user FTP's TENEX command) and pages (TYPE X, BYTE 36: PAGED,
+which BBN-TENEX's FTP chooses for UTAH-10 by itself, its host table calls it
+a TENEX); from the Linux host ASCII and 36-bit words.  Directory listing,
+DELETE.  arpanet-zoo's tests `linux-ftp-utah-10`, `ftp-utah-10-bbn-tenex`,
+`ftp-bbn-tenex-utah-10`.
+
+**Files received** survive a halt, although the server's job never logs
+out (the halt's rule above): the server closes each file when its transfer
+ends, and a text file and a paged one sent to UTAH-10 were there, word for
+word, after `arpa down` and `arpa up`, also with the FTP connection still
+open at the halt.
+
+**Mail** into UTAH-10 works: 1.28's CRDIR makes `<user>MESSAGE.TXT;1`
+(permanent, deleted, protection 770404) for every directory, which is the
+mailbox the 1975 server's MAIL and MLFL append to; SNDMSG on BBN-TENEX to
+`GUEST@UTAH-10` arrives there and `TYPE MESSAGE.TXT` shows it (arpanet-zoo
+`mail-bbn-tenex-utah-10`).  UTAH-10 has no programs for mail of its own;
+what they would need (not done):
+
+| Program | Needs on 1.28 |
+|---|---|
+| SNDMSG (May 1975) | CVHST, ESOUT, GTTYP, and the host table (LHOSTN, HSTNAM): the substitutes above |
+| READMAIL (Apr 1975) | ESOUT |
+| MAILER (Dec 1974, the queue) | CVHST and the host table |
+
+The user FTP, on a terminal line:
+
+    @FTP
+    UTAH FTP User process 1.22.0
+    *CONNECT BBNC
+     Connection opened
+     Assuming 8-bit connections.
+    < BBN-TENEX FTP Server 1.43.0.0 - at WED 31-DEC-75 11:06-EST
+    *LOGIN GUEST  1
+    < Login completed.
+    *TENEX
+    *SEND <SUBSYS>UDDT.SAV
+     to remote-file U10DDT.SAV
+    < Store of <GUEST>U10DDT.SAV;1;P777752;A1, Image type, started.
+    < Transfer completed.
+    5120. bytes transferred, run time = 0. MS,
+     Elapsed time = 6450. MS, Rate = 28576. Baud.
+
+1.28's GTJFN wants a second RETURN to confirm a local file name and prints
+no `[Confirm]`.
 
 ## A session
 
@@ -268,6 +373,17 @@ on the emulated ARPANET of arpanet-zoo, which 1.28's table calls BBNC):
   the boot DECtape has the EXEC as a plain save file.
 - A DECtape must be mounted with write access, DTA0 too, or MOUNT fails.
 - The halt does not write pages still in a working set (above).
+- RESET waits for a terminal in a job that has none (jsys.mac .RESET's
+  RFMOD of 101; io.mac CHKJF4): why NETSER did not serve from job 1
+  ("The network").
+- A SOUT to a network connection that is not yet open loses a byte: the
+  output routine waits for the connection's next state change and starts
+  the JSYS again (netac1.mac NETSQO, FIRSTO, WATLSN), but SOUT has already
+  taken the byte from the caller's string.  The FTP server's greeting came
+  as `00 UTAH ...` now and then ("FTP").
+- 1.28's CRDIR makes `<user>MESSAGE.TXT;1;P770404`, permanent and deleted,
+  for every new directory (jsys.mac): the mailbox of the later systems is
+  there in 1971, and the 1975 FTP server's MAIL delivers into it.
 
 ## Files
 
@@ -275,7 +391,7 @@ on the emulated ARPANET of arpanet-zoo, which 1.28's table calls BBNC):
     mksrc.sh, mkuser.sh, mkseed.sh, seed.do                         building the seed on System C
     rebuild.sh, rebuild.do, mkmon.sh, mksav.py, cmpseed.sh, getuser.sh  rebuilding, checking
     test.sh, test.do                                                the scripted session
-    src/        utah10.diff, exec128.diff, user128.diff, LDI0.MAC, LDI1.MAC, STEN0.MAC,
+    src/        utah10.diff, exec128.diff, user128.diff, ftp128.diff, LDI0.MAC, LDI1.MAC, STEN0.MAC,
                 ZLAST.FAI, T128.MAC, T128.FAI, hosts.txt
     media/      generated: packs, boot DECtape, the DUMPER tape
     work/       generated: src/, tape/, user/, seed/, out/, monitor/, logs

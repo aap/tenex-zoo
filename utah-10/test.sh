@@ -6,6 +6,7 @@
 # SAVE, RESET, RUN (DDT), control-C, CONTINUE, MOUNT, DIRECTORY and COPY of
 # a DECtape, UNMOUNT, LOGOUT; as OPERATOR: ENABLE, CONNECT, ^E PRINT, ^E
 # CREATE of a new user, HALT (not in 1.28), DISABLE, LOGOUT; halts TENEX.
+# And that job 1 found <SYSTEM>NETSER.SAV at boot.
 # Prints a PASS or FAIL line for each.  Console: work/test.log.  PORTOFFSET
 # as for run.sh; TIMEOUT=seconds (600).
 cd "$(dirname "$0")" || exit 1
@@ -34,6 +35,10 @@ ok=0 bad=0
 t() {   # t NAME REGEXP: PASS if the log has it
     if echo "$L" | grep -aq -e "$2"; then echo "PASS $1"; ok=$((ok + 1)); else echo "FAIL $1"; bad=$((bad + 1)); fi
 }
+tn() {  # tn NAME REGEXP: PASS if the log does not have it
+    if echo "$L" | grep -aq -e "$2"; then echo "FAIL $1"; bad=$((bad + 1)); else echo "PASS $1"; ok=$((ok + 1)); fi
+}
+tn netser      '^NO NETSER'     # job 1 found <SYSTEM>NETSER.SAV at boot
 t login        ' JOB [0-9]* ON TTY10'
 t daytime      '^ [A-Z]*DAY, [A-Z]* [0-9]*, 1972'
 t version      'BBN-TENEX 1\.28, UTAH-10 EXEC 1\.54 FOR TENEX 1\.28'

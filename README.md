@@ -10,8 +10,9 @@ without network (`sumex/README.md`); System C also rebuilds the
 userland both use.  On the emulated ARPANET (`net/`) the two log in on
 each other with TELNET, transfer files with FTP and exchange mail; both run
 BBN's FTP server of 1975.  TENEX 1.28 of 1971 (`utah-10/`, configured as UTAH-10) installs and runs
-with an EXEC made for it, is on the ARPANET with the old Telnet, and
-rebuilds its monitor on itself, identical to the seed built on System C.
+with an EXEC made for it, is on the ARPANET with the old Telnet and the
+same FTP server (and user FTP) made for it, and rebuilds its monitor on
+itself, identical to the seed built on System C.
 
     ./setup.sh                 submodules, simulator, host tools
     system-c/run.sh install    fresh packs, about a minute; ends at ! as OPERATOR
@@ -51,7 +52,7 @@ from source over a simulated ARPANET of arpanet-zoo (`userland/README.md`).
 | `system-c/` | BBN TENEX 1.34.0, BBN-SYSTEM-C (ARPANET host 241, Dec 1975): SA-10 with five 3330-1 packs, DC10 lines, real-time clock.  `src/` has the edits to BBN's sources (`sysc.diff`, with the parameter file), the assembly and link lists; `rebuild.sh` rebuilds the monitor on the system. |
 | `sri-ai/` | SRI-AIC TENEX 1.33.23, SRI-AI (ARPANET host 66, May 1975): RP10 with eight RP02 packs, DC10 lines, no clock with the date (the do-files type it), no drum, PDP-15 or TV.  `src/` has the edits to SRI's sources (`sri.diff`, with the parameter file), the new files, the assembly and link lists; `rebuild.sh` rebuilds the monitor on the system. |
 | `sumex/` | SUMEX-AIM TENEX 1.31.82, SUMEX-AIM (ARPANET host 56, 1977) on the KI10 (`pdp10-ki`): 512K, RP10 with seven RP03 packs, two RES-10 drums, DK10 clock, DC10 lines; no network.  `src/` has the one edit to SUMEX's sources (`sumex.diff`: SUMEX's own DDMP fix of 1978); `rebuild.sh` rebuilds the monitor on the system; its userland is Lars Brinkhoff's and IMSSS's 1.31 binaries with EXEC 1.51 (`README.md`). |
-| `utah-10/` | TENEX 1.28 (BBN, Nov-Dec 1971), the earliest surviving TENEX, from the 1971 sources (`ext/tenex/128-tenex`), configured as UTAH-10 (ARPANET host 4; the configuration is chosen): RP10 with two RP02 packs, no drum, DC10 lines, no clock.  EXEC 1.54 made to run on 1.28 (`src/exec128.diff`, under a switch T128), the 1971 DUMPER, DLUSER, NETSER and TELNET for 1.28; `mkseed.sh` builds the seed on System C, `rebuild.sh` rebuilds the monitor on UTAH-10 itself, identical (`README.md`). |
+| `utah-10/` | TENEX 1.28 (BBN, Nov-Dec 1971), the earliest surviving TENEX, from the 1971 sources (`ext/tenex/128-tenex`), configured as UTAH-10 (ARPANET host 4; the configuration is chosen): RP10 with two RP02 packs, no drum, DC10 lines, no clock.  EXEC 1.54 made to run on 1.28 (`src/exec128.diff`, under a switch T128), the 1971 DUMPER, DLUSER, NETSER, TELNET, the FTP server and the user FTP for 1.28 (`src/user128.diff`, `src/ftp128.diff`); `mkseed.sh` builds the seed on System C, `rebuild.sh` rebuilds the monitor on UTAH-10 itself, identical (`README.md`). |
 | `userland/` | what goes into `<SYSTEM>`, `<SUBSYS>` and `<LISP>` (`mktape.sh` lists every file and its origin), host table; `rebuild.sh` rebuilds the seed's userland files on System C (`README.md`); `USERLAND=userland/work/bin system-c/run.sh install` installs with the result ; `stuffed/`: the stuffed userland (`STUFFED=1`) |
 | `seed/` | binaries this project produced on TENEX from the sources in `ext/tenex` (SUMEX's: `ext/build-tenex`); the build starts from them: the System C, SRI-AI and SUMEX monitors, EXEC 1.54, SYSJOB, NETSER, the FTP server, TELNET, FTP, mail programs, PA1050, FAIL 12, INTERLISP's BOOT ; `userland-stuffed/`: the stuffed userland's programs, each built on System C over the simulated network (`userland/stuffed/MANIFEST`) |
 | `net/` | the network: two IMPs (original IMP program, simulated H316) and the line between them, `arpanet.sh`, the network test (`README.md`) |

@@ -9,7 +9,7 @@ W=$1; D=$2; [ -n "$D" ] || { D=$1; W=all; }
 case "$D" in /*) ;; *) D=$OLDPWD/$D;; esac
 S=${SEED:-../seed/utah-10}
 F="tenex.sav tenex.swp bugtable.img monsyms.tbl rlrmon.sav bugstrings.txt"
-[ "$W" = all ] && F="$F exec.sav dluser.sav dumper.sav netser.sav telnet.sav"
+[ "$W" = all ] && F="$F exec.sav dluser.sav dumper.sav netser.sav telnet.sav ftpsrv.sav ftp.sav"
 [ -d "$S" ] || { echo "no seed in $S"; exit 1; }
 same=1
 for f in $F; do
