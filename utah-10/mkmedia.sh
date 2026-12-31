@@ -40,10 +40,13 @@ echo "media/boot.dta: $MON"
 # mini-dumper): made again when the monitor directory or this script changed
 id="$MON $(cat "$MON"/*.sav mkmedia.sh | cksum)"
 if [ ! -e media/userland.tap ] || [ "$(cat media/userland-dir 2>/dev/null)" != "$id" ]; then
-    W=media/tape.tmp; rm -rf $W; mkdir -p $W/system $W/subsys
+    W=media/tape.tmp; rm -rf $W; mkdir -p $W/subsys
     : > media/userland.list
     add() { cp "$1" $W/$2 || exit 1; echo "$1 <$(dirname $2 | tr a-z A-Z)>$(basename $2 | tr a-z A-Z)" >> media/userland.list; }
-    add $MON/netser.sav system/NETSER.SAV          # the network server
+    # the network server: not <SYSTEM>NETSER.SAV, which job 1 would start
+    # without a terminal, where this NETSER never opens its sockets; run.sh
+    # runs it on DC10 line 1 instead (README, "The network")
+    add $MON/netser.sav subsys/NETSER.SAV
     add $MON/telnet.sav subsys/TELNET.SAV          # User Telnet (old protocol)
     # the tools that rebuild the monitor (rebuild.sh), from the IMSSS tape:
     # MACRO 53A and LOADER 55(64) are 10/50 programs, PA1050 runs them
@@ -55,7 +58,7 @@ if [ ! -e media/userland.tap ] || [ "$(cat media/userland-dir 2>/dev/null)" != "
     # a command file at an EXEC, for the rebuild), IMSSS's and build-tenex's
     add $I/uddt.sav.8    subsys/UDDT.SAV
     add ../ext/build-tenex/install/subsys/runfil.sav subsys/RUNFIL.SAV
-    ( cd $W && $T/mini-dumper -c0f ../userland.dmp system/* subsys/* >/dev/null ) || exit 1
+    ( cd $W && $T/mini-dumper -c0f ../userland.dmp subsys/* >/dev/null ) || exit 1
     $T/cat36 -Wtape -Xtape7 media/userland.dmp > media/userland.tap < /dev/null || exit 1
     rm -rf media/userland.dmp $W
     echo "$id" > media/userland-dir

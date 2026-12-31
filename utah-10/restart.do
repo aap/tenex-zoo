@@ -7,6 +7,6 @@ send delay=1M
 do simh/hardware.do
 expect "\n" sleep 1; send "SYSGO1\033G"; continue
 expect "MM/DD/YY HH:MM --" send "%UDATE%\r"; continue
-expect "PLEASE RECONFIRM:" send "\r"; continue
+expect "PLEASE RECONFIRM:" send "\r"; ! touch media/up; continue
 do simh/load.do
 continue

@@ -71,7 +71,21 @@ cp $SYSTAPE media/dta0.dta && SYSTAPE=media/dta0.dta && export SYSTAPE
 # the operator's job; what the system prints there goes to line0.log.
 setsid sh -c "sleep 3; tail -f /dev/null | nc 127.0.0.1 $DCPORT > line0.log 2>&1" &
 HELPER=$!
-cleanup() { pkill -s $HELPER 2>/dev/null; kill $HELPER 2>/dev/null; }
+# On the net: NETSER on DC10 line 1, logged in as OPERATOR, once the EXEC has
+# the date (restart.do touches media/up).  1.28's own way, job 1 starting
+# <SYSTEM>NETSER.SAV detached at boot (swpmon.mac RUNNET), does not serve
+# here: this NETSER opens its sockets only in a job with a terminal
+# (README, "The network").  What NETSER's line shows goes to netser.log.
+rm -f media/up; NHELPER=
+if [ -z "$MODE" ] && [ -s media/net.do ]; then
+    setsid sh -c "while [ ! -e media/up ]; do sleep 1; done; sleep 3
+        { sleep 2; printf '\\003'; sleep 5; printf 'LOGIN OPERATOR OPERATOR 1\\r'; sleep 5
+          printf 'ENABLE\\r'; sleep 2; printf 'RUN <SUBSYS>NETSER.SAV\\r'; exec tail -f /dev/null; } |
+        nc 127.0.0.1 $DCPORT > netser.log 2>&1" &
+    NHELPER=$!
+fi
+cleanup() { pkill -s $HELPER 2>/dev/null; kill $HELPER 2>/dev/null
+            [ -n "$NHELPER" ] && { pkill -s $NHELPER 2>/dev/null; kill $NHELPER 2>/dev/null; }; }
 trap cleanup EXIT INT TERM HUP
 T0=$(date +%s)
 case "$MODE" in
