@@ -181,8 +181,9 @@ DELETE, UNDELETE, EXPUNGE, CONNECT, DSKSTAT, USESTAT, TRMSTAT, WIDTH,
 TERMINAL, MEMSTAT, GET, SAVE, SSAVE, START, RUN, RESET, control-C,
 CONTINUE, DDT, ENABLE, DISABLE, MOUNT and UNMOUNT of a DECtape, ^E PRINT,
 ^E CREATE (a new user), QUIT (to the mini-exec), and over the network
-LOGIN, SYSTAT, DAYTIME, LOGOUT.  Not tried: LINK and TALK (they need two
-terminals), ASSIGN/DEASSIGN, REENTER.
+LOGIN, SYSTAT, DAYTIME, LOGOUT, TELNET (out and in, with arpanet-zoo's
+tests).  Not tried: LINK and TALK (they need two terminals),
+ASSIGN/DEASSIGN, REENTER.
 
 ## The other programs
 
@@ -194,10 +195,12 @@ terminals), ASSIGN/DEASSIGN, REENTER.
   April 71, the early FAIL): it reads the tapes of `../ext/tools`'
   mini-dumper and loads the programs at the install.
 - NETSER (`cusps/netser.fai`, Tomlinson, to 1975): without CVHST.
-- TELNET (`cusps/telnet.mac`, User Telnet 3.5 of 1972-74): it read the host
-  table from the monitor's GETAB tables already; for 1.28 it reads HOSTN
-  and HOSTAB (1.28's format) instead of HOSTN and HSTNAM, has no terminal
-  types, and SFMOD for STPAR.
+- TELNET (`cusps/telnet.mac`, User Telnet 3.5 of 1972-74, the old Telnet
+  protocol): it read the host table from the monitor's GETAB tables
+  already; for 1.28 it reads HOSTN and HOSTAB (1.28's format) instead of
+  HOSTN and HSTNAM, has no terminal types, SFMOD for STPAR, and its command
+  mode puts back the terminal interrupt word it found instead of -1 (the
+  STIW -5 of the EXEC, above).
 
 ## The network
 
@@ -216,6 +219,41 @@ to a terminal with ATTACH, serves at once; started detached by hand it does
 not); why was not found.  So NETSER is installed as `<SUBSYS>NETSER.SAV`
 (job 1 says `NO NETSER`), and `run.sh ... net` logs in as OPERATOR on DC10
 line 1 once the EXEC has the date and runs it there (`netser.log`).
+
+## A session
+
+The console after `./run.sh` (the date and its confirmation are typed by
+restart.do), then GUEST on a terminal line, TELNET to BBN-TENEX (System C
+on the emulated ARPANET of arpanet-zoo, which 1.28's table calls BBNC):
+
+    SYSGO1$G
+    TENEX RESTARTING, WAIT... NO CHECKDSK
+    NO NETSER
+     BBN-TENEX 1.28, UTAH-10 EXEC 1.54 FOR TENEX 1.28
+     ENTER DATE AND TIME AS MM/DD/YY HH:MM -- 12/31/72 02:56
+     PLEASE RECONFIRM: SUNDAY, DECEMBER 31, 1972 2:56:00
+    @LOGIN GUEST  1
+     JOB 2 ON TTY10 31-DEC-72 2:56
+    @SYSTAT
+     TENEX UP 0:13  3 JOBS
+     LOAD AV 0 0 0
+     JOB TTY  USER      SUBSYS
+     2   10   GUEST     EXEC
+     0   DET  SYSTEM    EXEC
+     1   DET  SYSTEM    EXEC
+    @COPY TTY: FOO.TXT [New file]
+    LINE ONE OF FOO
+    LINE TWO OF FOO
+    ^Z
+    @DIRECTORY
+       <GUEST>
+     FOO.TXT;1
+    @TELNET
+    User Telnet 3.5 14-Jun-74.  Type HELP<cr> for help.
+    #CONNECTion.to BBNC is complete.#
+     BBN-TENEX 1.34.0, BBN-SYSTEM-C (KA10 EMULATOR, SA-10) EXEC 1.54
+    @LOGIN GUEST  1
+     JOB 1 ON TTY11 30-DEC-75 21:21
 
 ## Finds on the way
 

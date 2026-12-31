@@ -10,7 +10,11 @@
 #                the 1971 NETSER does not survive)
 #   TELNET.MAC   ext/tenex/cusps/telnet.mac (User Telnet, Tomlinson 1972-73,
 #                Dodds 1973-74): the old Telnet protocol, the host names of
-#                the monitor's GETAB tables HOSTN and HOSTAB, as in 1.28
+#                the monitor's GETAB tables HOSTN and HOSTAB, as in 1.28;
+#                its command mode puts back the terminal interrupt word it
+#                found (1.28's STIW -5 is the terminal's interrupt mask
+#                itself: the -1 of 1974 made every control character and
+#                space an interrupt)
 
 --- a/DLUSER.MAC
 +++ b/DLUSER.MAC
