@@ -40,6 +40,19 @@
 #   OPRFN (14), HSYS (1)  operator functions and halting the system: the ^E
 #                      commands that use them say "NOT IN TENEX 1.28"; HALT
 #                      says to QUIT to the mini-exec and type H, the 1971 way
+# And JSYSes 1.28 has, but with its own behaviour:
+#   STIW -5            sets the terminal's interrupt mask itself in 1.28
+#                      (swpmon.mac .STIW): LTTYMD's job word -1 made every
+#                      character an interrupt (a space or a RETURN typed was
+#                      lost); LTTYMD leaves it alone, ATI and DTI keep it
+#   CRDIR              returns +1 also when it worked (jsys.mac .CRDIR ends
+#                      JRST MRETN), AC 1 unchanged then, an error code in it
+#                      otherwise: ^E CREATE and CHANGE PASSWORD look at AC 1
+#   CNDIR              cannot check a password for a job that is logged in
+#                      ("Can't check password when logged in"): ENABLE asks
+#                      for none, as in 1971 (LOGIN sets no LIMITC)
+#   GETAB SYSTAT       1.28's table ends with the load averages (sched.mac
+#                      NSTAT): no shutdown time to report (DWNTIM)
 # The herald and VERSION say "EXEC 1.54 FOR TENEX 1.28"; the first START
 # does not take a patch version from <SYSTEM>EXEC.SAV.
 
@@ -66,7 +79,15 @@
  	 CALL JERR
  	INTON
  	RET
-@@ -1529,7 +1532,9 @@
+@@ -804,6 +807,7 @@
+ 	HRRI 2,-1(P)		;PARAMETER BLOCK LOCATION (PARTIAL)
+ 	MOVE 4,-2(P)		;NEW PASSWORD
+ 	CRDIR
++IFN T128,<	CAME 1,-3(P)>		;1.28: +1 ALSO ON SUCCESS, 1 UNCHANGED THEN
+ 	 CALL JERR
+ 	SETZM ILIDSP		;CANCEL ILLEGAL INSTR TRAP
+ 	SUB P,[5,,5]		;FLUSH JUNK
+@@ -1529,7 +1533,9 @@
  
  ;F1 IS CLEARED BY MAIN DISPATCH (TO .BDDT) AND SET BY "NO"
  
@@ -77,7 +98,7 @@
  	 JRST .NOBD
  	SETOM A
  	CALL MAPPF		;UNMAP ANY INFERIOR PAGE
-@@ -1561,7 +1566,9 @@
+@@ -1561,7 +1567,9 @@
  
  ;F1 IS CLEARED BY MAIN DISPATCH (TO .IDDT) AND SET BY "NO"
  
@@ -88,7 +109,7 @@
  	 JRST .NOID
  	SETOM A
  	CALL MAPPF		;UNMAP ANY INFERIOR PAGE
-@@ -1892,8 +1899,12 @@
+@@ -1892,8 +1900,12 @@
  	SKIPE PRVENF
  	HRR C,B
  	EPCAP
@@ -101,7 +122,7 @@
  
  ;LOGIN...
  ;KILL AUTOLOGOUT FORK WHICH WATCHES FOR ABANDONED JOB
-@@ -2051,10 +2062,12 @@
+@@ -2051,10 +2063,12 @@
  ACCT2:	POP P,B
  	SKIPE PRVENF		;SKIP IF NOT ENABLED
  	 JRST ACCTX		;VERIFY IF NOT ENABLED
@@ -114,7 +135,7 @@
  ACCTX:	POP P,B
  	RET
  
-@@ -2090,7 +2103,8 @@
+@@ -2090,7 +2104,8 @@
  	BLT A,0(P)		;CLEAR THE BLOCK
  
  	MOVEI A,-7+0(P)		;WHERE TO STORE IT
@@ -124,7 +145,7 @@
  DEFA15:	 JRST [	SUB P,[10,,10]
  		SETOM A		;SAY DING NEEDED TO CALLER
  		RET]
-@@ -2218,7 +2232,10 @@
+@@ -2218,7 +2233,10 @@
  ;AND EXPECTED RESTART TIME.
  ;FOR LOGIN AND SYSTAT
  
@@ -136,7 +157,7 @@
  	CALL $SYSGT
  	JUMPE 2,[RET]	;TABLE DOES NOT EXIST?
  	PUSH P,2		;TABLE NUMBER
-@@ -2804,7 +2821,9 @@
+@@ -2804,7 +2822,9 @@
  
  INFER:	PUSH P,A
  	PUSH P,B
@@ -147,7 +168,7 @@
  	MOVEM A,ILIDSP		;ON MONITORS WITHOUT IT (BEFORE 1.31)
  INFER1:	MOVEI 2,400000		;SELF
  	MOVNI 1,1		;RELATIVE TO SUPERIOR
-@@ -2884,7 +2903,9 @@
+@@ -2884,7 +2904,9 @@
  	T LINKS,EOLOK,..LINK
  	TEND
  
@@ -158,7 +179,7 @@
  	CALL TTYNUM
  	MOVEI 1,400000(1)	;FORM TTY DESIGNATOR
  	TLO 1,(1B2)		;SET "ACCEPT" ADVICE FLAG
-@@ -2904,7 +2925,8 @@
+@@ -2904,7 +2926,8 @@
  	 CALL [	INTON
  		JRST JERR]
  	MOVSI 1,(1B0)		;BREAK "ADVISE" LINK
@@ -168,7 +189,7 @@
  	 CALL [	INTON
  		JRST JERR]
  	INTON
-@@ -2957,7 +2979,8 @@
+@@ -2957,7 +2980,8 @@
  	TLINK
  	 CALL JERR
  	MOVSI 1,(1B0)		;"BREAK"
@@ -178,7 +199,7 @@
  	 CALL JERR
  	INTON
  	RET
-@@ -3010,7 +3033,9 @@
+@@ -3010,7 +3034,9 @@
  	SETZM PROPSF		;SAY THERE'S NO PROPRIETARY SUBSYSTEM
  	SETZM DDTFLG		;SAY THERE'S NO DDT IN FORK
  
@@ -189,7 +210,7 @@
  	RFRKH			;RELEASING THEM
  	CAIGE 1,400017		;DID WE JUST DO THE LAST ONE?
  	 AOJA 1,.-2		;NO, DO ANOTHER
-@@ -3527,6 +3552,7 @@
+@@ -3527,6 +3553,7 @@
  	ETYPE < EXEC %1Q.%2Q>	;TYPE THEM OUT
  	SKIPE 1,PATVER		;TYPE PATCH VERSION, IF ANY.
  	 ETYPE <.%1Q>
@@ -197,7 +218,7 @@
  	PRINT EOL
  	RET
  
-@@ -3613,7 +3639,8 @@
+@@ -3613,7 +3640,8 @@
  
  	MOVE A,COJFN		;OUTPUT JFN
  	MOVEI C,^D10		;IN CASE NOUT IS NEEDED
@@ -234,7 +255,19 @@
  .PRINT:	NOISE <NAME>
  	CALL DIRNAM		;INPUT DIRECTORY NAME, GET # AND BITS IN A
  	ALLOW TALT+TSPC+TEOL+TCOM
-@@ -897,6 +903,7 @@
+@@ -417,7 +423,11 @@
+ 	JRST .+2
+ 	MOVEM A,(E)		;SUPPLY NAME IF NEW & NOT GIVEN WITH SUBCOMMAND
+ 	MOVE B,E		;XWD FLAGS, PARAMETER BLOCK ADDRESS
++IFN T128,<	MOVE D,A>		;1.28: CRDIR RETURNS +1 ALSO WHEN IT HAS MADE THE
++				;DIRECTORY (JSYS.MAC .CRDIR: JRST MRETN); AN ERROR
++				;PUTS ITS CODE IN 1, SUCCESS LEAVES 1 AS IT WAS
+ 	CRDIR		;CREATE DIRECTORY !
++IFN T128,<	CAME A,D>
+ 	 CALL JERR
+ 	TLNN Z,F2		;NEW DIRECTORY, OR
+ 	TLNE E,(1B16)		;KILL EXISTING DIRECTORY?
+@@ -897,6 +907,7 @@
  	MOVE B,A
  	HRRZ A,CUSRNO
  	TLO A,(1B0)		;JUST CHECK PASSWORD
@@ -242,7 +275,7 @@
  	CNDIR
  	 CALL [	CAIN A,CNDIX1
  		UERR [ASCIZ /INCORRECT PASSWORD/]
-@@ -910,7 +917,10 @@
+@@ -910,7 +921,10 @@
  ; NO BITS LEFT IN COMMAND FLAGS FOR A "MAINTENANCE" CAP. BIT
  ; THUS, PRVCK CAN'T ALLOW "ENABLE", AND THUS, ^E CANNOT PREFIX THE HALT.
  

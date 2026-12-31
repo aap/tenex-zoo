@@ -70,4 +70,4 @@ rm -f $W/out.dmp
 ./getuser.sh $W/out/utah10 $W/seed.log $W/seed || exit 1
 
 step "comparison with ../seed/utah-10"
-[ -d ../seed/utah-10 ] && ./cmpseed.sh all $W/seed || echo "no ../seed/utah-10 yet: the seed is $W/seed"
+if [ -d ../seed/utah-10 ]; then ./cmpseed.sh all $W/seed; else echo "no ../seed/utah-10 yet: the seed is $W/seed"; fi

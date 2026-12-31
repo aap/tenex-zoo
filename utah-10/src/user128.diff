@@ -67,7 +67,58 @@
  
  VERNUM:	ASCIZ \3.5 14-Jun-74\
  	BLOCK 3
-@@ -345,6 +346,7 @@
+@@ -194,6 +195,41 @@
+ 	MOVEI X,SHOSTB-1
+ 	MOVEI C,HOSTRG-1
+ 	HLLZ D,-1(P)
++IFN T128,<
++; 1.28: the monitor's host table is HOSTN, the host numbers, and HOSTAB,
++; their names as SIXBIT words, right adjusted (netac1.mac); no HSTNAM.
++; Every host goes into the table as a server, as name, PUSHJ P,.CVHST and
++; number, the form the loop below makes.
++	MOVE A,[SIXBIT /HOSTAB/]
++	SYSGT
++	MOVEM B,0(P)		; HOSTAB in place of HSTNAM
++GTHS28:	HRRZ A,0(P)
++	HRL A,D
++	GETAB
++	 0
++	MOVE Z,A		; the name
++	MOVEI B,1(C)
++	HRLI B,(<POINT 7,0>)
++	PUSH X,B
++	PUSH C,[0]		; 6 characters and a null: two words
++	PUSH C,[0]
++	MOVEI PTR,6
++GTHS2A:	ROT Z,6
++	MOVEI A,77
++	AND A,Z
++	JUMPE A,GTHS2B		; leading blanks are not part of it
++	ADDI A,40
++	IDPB A,B
++GTHS2B:	SOJG PTR,GTHS2A
++	HRRZ A,-1(P)		; HOSTN: the number
++	HRL A,D
++	GETAB
++	 0
++	PUSH C,[PUSHJ P,.CVHST]
++	PUSH C,A
++	AOBJN D,GTHS28
++	JRST GTHS29
++>
+ 
+ GTHSTL:	HRRZ A,-1(P)
+ 	HRL A,D
+@@ -217,7 +253,7 @@
+ 	PUSH C,[PUSHJ P,.CVHST]
+ 	PUSH C,A
+ GTHSTN:	AOBJN D,GTHSTL
+-	HLLZS X
++GTHS29:	HLLZS X
+ 	HLLZS Y
+ 	MOVNS X
+ 	MOVNS Y
+@@ -345,6 +381,7 @@
  	SKIPE XPARNT(CNX)
  	 TRZ B,3B29
  	SFMOD			; Set tty mode for remote
@@ -75,7 +126,7 @@
  	MOVEI A,101
  	GTTYP
  	SETZ C,
-@@ -352,6 +354,8 @@
+@@ -352,6 +389,8 @@
  	 JRST [ EXCH C,B
  		STTYP		; yes, save & set to 33 for remote
  		JRST .+1 ]
@@ -84,7 +135,7 @@
  	MOVEM C,REALTT		; save terminal type or 0 if not scope
  	MOVE A,RCVFRK(CNX)
  	FFORK			; Freeze it
-@@ -2166,7 +2170,8 @@
+@@ -2166,7 +2205,8 @@
  SETLW1:	ANDCAM B,TTMODR
  	ANDCAB B,TTMODC
  SETLW2:	MOVEI A,101
@@ -94,7 +145,7 @@
  	POPJ P,
  
  SNDSNC:	SKIPN A,SNDJFN(CNX)
-@@ -2596,7 +2601,10 @@
+@@ -2596,7 +2636,10 @@
  	TRO C,600000
  	EPCAP
  	POP P,A
