@@ -82,7 +82,7 @@ this is BBN's 1.28 configured for host 4.
 | ours | 50 (+ the host list) | `src/LDI0.MAC`, `LDI1.MAC`, `STEN0.MAC`, `ZLAST.FAI`; 8 host names from `src/hosts.txt` |
 | EXEC 1.54 | 17 107 | `154-exec` (Plummer, Oct 1975) |
 | its changes for 1.28 (`src/exec128.diff`) | 39 places, under `T128` | ours |
-| DLUSER, NETSER, TELNET changes (`src/user128.diff`) | 11 places, under `T128` | ours |
+| DLUSER, NETSER, TELNET changes (`src/user128.diff`) | 14 places, under `T128` | ours |
 
 Every change says why where it is made (the comments in the `.diff`
 files).  The research workspace has the full list of inputs
@@ -95,7 +95,7 @@ booting (`tenex.sav`, resident 20-177777, loaded by simh; `tenex.swp`,
 swappable 240000-272777, read by TENDMP from the boot DECtape), POSTLD's
 `bugtable.img`, `monsyms.tbl`, `rlrmon.sav`, `bugstrings.txt`, and the
 programs: `exec.sav` (the EXEC), `dluser.sav`, `dumper.sav`, `netser.sav`,
-`telnet.sav` (444 KB).
+`telnet.sav` (438 442 bytes).
 
 `mkseed.sh` makes all of it from source on System C (BBN 1.34, `../system-c`):
 `mksrc.sh` and `mkuser.sh` put the sources and the tools on a DUMPER tape;
