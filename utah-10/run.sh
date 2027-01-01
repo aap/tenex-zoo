@@ -60,6 +60,12 @@ if [ -n "$LDS1" ]; then
 elif grep -aq 'LDS-1' "$MON/bugstrings.txt" 2>/dev/null; then
     echo "(the monitor has the LDS-1's driver: LDS1=1 switches the display on)"
 fi
+# the variant with the display is known by the LDS-1's BUGCHK in its monitor
+if [ -n "$LDS1" ] && ! grep -aq 'LDS-1' "$MON/bugstrings.txt" 2>/dev/null; then
+    [ "$MODE" = demo ] &&
+        { echo "run.sh demo: installed without the display ($MON has no LDS-1 driver): LDS1=1 ./run.sh install"; exit 1; }
+    echo "(LDS1=1, but the monitor $MON has no LDS-1 driver: the display and the 1 ms clock are on, no JSYS drives the display)"
+fi
 BOOTDIR=$MON SYSTAPE=media/boot.dta USERTAPE=media/userland.tap
 DCPORT=${DCPORT:-$((12350+O))}
 # today in 1972, at the next minute, and never before the time TENEX had at

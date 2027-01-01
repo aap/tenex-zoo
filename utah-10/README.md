@@ -233,10 +233,9 @@ BBN's System B had the display: its parameter file of 24 Nov 71
 manual lists DISPLA among the file system's modules and NDP and NDC (display
 processes and consoles) among FPARAM's switches; SRI-AIC's 1.33 parameters
 (`133-tenex/params.ai`) still have `NDP==4`, `NDC==2`, commented out.
-Whether Utah's TENEX had an LDS-1 is not known here (E&S was in Salt Lake
-City, founded by two Utah professors, but the first LDS-1s went to BBN), so
-the default UTAH-10 has none, as before, and the display is a **build
-variant**: `LDS1=1`.
+Whether Utah's TENEX had an LDS-1 is not known: giving UTAH-10 one is a
+guess.  So the default UTAH-10 has none, as before, and the display is a
+**build variant**: `LDS1=1`.
 
     LDS1=1 ./run.sh install   the variant's monitor (../seed/utah-10-lds1), with
                               <SUBSYS>DPTEST.SAV and DPTEST.MAC; packs as the default's
@@ -252,7 +251,9 @@ The simulator needs the two devices: arpanet-zoo's has them, and
 `../setup.sh` applies the same patches (`../lib/simh-patches`, 0014 and 0015)
 to `../ext/ka10-simh`; both devices are disabled unless `LDS1=1` switches
 them on, so the default systems are as they were.  run.sh refuses `LDS1=1`
-with a simulator that has no LDS1 device.
+with a simulator that has no LDS1 device; `run.sh demo` and `LDS1=1
+./test.sh` refuse packs installed without the display (the variant is
+known from the monitor named in `media/installed-mon`).
 
 **Headless or a window.**  By default there is no window
 (`SDL_VIDEODRIVER=dummy`): the scope's picture goes to a file,

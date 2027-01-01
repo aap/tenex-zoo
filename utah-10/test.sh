@@ -19,6 +19,16 @@ T=$PWD/../ext/tools W=work
 for p in $(pgrep -x pdp10-ka); do
     [ "$(readlink /proc/$p/cwd)" = "$PWD" ] && { echo "a simulator (pid $p) has the packs open"; exit 1; }
 done
+# which variant the packs are (the monitor they were installed from): with
+# LDS1=1 the display's, else the demo would wait for DPTEST for ever
+M=$(cat media/installed-mon 2>/dev/null)
+if grep -aq 'LDS-1' "$M/bugstrings.txt" 2>/dev/null; then
+    [ -n "$LDS1" ] && echo "testing UTAH-10 with the E&S LDS-1 (installed from $M)" ||
+        echo "testing UTAH-10 with the E&S LDS-1's monitor (installed from $M), the display off: LDS1=1 adds its checks"
+else
+    [ -z "$LDS1" ] || { echo "LDS1=1: this UTAH-10 is installed without the display (from $M): LDS1=1 ./run.sh install first"; exit 1; }
+    echo "testing UTAH-10 without the display (installed from $M)"
+fi
 mkdir -p $W/tt; rm -f $W/test.log $W/tt/*
 printf 'A FILE FROM DECTAPE\r\n' > $W/tt/TESTFL.TXT
 ( cd $W/tt && $T/tendmp -T -L TEST -c ../test.dta TESTFL.TXT ) > /dev/null || exit 1
