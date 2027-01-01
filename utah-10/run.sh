@@ -10,6 +10,8 @@
 #   run.sh eddt      fresh packs, monitor loaded, stops in EDDT (SYSLOD$G next)
 #   run.sh rebuild   boot and rebuild the monitor on UTAH-10 (rebuild.sh)
 #   run.sh test      boot and run the scripted session of test.do (test.sh)
+#   run.sh demo      (LDS1=1) boot, assemble demo/DPTEST.MAC, run it on the
+#                    E&S LDS-1 for some seconds, halt (demo.do; test.sh)
 # "net" as a further argument connects the IMP interface (IMP 4, host 0);
 # job 1 runs <SYSTEM>NETSER.SAV, NETSER the FTP server (README, "FTP").
 # MON=dir takes the monitor and the programs from there instead of
@@ -22,6 +24,15 @@
 # simulator).
 # There is no clock with the date: every start asks for it, and the do-files
 # answer with UDATE (mm/dd/yy hh:mm), by default today and now in 1972.
+# LDS1=1: the E&S LDS-1 display at device 130 and BBN's 1 ms clock at device
+# 20 (OAP) are switched on; install takes ../seed/utah-10-lds1, the monitor
+# with the display's driver (README.md, "The display").  No window unless
+# LDS1WINDOW=1 (SDL_VIDEODRIVER=dummy otherwise); the picture goes to
+# LDS1SCOPE (default media/lds1.scope) as text: every line and point, "R"
+# at each 1/30 s of display time; demo/scope2png.py makes a PNG of it.
+# OAPBATCH=n: the clock served n ticks at a time (default 10: the simulator
+# idles; 1: every tick on time, half a host CPU).  LDS1DEBUG=cono;coni;data
+# (;instr): the device's trace into LDS1LOG (default lds1.log).
 if [ -n "$MON" ]; then MON=$(cd "$MON" 2>/dev/null && pwd) || { echo "no such directory: MON"; exit 1; }; fi
 cd "$(dirname "$0")" || exit 1
 NET=; MODE=
@@ -38,8 +49,17 @@ case "$MODE" in
     install|eddt) ;;
     *) [ -z "$MON" ] && [ -s media/installed-mon ] && MON=$(cat media/installed-mon) ;;
 esac
-MON=$(cd "${MON:-../seed/utah-10}" 2>/dev/null && pwd)
-[ -e "$MON/tenex.sav" ] || { echo "no monitor in ${MON:-../seed/utah-10}"; exit 1; }
+SEED=../seed/utah-10${LDS1:+-lds1}
+MON=$(cd "${MON:-$SEED}" 2>/dev/null && pwd)
+[ -e "$MON/tenex.sav" ] || { echo "no monitor in ${MON:-$SEED}"; exit 1; }
+# the display needs the two devices in the simulator (arpanet-zoo's and
+# ../setup.sh's have them, from the patches 0014 and 0015)
+if [ -n "$LDS1" ]; then
+    printf 'show lds1\nshow oap\nexit\n' | SDL_VIDEODRIVER=dummy $SIM 2>&1 | grep -aq '^sim> OAP' ||
+        { echo "LDS1=1: the simulator $SIM has no LDS1 and OAP devices (../setup.sh builds one that has)"; exit 1; }
+elif grep -aq 'LDS-1' "$MON/bugstrings.txt" 2>/dev/null; then
+    echo "(the monitor has the LDS-1's driver: LDS1=1 switches the display on)"
+fi
 BOOTDIR=$MON SYSTAPE=media/boot.dta USERTAPE=media/userland.tap
 DCPORT=${DCPORT:-$((12350+O))}
 # today in 1972, at the next minute, and never before the time TENEX had at
@@ -70,6 +90,22 @@ case "$MODE" in
                   echo "$MON" > media/installed-mon ;;
     *) [ -s media/pack0.rp02 ] || { echo "not installed: run.sh install"; exit 1; } ;;
 esac
+if [ -n "$LDS1" ]; then
+    [ "$MODE" = demo ] && mkdir -p work && LDS1SCOPE=${LDS1SCOPE:-$PWD/work/demo.scope}
+    LDS1SCOPE=${LDS1SCOPE:-$PWD/media/lds1.scope}
+    { echo 'set oap enable'
+      echo "deposit oap batch ${OAPBATCH:-10}"
+      echo 'set lds1 enable'
+      echo "set lds1 scope=$LDS1SCOPE"
+      if [ -n "$LDS1DEBUG" ]; then
+          echo "set debug ${LDS1LOG:-$PWD/lds1.log}"
+          echo "set lds1 debug=$LDS1DEBUG"
+      fi
+    } > media/lds1.do
+    [ -n "$LDS1WINDOW" ] || { SDL_VIDEODRIVER=dummy; export SDL_VIDEODRIVER; }
+else
+    : > media/lds1.do
+fi
 # the boot DECtape is attached with write access (1.28's MOUNT wants it):
 # a copy, so that the one made by mkmedia.sh stays as it is
 cp $SYSTAPE media/dta0.dta && SYSTAPE=media/dta0.dta && export SYSTAPE
@@ -88,8 +124,12 @@ case "$MODE" in
     eddt)    $SIM boot.do ;;
     rebuild) $SIM rebuild.do ;;
     test)    $SIM test.do ;;
+    demo)    [ -n "$LDS1" ] || { echo "run.sh demo wants LDS1=1"; exit 1; }
+             LOG=${LOG:-$PWD/work/demo.log}; export LOG
+             $SIM demo.do
+             python3 -I demo/scope2png.py "$LDS1SCOPE" work/demo.png ;;
     "")      $SIM restart.do ;;
-    *)       echo "run.sh [install|eddt|rebuild|test] [net]"; exit 1 ;;
+    *)       echo "run.sh [install|eddt|rebuild|test|demo] [net]"; exit 1 ;;
 esac
 # TENEX's time now (for the next UDATE)
 if [ -n "$OWNDATE" ]; then echo $(( t + $(date +%s) - T0 )) > media/tenex-end; else rm -f media/tenex-end; fi

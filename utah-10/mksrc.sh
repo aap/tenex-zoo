@@ -28,6 +28,17 @@ for f in fsdef devtab free gtjfn jsys dtasrv dskdev magtap netac1 ptp ptr; do
     lf $S/$f.mac $W/src/$(echo $f | tr a-z A-Z).FAI || exit 1
 done
 lf "$S/i{o.mac" $W/src/IO.FAI || exit 1
+# LDS1=1: the E&S LDS-1 display (the build variant of ../seed/utah-10-lds1,
+# src/lds1.diff; README.md, "The display"):
+# DISPLA (disp.mac, Tomlinson, 23 Sep 71, FAIL text) joins the file system
+# assembly, as the manual has it; last before ZLAST, not after DSKDEV as in
+# the manual's list: there the early FAIL (fail1.sav) fails on one of
+# DISPLA's OPDEFs ("UNREC TERMINATION CHR. -- OPDEF"; after DSKDEV with only
+# IO and JSYS before it, "VALUE OF OPDEF MUST BE DEFINED" at POLRA), an
+# assembler-capacity fault like FSDEF's (utah10.diff); at the end it
+# assembles without a message
+FSDSP=
+if [ -n "$LDS1" ]; then lf $S/disp.mac $W/src/DISP.FAI || exit 1; FSDSP=DISP,; fi
 # STENEX of 24 Nov 71 (Murphy): it survives only at the head of sys.collec,
 # the concatenation of the monitor group's files on the 1971 tape (its first
 # 8084 bytes, up to PARAMA).  128-tenex/stenex.mac is a 1976 STENEX.
@@ -43,6 +54,10 @@ lf $I/mon/tendmp.10x.1 $W/src/TENDMP.MAC || exit 1
 # 2. the edits, and our new files
 ( cd $W/src && patch -p1 -s --no-backup-if-mismatch ) < src/utah10.diff ||
     { echo "src/utah10.diff does not apply"; exit 1; }
+if [ -n "$LDS1" ]; then
+    ( cd $W/src && patch -p1 -s --no-backup-if-mismatch ) < src/lds1.diff ||
+        { echo "src/lds1.diff does not apply"; exit 1; }
+fi
 # the host names of src/hosts.txt (or $HOSTS) added to the 1971 host table
 # in NETAC1 (HOSTAB: SIXBIT names, right adjusted; HOSTN: the numbers),
 # before the eight words of patch space each table has
@@ -91,7 +106,7 @@ P=PARAMU
   # the file system: one FAIL assembly, FPARAM first and ZLAST last
   # (manual); no listing (fail1.sav runs out of pushdown list writing one)
   echo 'RUN FAIL1.SAV'
-  echo "FILE_FSSYSU.MAC,FSDEF,DEVTAB,FREE,GTJFN,IO,JSYS,DTASRV,DSKDEV,MAGTAP,NETAC1,PTP,PTR,ZLAST"
+  echo "FILE_FSSYSU.MAC,FSDEF,DEVTAB,FREE,GTJFN,IO,JSYS,DTASRV,DSKDEV,MAGTAP,NETAC1,PTP,PTR,${FSDSP}ZLAST"
   printf '\036B\n'; echo RESET
   # the load (README, "The load"): TENDMP at 200 without symbols; the
   # resident code from 30460 (PARAMU's RESMON) after LDINIT; MON, SWPMON

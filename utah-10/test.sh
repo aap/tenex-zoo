@@ -9,6 +9,10 @@
 # And that job 1 found <SYSTEM>NETSER.SAV at boot.
 # Prints a PASS or FAIL line for each.  Console: work/test.log.  PORTOFFSET
 # as for run.sh; TIMEOUT=seconds (600).
+# LDS1=1 (README.md, "The display"; packs installed with LDS1=1): the same
+# with the LDS-1 and the 1 ms clock on, then run.sh demo (demo.do: DPTEST
+# assembled, loaded, run on the display; console work/demo.log), and that
+# the scope drew DPTEST's square and diagonal (work/demo.scope, demo.png).
 cd "$(dirname "$0")" || exit 1
 T=$PWD/../ext/tools W=work
 [ -s media/pack0.rp02 ] || { echo "UTAH-10 is not installed: ./run.sh install"; exit 1; }
@@ -19,17 +23,20 @@ mkdir -p $W/tt; rm -f $W/test.log $W/tt/*
 printf 'A FILE FROM DECTAPE\r\n' > $W/tt/TESTFL.TXT
 ( cd $W/tt && $T/tendmp -T -L TEST -c ../test.dta TESTFL.TXT ) > /dev/null || exit 1
 LOG=$PWD/$W/test.log TESTTAPE=$PWD/$W/test.dta; export LOG TESTTAPE
-./run.sh test < /dev/null > $W/test.out 2>&1 &
-RUN=$!; n=0
-while kill -0 $RUN 2>/dev/null; do
-    sleep 2; n=$((n + 2))
-    if [ $n -ge ${TIMEOUT:-600} ]; then
-        echo "no end after $n s; the last lines of $W/test.log:"; tr -d '\r\177' < $W/test.log | tail -15
-        for p in $(pgrep -P $RUN -x pdp10-ka); do kill -9 $p; done
-        wait $RUN; exit 1
-    fi
-done
-wait $RUN
+run() {  # run MODE LOG: run.sh MODE, stopped after TIMEOUT
+    ./run.sh $1 < /dev/null > $W/$1.out 2>&1 &
+    RUN=$!; n=0
+    while kill -0 $RUN 2>/dev/null; do
+        sleep 2; n=$((n + 2))
+        if [ $n -ge ${TIMEOUT:-600} ]; then
+            echo "no end after $n s; the last lines of $2:"; tr -d '\r\177' < $2 | tail -15
+            for p in $(pgrep -P $RUN -x pdp10-ka); do kill -9 $p; done
+            wait $RUN; exit 1
+        fi
+    done
+    wait $RUN
+}
+run test $W/test.log
 L=$(tr -d '\r\0\177' < $W/test.log)
 ok=0 bad=0
 t() {   # t NAME REGEXP: PASS if the log has it
@@ -66,5 +73,22 @@ t create       'NEWUSR \[NEW\]'
 t print-new    'OTHER FILE RETENTION'
 t halt         'QUIT TO THE MINI-EXEC, THEN H'
 t shutdown     'HALT TENEX\.'
-echo "$ok passed, $bad failed (console: $W/test.log)"
+if [ -n "$LDS1" ]; then
+    rm -f $W/demo.log $W/demo.scope $W/demo.png
+    LOG=$PWD/$W/demo.log LDS1SCOPE=$PWD/$W/demo.scope run demo $W/demo.log
+    L=$(tr -d '\r\0\177' < $W/demo.log)
+    t dptest-macro  '^NO ERRORS DETECTED'
+    t dptest-loader '^EXIT\.'
+    t asndp         'ASNDP: PROCESS 0'
+    t asndc         'ASNDC: CONSOLE 0'
+    t strdp         'STRDP: STARTED'
+    t rdsdp         ' EVENT [0-9]* CONI [0-7]* PC '
+    t stpdp         'STPDP: STOPPED'
+    t reldp         'RELDP, RELDC'
+    t demo-shutdown 'HALT TENEX\.'
+    L=$(python3 -I demo/scope2png.py --check $W/demo.scope)
+    t display       '^square: yes, diagonal: yes'
+    echo "  $L; picture: $W/demo.png"
+fi
+echo "$ok passed, $bad failed (console: $W/test.log${LDS1:+, $W/demo.log})"
 [ $bad = 0 ]

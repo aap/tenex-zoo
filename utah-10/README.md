@@ -30,6 +30,10 @@ files of our own, each marked as such.
     ./test.sh           on the installed, halted UTAH-10: a scripted session of the EXEC's
                         commands, PASS/FAIL for each (3 min)
     ./mkseed.sh         on an installed, halted System C (../system-c): the seed built there
+    LDS1=1 ...          any of these with the E&S LDS-1 display and BBN's 1 ms clock
+                        (the variant of ../seed/utah-10-lds1; see "The display")
+    LDS1=1 ./run.sh demo   boot, assemble and run DPTEST on the display, halt; the
+                        picture in work/demo.png
 
 `MON=dir` installs from another monitor and set of programs than
 `../seed/utah-10` (for example `MON=work/seed` after `mkseed.sh`).
@@ -87,6 +91,9 @@ this is BBN's 1.28 configured for host 4.
 | DLUSER, NETSER, TELNET changes (`src/user128.diff`) | 17 places, under `T128` | ours |
 | FTP server 1.43 (five files), user FTP 1.22 | 4 666, 3 098 | `cusps` (Clements and Sussman, BBN, 1974-75) |
 | their changes for 1.28 (`src/ftp128.diff`) | 25 places, under `T128` | ours |
+| with `LDS1=1`: DISPLA, the LDS-1's driver ("The display") | 1 283 | `128-tenex/disp.mac` (Tomlinson, Sep 1971), unchanged |
+| its configuration (`src/lds1.diff`) | 2 lines back as System B had them, 2 added | PARAMU, FSSYSU (NDP, NDC) |
+| DPTEST, a program for the display (`demo/DPTEST.MAC`) | 387 | ours |
 
 Every change says why where it is made (the comments in the `.diff`
 files).  The research workspace has the full list of inputs
@@ -100,6 +107,9 @@ swappable 240000-272777, read by TENDMP from the boot DECtape), POSTLD's
 `bugtable.img`, `monsyms.tbl`, `rlrmon.sav`, `bugstrings.txt`, and the
 programs: `exec.sav` (the EXEC), `dluser.sav`, `dumper.sav`, `netser.sav`,
 `telnet.sav`, `ftpsrv.sav`, `ftp.sav` (13 files, 496 725 bytes).
+`../seed/utah-10-lds1` is the variant with the display ("The display"):
+only the files that differ, the monitor's six and `dptest.sav` (7 files,
+284 798 bytes); the install takes the other programs from `../seed/utah-10`.
 
 `mkseed.sh` makes all of it from source on System C (BBN 1.34, `../system-c`):
 `mksrc.sh` and `mkuser.sh` put the sources and the tools on a DUMPER tape;
@@ -210,6 +220,175 @@ ASSIGN/DEASSIGN, REENTER.
   HOSTN and HSTNAM, has no terminal types, SFMOD for STPAR, and its command
   mode puts back the terminal interrupt word it found instead of -1 (the
   STIW -5 of the EXEC, above).
+
+## The display: Evans & Sutherland LDS-1
+
+1.28 has a driver for the E&S LDS-1 (Line Drawing System 1, 1969), the
+display processor that fetches its own display list from core, transforms,
+clips and draws it on a calligraphic scope: DISPLA (`disp.mac`, R. S.
+Tomlinson, 23 Sep 71, 1 283 lines of FAIL text), part of the file system.
+BBN's System B had the display: its parameter file of 24 Nov 71
+(`paramb.mac`) gives it PI channel 6, shared with the paper tape punch
+(`DSPCHN==6`); System A's (`parama.mac`) has none.  The Feb 1972 monitor
+manual lists DISPLA among the file system's modules and NDP and NDC (display
+processes and consoles) among FPARAM's switches; SRI-AIC's 1.33 parameters
+(`133-tenex/params.ai`) still have `NDP==4`, `NDC==2`, commented out.
+Whether Utah's TENEX had an LDS-1 is not known here (E&S was in Salt Lake
+City, founded by two Utah professors, but the first LDS-1s went to BBN), so
+the default UTAH-10 has none, as before, and the display is a **build
+variant**: `LDS1=1`.
+
+    LDS1=1 ./run.sh install   the variant's monitor (../seed/utah-10-lds1), with
+                              <SUBSYS>DPTEST.SAV and DPTEST.MAC; packs as the default's
+    LDS1=1 ./run.sh [net]     boot with the LDS-1 (device 130) and BBN's 1 ms clock
+                              (device 20) switched on in the simulator
+    LDS1=1 ./run.sh demo      boot, assemble demo/DPTEST.MAC with MACRO 53A, load,
+                              run it for some seconds, halt; work/demo.png
+    LDS1=1 ./test.sh          the 28 checks with the display on, then the demo: 38
+    LDS1=1 ./mkseed.sh        the variant's seed on System C (DPTEST.SAV too)
+    LDS1=1 ./rebuild.sh       the variant's monitor rebuilt on UTAH-10
+
+The simulator needs the two devices: arpanet-zoo's has them, and
+`../setup.sh` applies the same patches (`../lib/simh-patches`, 0014 and 0015)
+to `../ext/ka10-simh`; both devices are disabled unless `LDS1=1` switches
+them on, so the default systems are as they were.  run.sh refuses `LDS1=1`
+with a simulator that has no LDS1 device.
+
+**Headless or a window.**  By default there is no window
+(`SDL_VIDEODRIVER=dummy`): the scope's picture goes to a file,
+`media/lds1.scope` (`LDS1SCOPE=file` for another), one line of text for
+each line or point the scope gets (`L x0 y0 x1 y1 z`, `P x y z`, scope
+coordinates -2048..2047 with y up, z the intensity, 0 brightest) and `R` at
+each 1/30 s of display time.  `demo/scope2png.py FILE OUT.png` draws the
+last refreshes as a PNG (Python's standard library only); `--check` says
+whether it is DPTEST's picture.  The file grows by about 5 KB a second while
+a display program runs (18 MB an hour) and not at all otherwise; it is
+emptied at each boot.  `LDS1WINDOW=1` opens the simulator's display window
+(1024 points a side) on a desktop instead (not tried here).
+
+**The variant** (`src/lds1.diff`, applied after `utah10.diff`; none of the
+1971 text is changed): PARAMU gets System B's `DSPCHN==6` back, which fills
+the JSYS slots 260-270 and assembles the display's hooks in PIDISP (the
+frame count on the 1 ms clock, channel 6's DSPSV, DSPRST) and SWPMON (RELDP
+and RELDC at logout, DSPKFK when a fork is killed); FSSYSU gets `?NDP__1`,
+`?NDC__1` (one process, one console: the emulated LDS-1 has one scope); and
+`mksrc.sh` adds `disp.mac` as `DISP.FAI` to the file system's FAIL
+assembly, last before ZLAST.  Not after DSKDEV, where the manual lists it:
+there the early FAIL fails on one of DISPLA's OPDEFs ("UNREC TERMINATION
+CHR. -- OPDEF"), an assembler capacity fault like FSDEF's (`utah10.diff`);
+at the end it assembles without a message.  The swappable monitor's layout
+stays: FILE's swappable code now ends at 260642 (260141 without), below
+SWPMON's at 261000 (PARAMU's SWPMPC); POSTLD still says `272 IS LAST PAGE
+OF SWAPPABLE CODE`; the storage check's SPT-RESVLC goes from 353 to 234.
+The variant's seed reproduces (`LDS1=1 ./mkseed.sh`: all 14 files
+identical) and its monitor rebuilds itself on UTAH-10 with the display,
+identical.
+
+**The JSYSes** (the Sep 1973 JSYS manual, section 4, pages 36-42:
+`../doc/manuals/TenexJSYSMan_Sep73.txt`; 1.28's numbers from its STENEX of
+24 Nov 71): ASNDP 260 assigns a display process (a virtual LDS-1), RELDP
+261 releases it, ASNDC 262 and RELDC 263 assign and release consoles
+(scopes), STRDP 264 starts a process with a status table (map, frame count,
+consoles, PSI channels for its events, the registers), STPDP 265 stops it,
+STSDP 266 sets its status, RDSDP 267 reads it, WATDP 270 waits until it
+stops.  DISPLA time-slices the one LDS-1 among the processes in frames of
+20 ticks of the 1 ms clock: each switch saves the processor's registers
+into a monitor block and restores the next one's, by LDS-1 instructions
+given with DATAO and short LDS-1 programs in monitor memory.
+
+**The page map.**  A user's display list runs *mapped*: STRDP's map word
+`-n,,first` names up to 64 of the user's pages, which STRDP locks in core
+and whose core page numbers it writes into the process's map, 9 bits an
+entry, four to a word; the LDS-1 loads the 64 entries itself (a group-3
+load, device 10) before it runs the list, CONO bit 21 turns the map on and
+bit 31 off.  So a display address is the user address less `first*1000`,
+and the pages must be readable, writable and executable.  The pages stay
+locked while the process runs and are unlocked at every stop.  The
+monitor's own LDS-1 programs run unmapped (physical addresses below
+100000).  The map is BBN's, known only from this driver; the simulator's
+model implements it as the driver uses it.
+
+**BBN's 1 ms clock.**  1.28 counts its millisecond clock TODCLK (the TIME
+JSYS, run times, the scheduler's quanta, dismiss times) with device 20,
+"OTHER PROCESSOR, REALLY 1MS CLOCK" (`sched.mac`): PIAPR, the APR channel's
+handler, tests its tick flag first, clears it and counts TODCLK; after 50
+ticks it turns the clock off, and every third 60 Hz tick turns it on again,
+adding what is missing if it was slow.  No description of the hardware
+survives; the simulator's device (OAP) is what these five instructions
+need.  Without it (the default UTAH-10, as before) TODCLK moves in steps of
+50 ms: TIME and the run times have 50 ms resolution, and the quanta are
+charged in lumps.  With it the time keeping is BBN's (TIME advanced 30 010
+ms in 30.003 s; run times are no longer multiples of 50).  The display
+needs it: without ticks no frame is ever started.  `LDS1=1` switches it on
+with the display; served ten ticks at a time (`OAPBATCH`, default 10), so
+that the simulator can idle between them (a tick is then up to 9 ms late;
+TODCLK and the frames come out the same).
+
+**DPTEST** (`demo/DPTEST.MAC`, ours): one-letter commands at the terminal:
+A ASNDP, C ASNDC (console 0), G STRDP (a square and its diagonal, frame
+after frame, about 45 frames a second), S RDSDP, P STPDP, T TIME and RUNTM,
+X writes into the displayed page while it runs (the diagonal flips at the
+next frame), Q releases and halts; I, M, N, U, O start it with a frame
+count, a bad map word, a list that jumps into a page the user does not have,
+a user stop, and a read-only page (the driver's error paths, each with its
+event and PSI).  On the system:
+
+    @RUN <SUBSYS>DPTEST.SAV
+    DPTEST (LDS-1). COMMANDS: A C G I M N U O S P W T R Q X
+    * A ASNDP: PROCESS 0
+    * C ASNDC: CONSOLE 0
+    * G STRDP: STARTED
+    * T TIME 19630 RUNTM 118
+    * S EVENT 0 CONI 126216 PC 100002012 P1 200000000 SR 600000300
+    * P STPDP: STOPPED
+    * Q RELDP, RELDC
+
+or assembled there (as `run.sh demo` does; with the boot and the halt it takes two minutes):
+
+    @COPY <SUBSYS>DPTEST.MAC DPTEST.MAC
+    @MACRO
+    *DPTEST_DPTEST
+    *^C
+    @LOADER
+    *DPTEST/G
+    @SAVE 0 3777 DPTEST.SAV
+    @RUN DPTEST.SAV
+
+The picture is a square of side 1664 scope units (2 x 1500 octal) about the
+centre of the scope, with the diagonal from its lower left to its upper
+right corner, drawn green on black in `work/demo.png`.
+
+**What running it showed about the 1971 driver** (no change to it was
+needed; these are as the code is, on real hardware too):
+
+- DSPRST, at a restart, stores AC0 and not AC1 into DSPCNT (`MOVEM
+  DSPCNT` without an AC); not exercised.
+- STRDP's error for a page that is not read, write and execute (STRDX3)
+  leaves AC1 as the caller had it instead of the error number.
+- ASNDP records the fork as FORKN, DSPKFK compares FORKX: a process only
+  assigned by a fork that is then killed stays with the job until RELDP or
+  logout (one started by STRDP is released); harmless, RELDP checks the job.
+- `.LDS0`-`.LDS7` (running `<SUBSYS>ELTDSP.SAV`) have no JSYS slots in 1.28.
+- DSPSCH scans NDP+1 entries (`HRLOI A,-NDP-2`, then AOBJP): the extra one
+  is the word after the last block, DSPINI's first instruction.  In the
+  search every frame makes it looks stopped and is skipped; in the "any
+  process" search it would look running.  Not seen in an hour of display.
+
+A killed fork, a logout, a second job wanting the display, a fault on a
+page not in the map (PSI to the user, no BUGCHK), frame counts and user
+stops all behave as the code says.
+
+**Costs** (host CPU of the simulator, one core; UTAH-10 on its own, no
+net): idle without `LDS1=1`, 3.3 % with the patched simulator and the
+unpatched alike (3.1-3.7 % over alternating runs); idle with `LDS1=1`, 8 %;
+a display program running (about 45 frames a second), 29 %.  With the clock
+served tick by tick (`OAPBATCH=1`) the simulator never idles: about half a
+core, idle or not.
+
+Credits: DISPLA is Tomlinson's (BBN, 1971); the LDS-1 model in the simulator
+(`lds1.c`, `ka10_lds1.c`: the display processor, BBN's page map, the scope
+file) is aap's; BBN's 1 ms clock (`ka10_bbnclk.c`) was written for this from
+1.28's own use of device 20.
 
 ## The network
 
@@ -391,7 +570,8 @@ on the emulated ARPANET of arpanet-zoo, which 1.28's table calls BBNC):
     mksrc.sh, mkuser.sh, mkseed.sh, seed.do                         building the seed on System C
     rebuild.sh, rebuild.do, mkmon.sh, mksav.py, cmpseed.sh, getuser.sh  rebuilding, checking
     test.sh, test.do                                                the scripted session
+    demo.do, demo/DPTEST.MAC, demo/scope2png.py                     the display (LDS1=1)
     src/        utah10.diff, exec128.diff, user128.diff, ftp128.diff, LDI0.MAC, LDI1.MAC, STEN0.MAC,
-                ZLAST.FAI, T128.MAC, T128.FAI, hosts.txt
+                ZLAST.FAI, T128.MAC, T128.FAI, hosts.txt, lds1.diff
     media/      generated: packs, boot DECtape, the DUMPER tape
     work/       generated: src/, tape/, user/, seed/, out/, monitor/, logs

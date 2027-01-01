@@ -12,7 +12,9 @@
 #   4. mkmon.sh: work/monitor/ as in ../seed/utah-10, and the log checked
 #   5. the monitor's files compared with ../seed/utah-10 (cmpseed.sh)
 # The console of the run is in work/rebuild.log.  TIMEOUT=seconds (default
-# 1800) stops a run that hangs.  PORTOFFSET as for run.sh.
+# 1800) stops a run that hangs.  PORTOFFSET as for run.sh.  LDS1=1: the
+# monitor with the E&S LDS-1 (README.md, "The display"), compared with
+# ../seed/utah-10-lds1.
 cd "$(dirname "$0")" || exit 1
 T=$PWD/../ext/tools W=work
 t0=$(date +%s)
@@ -62,5 +64,5 @@ rm -rf $W/monitor.new
 ./mkmon.sh $W/out.rb/mon $W/rebuild.log $W/monitor.new || exit 1
 rm -rf $W/monitor; mv $W/monitor.new $W/monitor
 
-step "comparison with ../seed/utah-10"
+step "comparison with ${SEED:-../seed/utah-10${LDS1:+-lds1}}"
 ./cmpseed.sh monitor $W/monitor

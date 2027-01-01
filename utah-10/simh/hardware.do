@@ -33,5 +33,7 @@ set dpa1 rp02
 ; DC10 scanner lines: telnet to this port
 attach -u dc %DCPORT% speed=2400
 do media/net.do
+; the E&S LDS-1 and BBN's 1 ms clock (run.sh with LDS1=1; empty otherwise)
+do media/lds1.do
 attach dpa0 media/pack0.rp02
 attach dpa1 media/pack1.rp02

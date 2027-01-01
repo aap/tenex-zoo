@@ -1,0 +1,40 @@
+# lds1.diff: UTAH-10 WITH THE E&S LDS-1 (build switch LDS1=1 of mksrc.sh,
+# mkseed.sh, rebuild.sh; without it this file is not applied and the seed is
+# ../seed/utah-10).  Applied after utah10.diff; its result is
+# ../seed/utah-10-lds1 (README.md, "The display").  A CHOICE of 2026: BBN's
+# System B had the display (paramb.mac DSPCHN==6, shared with the paper tape
+# punch); utah10.diff takes it out, and the default UTAH-10 stays without it.
+#
+# PARAMU.MAC: the display's PI channel 6 again, as System B had it.  This
+# assembles the JSYS slots 260-270 (parmac.mac), the hooks in PIDISP (the
+# 1 ms clock's frame count, channel 6's DSPSV, DSPRST) and in SWPMON (RELDP
+# and RELDC at logout, DSPKFK at fork kill).
+#
+# FSSYSU.MAC (FPARAM): NDP and NDC, which the Feb 1972 monitor manual lists
+# among FPARAM's switches; one display process and one console (the
+# emulated LDS-1 has one scope).  NDP makes DISP.FAI (disp.mac, mksrc.sh)
+# assemble and DSKDEV call DSPINI.
+--- a/PARAMU.MAC
++++ b/PARAMU.MAC
+@@ -33,8 +33,8 @@
+ PTPCHN==6		;PAPER TAPE PUNCH
+ ;PLTCHN==6		;PLOTTER
+ ;LPTCHN==6		;LINE PRINTER PI CHANNEL
+-;DSPCHN==6		; DISPLAY CHANNEL
+-; DSPBIT==1B<DSPCHN+^D28> ; BIT FOR CONTROLLING PI ON DSP CHN
++DSPCHN==6		; DISPLAY CHANNEL
++ DSPBIT==1B<DSPCHN+^D28> ; BIT FOR CONTROLLING PI ON DSP CHN
+ 
+ ;STORAGE BOUNDARIES, JUGGLED TO USE SPACE BETWEEN CST0 AND SPT
+ 
+
+--- a/FSSYSU.MAC
++++ b/FSSYSU.MAC
+@@ -16,4 +16,6 @@
+ ?PTPN__1		; Paper tape punch exists
+ ?PTRN__1		; Paper tape reader exists
+ ?NLINES__=17		; Number of scanner lines plus cty plus network tty's
++?NDP__1			; Number of display processes on E&S LDS-1
++?NDC__1			; Number of display consoles on E&S LDS-1
+ 
+\ No newline at end of file

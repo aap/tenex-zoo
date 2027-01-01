@@ -13,6 +13,8 @@
 #   5. the log checked, the files compared with ../seed/utah-10
 # Console: work/seed.log.  TIMEOUT=seconds (default 1800).  PORTOFFSET as
 # for ../system-c/run.sh.  Afterwards: MON=work/seed ./run.sh install.
+# LDS1=1: the variant with the E&S LDS-1 (README.md, "The display"), its
+# monitor and DPTEST.SAV, compared with ../seed/utah-10-lds1.
 cd "$(dirname "$0")" || exit 1
 T=$PWD/../ext/tools L=$PWD/../lib W=work C=../system-c
 SIM=$PWD/../ext/ka10-simh/BIN/pdp10-ka
@@ -69,5 +71,6 @@ rm -f $W/out.dmp
 ./mkmon.sh $W/out/utah10 $W/seed.log $W/seed || exit 1
 ./getuser.sh $W/out/utah10 $W/seed.log $W/seed || exit 1
 
-step "comparison with ../seed/utah-10"
-if [ -d ../seed/utah-10 ]; then ./cmpseed.sh all $W/seed; else echo "no ../seed/utah-10 yet: the seed is $W/seed"; fi
+S=${SEED:-../seed/utah-10${LDS1:+-lds1}}
+step "comparison with $S"
+if [ -d $S ]; then ./cmpseed.sh all $W/seed; else echo "no $S yet: the seed is $W/seed"; fi

@@ -10,6 +10,8 @@
 #               Telnet; it reads the monitor's host table) + src/user128.diff
 #   FTPSRV.SAV  the FTP server 1.43 (cusps/fts*.mac, as System C's) and
 #   FTP.SAV     the user FTP 1.22 (cusps/ftp.mac) + src/ftp128.diff (T128)
+# With LDS1=1 also (README.md, "The display"):
+#   DPTEST.SAV  demo/DPTEST.MAC (ours), a program for the LDS-1's JSYSes
 # Tools: MAC53.SAV (MACRO 53A), FAIL1.SAV (early FAIL, for the 1971 DUMPER),
 # System C's FAIL (FAIL 12, for NETSER) and LOADER (LOADER 57).
 cd "$(dirname "$0")" || exit 1
@@ -35,6 +37,7 @@ lf ../ext/tenex/cusps/telnet.mac $U/TELNET.MAC || exit 1
 ( cd $U && patch -p1 -s --no-backup-if-mismatch ) < src/ftp128.diff ||
     { echo "src/ftp128.diff does not apply"; exit 1; }
 cp src/T128.MAC src/T128.FAI $U/ || exit 1
+[ -z "$LDS1" ] || cp demo/DPTEST.MAC $U/ || exit 1
 
 crlf() { python3 -I -c 'import sys; sys.stdout.buffer.write(sys.stdin.buffer.read().rstrip(b"\0").replace(b"\n", b"\r\n"))'; }
 ESC=$(printf '\033')
@@ -52,6 +55,7 @@ ESC=$(printf '\033')
   echo 'FTSPAR_FTSPAR'
   for f in FTSTOP FTSUFK FTSCOM FTSMAL; do echo "${f}_T128,$f"; done
   echo 'FTP_T128,FTP'
+  [ -z "$LDS1" ] || echo 'DPTEST_DPTEST'
   printf '\036B\n'; echo RESET
   # the 1971 DUMPER: the early FAIL, with the 1971 STENEX
   echo 'RUN FAIL1.SAV'
@@ -80,6 +84,8 @@ ESC=$(printf '\033')
   echo LOADER; echo "FTP$ESC"; echo 'SAVE 20 77777 FTP.SAV'; echo; echo RESET
   # TELNET as the userland saves it (sharable; 1.28 GETs it from the disk)
   echo LOADER; echo "TELNET$ESC"; echo 'SSAVE 0 777 TELNET.SAV'; echo; echo RESET
+  # DPTEST: pages 0-3, all four there (its display list maps them)
+  [ -z "$LDS1" ] || { echo LOADER; echo "DPTEST$ESC"; echo 'SAVE 0 3777 DPTEST.SAV'; echo; echo RESET; }
 } | crlf > $W/tape/utah10/USER.CMD
 for f in $U/*; do
     crlf < "$f" > $W/tape/utah10/"${f##*/}" || exit 1

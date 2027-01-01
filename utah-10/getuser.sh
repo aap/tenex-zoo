@@ -8,7 +8,10 @@ newest() { ls "$D/$1".* 2>/dev/null | sort -t. -k3n | tail -1; }
 pad5() { python3 -I -c 'import sys; b=open(sys.argv[1],"rb").read(); open(sys.argv[2],"wb").write(b+b"\0"*(-len(b)%5))' "$1" "$2"; }
 mkdir -p "$OUT" || exit 1
 ok=1
-for f in exec.sav dluser.sav dumper.sav netser.sav telnet.sav ftpsrv.sav ftp.sav; do
+# LDS1=1 (README.md, "The display"): DPTEST.SAV too, one assembly more
+P="exec.sav dluser.sav dumper.sav netser.sav telnet.sav ftpsrv.sav ftp.sav" NM=13
+[ -z "$LDS1" ] || { P="$P dptest.sav"; NM=14; }
+for f in $P; do
     s=$(newest $f); [ -n "$s" ] || { echo "not in the build: $f"; ok=; continue; }
     pad5 "$s" $OUT/$f
 done
@@ -16,8 +19,8 @@ done
 M=$(tr -d '\r\0\177' < "$LOG" | sed -n '/^@RUN MAC53\.SAV/,$p' | sed -n '/STENEX_USTHDR/,/^FINISHED\./p')
 n=$(echo "$M" | grep -ac '^NO ERRORS DETECTED')
 e=$(echo "$M" | grep -a 'ERRORS* DETECTED' | grep -avc '^NO ERRORS')
-echo "programs: MACRO $n assemblies without errors, $e with errors (13 expected)"
-[ "$n" = 13 ] && [ "$e" = 0 ] || ok=
+echo "programs: MACRO $n assemblies without errors, $e with errors ($NM expected)"
+[ "$n" = $NM ] && [ "$e" = 0 ] || ok=
 # FAIL reports an error with ##### and the place, or names the symbol with
 # UNDEF or MULT(IPLY DEFINED)
 f=$(echo "$M" | sed -n '/^\*DUMPER_/,/^\*^C/p;/^\*NETSER_/,/^\*^C/p' | grep -a '#####\|UNDEF\|MULT')
